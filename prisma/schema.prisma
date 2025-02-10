@@ -36,14 +36,14 @@ enum Role {
 
 //Modelagem dos órgaos públicos
 model PublicAgency {
-  id              String   @id @default(uuid())
-  name            String   @unique
-  state           String
-  city            String?
-  apiUrl          String?
-  supportsAPI     Boolean  @default(false)
-  suportsScraping Boolean  @default(false)
-  createdAt       DateTime @default(now())
+  id               String   @id @default(uuid())
+  name             String   @unique
+  state            String
+  city             String?
+  apiUrl           String?
+  supportsAPI      Boolean  @default(false)
+  supportsScraping Boolean  @default(false)
+  createdAt        DateTime @default(now())
 
   queries Query[]
 
@@ -58,8 +58,8 @@ model Query {
   response_data Json?
   pdf_url       String?
   requested_at  DateTime    @default(now())
-  completed_at  DateTime    @default(now())
-  status        QueryStatus @default(PEDDING)
+  completed_at  DateTime? // Agora opcional
+  status        QueryStatus @default(PENDING)
 
   user   User         @relation(fields: [user_id], references: [id])
   agency PublicAgency @relation(fields: [agency_id], references: [id])
@@ -69,7 +69,7 @@ model Query {
 }
 
 enum QueryStatus {
-  PEDDING
+  PENDING
   PROCESSING
   COMPLETED
   FAILED
@@ -88,15 +88,22 @@ model Log {
 }
 
 model Cache {
-  id           String    @id @default(uuid())
+  id           String      @id @default(uuid())
   query_id     String
-  created_at   DateTime  @default(now())
+  created_at   DateTime    @default(now())
   processed_at DateTime?
-  status       JobStatus @default(PENDING)
+  status       CacheStatus @default(VALID)
 
   query Query @relation(fields: [query_id], references: [id])
 
+  @@unique([query_id]) // Garante que cada Query tem apenas um Cache
   @@map("caches")
+}
+
+enum CacheStatus {
+  VALID
+  EXPIRED
+  ERROR
 }
 
 enum JobStatus {
