@@ -6,8 +6,8 @@
 
 ## **✅ RFs (Requisitos Funcionais)**
 
-- [ ] Deve ser possível **cadastrar um usuário** no sistema;
-- [ ] Deve ser possível **autenticar um usuário** no sistema;
+- [x] Deve ser possível **cadastrar um usuário** no sistema;
+- [x] Deve ser possível **autenticar um usuário** no sistema;
 - [ ] Deve ser possível **um usuário recuperar sua senha** caso esqueça;
 - [ ] Deve ser possível **obter o perfil de um usuário logado**;
 - [ ] Deve ser possível **o usuário consultar uma CND** informando CPF/CNPJ e órgão público desejado;
@@ -26,7 +26,7 @@
 
 ## **✅ RNs (Regras de Negócio)**
 
-- [ ] **O usuário não pode se cadastrar com um e-mail já existente**;
+- [x] **O usuário não pode se cadastrar com um e-mail já existente**;
 - [ ] **O usuário só pode consultar CNDs de órgãos públicos disponíveis no sistema**;
 - [ ] **O usuário não pode realizar consultas ilimitadas por dia** (limite baseado no plano de uso);
 - [ ] **O usuário não pode baixar a CND sem realizar uma consulta prévia**;
@@ -41,8 +41,8 @@
 
 ## **✅ RNFs (Requisitos Não-Funcionais)**
 
-- [ ] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro);
-- [ ] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**;
+- [x] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro);
+- [x] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**;
 - [ ] **Todas as listas de dados devem ser paginadas com 20 itens por página**;
 - [ ] **O usuário deve ser identificado por um JWT (JSON Web Token)** após autenticação;
 - [ ] **O sistema deve implementar um mecanismo de cache (Redis)** para otimizar consultas frequentes;
