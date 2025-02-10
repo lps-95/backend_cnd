@@ -16,8 +16,92 @@ datasource db {
 model User {
   id String @id @default(uuid())
 
-  name  String
-  email String @unique
+  name          String
+  email         String   @unique
+  password_hash String
+  created_at    DateTime @default(now())
+  role          Role     @default(USER)
+
+  queries Query[]
+  logs    Log[]
 
   @@map("users")
+}
+
+//Papéis de usuários (RBAC)
+enum Role {
+  ADMIN
+  USER
+}
+
+//Modelagem dos órgaos públicos
+model PublicAgency {
+  id              String   @id @default(uuid())
+  name            String   @unique
+  state           String
+  city            String?
+  apiUrl          String?
+  supportsAPI     Boolean  @default(false)
+  suportsScraping Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  queries Query[]
+
+  @@map("public_agencies")
+}
+
+model Query {
+  id            String      @id @default(uuid())
+  user_id       String
+  agency_id     String
+  cpf_cnpj      String
+  response_data Json?
+  pdf_url       String?
+  requested_at  DateTime    @default(now())
+  completed_at  DateTime    @default(now())
+  status        QueryStatus @default(PEDDING)
+
+  user   User         @relation(fields: [user_id], references: [id])
+  agency PublicAgency @relation(fields: [agency_id], references: [id])
+  Cache  Cache[]
+
+  @@map("queries")
+}
+
+enum QueryStatus {
+  PEDDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Log {
+  id         String   @id @default(uuid())
+  userId     String
+  action     String
+  details    Json?
+  created_at DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("logs")
+}
+
+model Cache {
+  id           String    @id @default(uuid())
+  query_id     String
+  created_at   DateTime  @default(now())
+  processed_at DateTime?
+  status       JobStatus @default(PENDING)
+
+  query Query @relation(fields: [query_id], references: [id])
+
+  @@map("caches")
+}
+
+enum JobStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
 }
