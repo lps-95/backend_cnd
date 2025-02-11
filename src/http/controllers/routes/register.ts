@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { registerUser } from '../register-user/register'
 
-export async function userRoutes(app: FastifyInstance) {
+export async function usersRoute(app: FastifyInstance) {
   app.post(
     '/users',
     {

@@ -1,7 +1,7 @@
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
 import { compare } from 'bcryptjs'
 import { describe, expect, it } from 'vitest'
-import { RegisterUseCase } from './register-user'
+import { RegisterUseCase } from './register'
 
 describe('Register User Case', () => {
   it('Should be able to register', async () => {
@@ -29,7 +29,7 @@ describe('Register User Case', () => {
     })
     const isPasswordCorrectlyHashed = await compare(
       'password123',
-      user.password_hash,
+      user.password_hash
     )
 
     expect(isPasswordCorrectlyHashed).toBe(true)
@@ -55,7 +55,7 @@ describe('Register User Case', () => {
             email,
             password: 'new_password123',
             role: 'USER',
-          }),
+          })
         ).rejects.toThrow('E-mail already exists')
       })
   })

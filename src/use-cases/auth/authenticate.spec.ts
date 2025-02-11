@@ -2,7 +2,7 @@ import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-user
 import { hash } from 'bcryptjs'
 import { describe, expect, it } from 'vitest'
 import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
-import { AuthenticateUseCase } from './auth-user'
+import { AuthenticateUseCase } from './authenticate'
 
 describe('Authenticate User Use Case', () => {
   it('Should authenticate a user with valid credentials', async () => {
@@ -36,7 +36,7 @@ describe('Authenticate User Use Case', () => {
       authenticateUseCase.execute({
         email: 'wrong.email@example.com',
         password: 'password123',
-      }),
+      })
     ).rejects.toThrow(InvalidCredentialsError)
   })
 
@@ -59,7 +59,7 @@ describe('Authenticate User Use Case', () => {
       authenticateUseCase.execute({
         email,
         password: 'wrong_password',
-      }),
+      })
     ).rejects.toThrow(InvalidCredentialsError)
   })
 })

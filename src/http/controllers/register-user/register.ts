@@ -1,12 +1,11 @@
-import { PrismaUsersRepository } from '@/repositories/prisma/register-user/prisma-users-repository'
 import { UserAlreadyExistsError } from '@/use-cases/errors/user-already-exists-error'
-import { RegisterUseCase } from '@/use-cases/register-user/register-user'
+import { makeRegisterUseCase } from '@/use-cases/factories/make-register-use-case'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 export async function registerUser(
   request: FastifyRequest,
-  reply: FastifyReply,
+  reply: FastifyReply
 ) {
   const registerSchema = z.object({
     name: z.string(),
@@ -18,8 +17,7 @@ export async function registerUser(
   const { name, email, password, role } = registerSchema.parse(request.body)
 
   try {
-    const usersRepository = new PrismaUsersRepository()
-    const registerUseCase = new RegisterUseCase(usersRepository)
+    const registerUseCase = makeRegisterUseCase()
 
     const user = await registerUseCase.execute({
       name,
