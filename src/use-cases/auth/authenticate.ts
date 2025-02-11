@@ -1,8 +1,7 @@
-
+import type { UsersRepository } from '@/repositories/register-user/users-repository'
 import { compare } from 'bcryptjs'
 import { sign } from 'jsonwebtoken'
 import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
-import type { UsersRepository } from '@/repositories/users-repository'
 
 interface AuthenticateUseCaseRequest {
   email: string
@@ -26,16 +25,16 @@ export class AuthenticateUseCase {
       throw new InvalidCredentialsError()
     }
 
-    const isPasswordValid = await compare(password, user.password_hash)
+    const isPasswordValid = await compare(password, user.password_hash!)
 
     if (!isPasswordValid) {
       throw new InvalidCredentialsError()
     }
 
     const token = sign(
-      { id: user.id, email: user.email, role: user.role },
+      { id: user.id, email: user.email, password: user.password_hash },
       process.env.JWT_SECRET || 'supersecretkey',
-      { expiresIn: '1h' },
+      { expiresIn: '1h' }
     )
 
     return { token }

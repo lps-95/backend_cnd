@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,26 +8,105 @@ datasource db {
 }
 
 model User {
-  id String @id @default(uuid())
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  password_hash String?   @map("password_hash")
+  avatar_url    String?   @map("avatar_url")
+  created_at    DateTime  @default(now()) @map("created_at")
+  updated_at    DateTime  @updatedAt @map("updated_at")
+  deleted_at    DateTime? @map("deleted_at")
 
-  name          String
-  email         String   @unique
-  password_hash String
-  created_at    DateTime @default(now())
-  role          Role     @default(USER)
-
-  queries       Query[]
-  logs          Log[]
-  notifications Notification[]
+  queries              Query[]
+  logs                 Log[]
+  notifications        Notification[]
+  companiesMemberships CompanyUser[]
+  tokens               Token[]
+  companies            Company[]
 
   @@index([email])
   @@map("users")
 }
 
-//Papéis de usuários (RBAC)
-enum Role {
-  ADMIN
-  USER
+model Token {
+  id         String    @id @default(uuid())
+  type       TokenType
+  created_at DateTime  @default(now()) @map("created_at")
+  expires_at DateTime? @map("expires_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+
+  @@map("tokens")
+}
+
+model Company {
+  id         String    @id @default(uuid())
+  name       String
+  cnpj       String    @unique
+  avatar_url String?   @map("avatar_url")
+  created_at DateTime  @default(now()) @map("created_at")
+  updated_at DateTime  @updatedAt @map("updated_at")
+  deleted_at DateTime? @map("deleted_at")
+
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId String @map("owner_id")
+
+  users   CompanyUser[]
+  queries Query[]
+
+  @@map("companies")
+}
+
+model CompanyUser {
+  id         String   @id @default(uuid())
+  userId     String
+  companyId  String
+  role       Role     @default(OWNER)
+  created_at DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+  @@map("company_users")
+}
+
+model Query {
+  id            String      @id @default(uuid())
+  user_id       String
+  company_id    String
+  cpf_cnpj      String
+  response_data Json?
+  pdf_url       String?
+  requested_at  DateTime    @default(now())
+  completed_at  DateTime?
+  status        QueryStatus @default(PENDING)
+  deleted_at    DateTime?   @map("deleted_at")
+
+  user           User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  company        Company       @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  cache          Cache[]
+  publicAgency   PublicAgency? @relation(fields: [publicAgencyId], references: [id], onDelete: Cascade)
+  publicAgencyId String?
+
+  QueryAttempt QueryAttempt[]
+
+  @@map("queries")
+}
+
+model Cache {
+  id           String      @id @default(uuid())
+  query_id     String
+  created_at   DateTime    @default(now())
+  processed_at DateTime?
+  expires_at   DateTime?
+  status       CacheStatus @default(VALID)
+
+  query Query @relation(fields: [query_id], references: [id], onDelete: Cascade)
+
+  @@unique([query_id])
+  @@map("caches")
 }
 
 model PublicAgency {
@@ -54,41 +127,6 @@ model PublicAgency {
   @@map("public_agencies")
 }
 
-enum AgencyType {
-  FEDERAL
-  ESTADUAL
-  MUNICIPAL
-}
-
-model Query {
-  id            String      @id @default(uuid())
-  user_id       String
-  agency_id     String
-  cpf_cnpj      String
-  response_data Json?
-  pdf_url       String?
-  requested_at  DateTime    @default(now())
-  completed_at  DateTime?
-  status        QueryStatus @default(PENDING)
-
-  user     User           @relation(fields: [user_id], references: [id])
-  agency   PublicAgency   @relation(fields: [agency_id], references: [id])
-  Cache    Cache[]
-  attempts QueryAttempt[]
-
-  @@index([user_id])
-  @@index([cpf_cnpj])
-  @@index([status])
-  @@map("queries")
-}
-
-enum QueryStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-}
-
 model Log {
   id         String   @id @default(uuid())
   userId     String
@@ -96,37 +134,9 @@ model Log {
   details    Json?
   created_at DateTime @default(now())
 
-  user User? @relation(fields: [userId], references: [id])
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("logs")
-}
-
-model Cache {
-  id           String      @id @default(uuid())
-  query_id     String
-  created_at   DateTime    @default(now())
-  processed_at DateTime?
-  expires_at   DateTime?
-  status       CacheStatus @default(VALID)
-
-  query Query @relation(fields: [query_id], references: [id])
-
-  @@unique([query_id])
-  @@index([expires_at])
-  @@map("caches")
-}
-
-enum CacheStatus {
-  VALID
-  EXPIRED
-  ERROR
-}
-
-enum JobStatus {
-  PENDING
-  IN_PROGRESS
-  COMPLETED
-  FAILED
 }
 
 model Notification {
@@ -137,16 +147,10 @@ model Notification {
   read       Boolean          @default(false)
   created_at DateTime         @default(now())
 
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id, read])
   @@map("notifications")
-}
-
-enum NotificationType {
-  QUERY_UPDATE
-  SYSTEM_ALERT
-  ADMIN_MESSAGE
 }
 
 model QueryAttempt {
@@ -157,8 +161,43 @@ model QueryAttempt {
   error_message String?
   attempted_at  DateTime    @default(now())
 
-  query Query @relation(fields: [query_id], references: [id])
+  query Query @relation(fields: [query_id], references: [id], onDelete: Cascade)
 
   @@index([query_id, status])
   @@map("query_attempts")
+}
+
+enum QueryStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum CacheStatus {
+  VALID
+  EXPIRED
+  ERROR
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  EMPLOYEE
+}
+
+enum AgencyType {
+  FEDERAL
+  ESTADUAL
+  MUNICIPAL
+}
+
+enum NotificationType {
+  QUERY_UPDATE
+  SYSTEM_ALERT
+  ADMIN_MESSAGE
+}
+
+enum TokenType {
+  PASSWORD_RECOVER
 }

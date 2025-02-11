@@ -1,5 +1,5 @@
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
-import type { UsersRepository } from '@/repositories/users-repository'
+import type { UsersRepository } from '@/repositories/register-user/users-repository'
 import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
@@ -23,7 +23,6 @@ describe('Authenticate User Use Case', () => {
       name: 'John Doe',
       email,
       password_hash: passwordHash,
-      role: 'USER',
     })
 
     const { token } = await sut.execute({
@@ -58,7 +57,6 @@ describe('Authenticate User Use Case', () => {
       name: 'John Doe',
       email,
       password_hash: passwordHash,
-      role: 'USER',
     })
 
     await expect(() =>

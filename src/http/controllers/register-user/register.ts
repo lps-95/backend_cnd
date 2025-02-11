@@ -11,10 +11,9 @@ export async function registerUser(
     name: z.string(),
     email: z.string().email(),
     password: z.string().min(6),
-    role: z.enum(['USER', 'ADMIN']).default('USER'),
   })
 
-  const { name, email, password, role } = registerSchema.parse(request.body)
+  const { name, email, password } = registerSchema.parse(request.body)
 
   try {
     const registerUseCase = makeRegisterUseCase()
@@ -23,7 +22,6 @@ export async function registerUser(
       name,
       email,
       password,
-      role,
     })
 
     return reply.status(201).send(user)

@@ -1,29 +1,27 @@
 import { type Prisma, type User } from '@prisma/client'
-import type { UsersRepository } from '../users-repository'
+import { randomUUID } from 'crypto'
+import type { UsersRepository } from '../register-user/users-repository'
 
 export class InMemoryUsersRepository implements UsersRepository {
   public items: User[] = []
 
   async findByEmail(email: string) {
-    const user = this.items.find((item) => item.email === email)
-
-    if (!user) {
-      return null
-    }
-    return user
+    return this.items.find((item) => item.email === email) ?? null
   }
 
-  async create(data: Prisma.UserCreateInput) {
-    const user = {
-      id: 'user-1',
-      name: data.name,
+  async create(data: Prisma.UserCreateInput): Promise<User> {
+    const user: User = {
+      id: randomUUID(), // ✅ Gera um UUID aleatório
+      name: data.name ?? null,
+      avatar_url: data.avatar_url ?? null,
       email: data.email,
-      password_hash: data.password_hash,
+      password_hash: data.password_hash!,
       created_at: new Date(),
-      role: data.role ?? 'USER',
+      updated_at: new Date(), // ✅ Adiciona updated_at como no banco
+      deleted_at: null, // ✅ Se suportar soft delete
     }
-    this.items.push(user)
 
+    this.items.push(user)
     return user
   }
 }
