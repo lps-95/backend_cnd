@@ -5,7 +5,7 @@ import { z } from 'zod'
 const envSchema = z.object({
   NODE_ENV: z.enum(['dev', 'production', 'test']).default('dev'),
   PORT: z.coerce.number().default(3333),
-  JWT_SECRET: z.string().min(16).max(128), // 🔹 Agora JWT_SECRET é obrigatório
+  JWT_SECRET: z.string().min(14).max(128), // 🔹 Agora JWT_SECRET é obrigatório
 })
 
 // 🔹 Valida as variáveis de ambiente e trata erros

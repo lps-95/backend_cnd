@@ -10,7 +10,7 @@ export async function registerCompanyController(
 ) {
   const registerSchema = z.object({
     name: z.string(),
-    cnpj: z.string().min(14).max(14),
+    cnpj: z.string().min(14).max(126),
   })
 
   const { name, cnpj } = registerSchema.parse(request.body)

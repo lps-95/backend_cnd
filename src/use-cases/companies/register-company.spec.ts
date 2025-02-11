@@ -16,8 +16,8 @@ describe('Criar Empresa', () => {
     companiesRepository = new InMemoryCompaniesRepository()
     usersRepository = new InMemoryUsersRepository()
     registerCompanyUseCase = new RegisterCompanyUseCase(
-      companiesRepository,
-      usersRepository
+      usersRepository,
+      companiesRepository
     )
   })
 

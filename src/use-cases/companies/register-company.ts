@@ -16,8 +16,8 @@ interface RegisterCompanyResponse {
 
 export class RegisterCompanyUseCase {
   constructor(
-    private companiesRepository: CompaniesRepository,
-    private usersRepository: UsersRepository // Agora verifica o usuário
+    private usersRepository: UsersRepository, // Agora verifica o usuário
+    private companiesRepository: CompaniesRepository
   ) {}
 
   async execute({
