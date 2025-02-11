@@ -1,3 +1,4 @@
+import { env } from '@/env'
 import type { UsersRepository } from '@/repositories/register-user/users-repository'
 import { compare } from 'bcryptjs'
 import { sign } from 'jsonwebtoken'
@@ -21,21 +22,23 @@ export class AuthenticateUseCase {
   }: AuthenticateUseCaseRequest): Promise<AuthenticateUseCaseResponse> {
     const user = await this.usersRepository.findByEmail(email)
 
-    if (!user) {
+    if (!user || !user.password_hash) {
       throw new InvalidCredentialsError()
     }
 
-    const isPasswordValid = await compare(password, user.password_hash!)
+    const passwordMatches = await compare(password, user.password_hash)
 
-    if (!isPasswordValid) {
+    if (!passwordMatches) {
       throw new InvalidCredentialsError()
     }
 
-    const token = sign(
-      { id: user.id, email: user.email, password: user.password_hash },
-      process.env.JWT_SECRET || 'supersecretkey',
-      { expiresIn: '1h' }
-    )
+    if (!env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is not defined in environment variables')
+    }
+
+    const token = sign({ id: user.id, email: user.email }, env.JWT_SECRET, {
+      expiresIn: '12h',
+    })
 
     return { token }
   }

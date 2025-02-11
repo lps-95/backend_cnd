@@ -1,5 +1,5 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { authUser } from '../controllers/auth/authenticate'
+import type { FastifyInstance } from 'fastify'
+import { authenticateController } from '../controllers/auth/authenticate'
 
 export async function authRoutes(app: FastifyInstance) {
   app.post(
@@ -34,8 +34,6 @@ export async function authRoutes(app: FastifyInstance) {
         },
       },
     },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      return authUser(request, reply) // ✅ Agora passamos `request, reply` corretamente
-    }
+    authenticateController
   )
 }

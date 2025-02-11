@@ -3,7 +3,10 @@ import { makeAuthenticateUseCase } from '@/use-cases/factories/make-authenticate
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
-export async function authUser(request: FastifyRequest, reply: FastifyReply) {
+export async function authenticateController(
+  request: FastifyRequest,
+  reply: FastifyReply
+) {
   const authBodySchema = z.object({
     email: z.string().email(),
     password: z.string().min(6),
@@ -19,7 +22,7 @@ export async function authUser(request: FastifyRequest, reply: FastifyReply) {
       password,
     })
 
-    return reply.send({ token })
+    return reply.status(200).send({ token })
   } catch (err) {
     if (err instanceof InvalidCredentialsError) {
       return reply.status(401).send({ message: err.message })
