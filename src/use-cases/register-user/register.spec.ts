@@ -1,14 +1,20 @@
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
+import type { UsersRepository } from '@/repositories/users-repository'
 import { compare } from 'bcryptjs'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { RegisterUseCase } from './register'
 
-describe('Register User Case', () => {
-  it('Should be able to register', async () => {
-    const userRepository = new InMemoryUsersRepository()
-    const registerUseCase = new RegisterUseCase(userRepository)
+let usersRepository: UsersRepository
+let sut: RegisterUseCase
 
-    const { user } = await registerUseCase.execute({
+describe('Register User Case', () => {
+  beforeEach(() => {
+    usersRepository = new InMemoryUsersRepository()
+    sut = new RegisterUseCase(usersRepository)
+  })
+
+  it('Should be able to register', async () => {
+    const { user } = await sut.execute({
       name: 'John Doe',
       email: 'john.doe@example.com',
       password: 'password123',
@@ -36,12 +42,9 @@ describe('Register User Case', () => {
   })
 
   it('Should not be able to register with same email twice', () => {
-    const userRepository = new InMemoryUsersRepository()
-    const registerUseCase = new RegisterUseCase(userRepository)
-
     const email = 'john.doe@example.com'
 
-    registerUseCase
+    sut
       .execute({
         name: 'John Doe',
         email,
@@ -50,7 +53,7 @@ describe('Register User Case', () => {
       })
       .then(() => {
         expect(
-          registerUseCase.execute({
+          sut.execute({
             name: 'Jane Doe',
             email,
             password: 'new_password123',
