@@ -1,26 +1,32 @@
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
+import type { UsersRepository } from '@/repositories/users-repository'
 import { hash } from 'bcryptjs'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
 import { AuthenticateUseCase } from './authenticate'
 
-describe('Authenticate User Use Case', () => {
-  it('Should authenticate a user with valid credentials', async () => {
-    const userRepository = new InMemoryUsersRepository()
-    const authenticateUseCase = new AuthenticateUseCase(userRepository)
+let usersRepository: UsersRepository
+let sut: AuthenticateUseCase
 
+describe('Authenticate User Use Case', () => {
+  beforeEach(() => {
+    usersRepository = new InMemoryUsersRepository()
+    sut = new AuthenticateUseCase(usersRepository)
+  })
+
+  it('Should authenticate a user with valid credentials', async () => {
     const email = 'john.doe@example.com'
     const password = 'password123'
     const passwordHash = await hash(password, 6)
 
-    await userRepository.create({
+    await usersRepository.create({
       name: 'John Doe',
       email,
       password_hash: passwordHash,
       role: 'USER',
     })
 
-    const { token } = await authenticateUseCase.execute({
+    const { token } = await sut.execute({
       email,
       password,
     })
@@ -29,8 +35,8 @@ describe('Authenticate User Use Case', () => {
   })
 
   it('Should not authenticate a user with an incorrect email', async () => {
-    const userRepository = new InMemoryUsersRepository()
-    const authenticateUseCase = new AuthenticateUseCase(userRepository)
+    const usersRepository = new InMemoryUsersRepository()
+    const authenticateUseCase = new AuthenticateUseCase(usersRepository)
 
     await expect(() =>
       authenticateUseCase.execute({
@@ -41,14 +47,14 @@ describe('Authenticate User Use Case', () => {
   })
 
   it('Should not authenticate a user with an incorrect password', async () => {
-    const userRepository = new InMemoryUsersRepository()
-    const authenticateUseCase = new AuthenticateUseCase(userRepository)
+    const usersRepository = new InMemoryUsersRepository()
+    const authenticateUseCase = new AuthenticateUseCase(usersRepository)
 
     const email = 'john.doe@example.com'
     const password = 'password123'
     const passwordHash = await hash(password, 6)
 
-    await userRepository.create({
+    await usersRepository.create({
       name: 'John Doe',
       email,
       password_hash: passwordHash,
