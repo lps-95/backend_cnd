@@ -1,7 +1,8 @@
-import type { UsersRepository } from '@/repositories/prisma/auth-user/auth-repository'
+
 import { compare } from 'bcryptjs'
 import { sign } from 'jsonwebtoken'
 import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
+import type { UsersRepository } from '@/repositories/users-repository'
 
 interface AuthenticateUseCaseRequest {
   email: string
