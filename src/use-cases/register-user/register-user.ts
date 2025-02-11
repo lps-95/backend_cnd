@@ -1,4 +1,4 @@
-import type { UsersRepository } from '@/repositories/prisma/register-user/users-repository'
+import type { UsersRepository } from '@/repositories/users-repository'
 import { Role, type User } from '@prisma/client'
 import { hash } from 'bcryptjs'
 import { UserAlreadyExistsError } from '../errors/user-already-exists-error'
