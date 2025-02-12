@@ -8,10 +8,10 @@
 
 ### **🔹 Autenticação e Gerenciamento de Usuários**
 
-- [ ] Deve ser possível **criar um usuário** no sistema.
-- [ ]  Deve ser possível **autenticar um usuário** no sistema.
-- [ ] Deve ser possível **um usuário recuperar sua senha** caso esqueça.
-- [ ] Deve ser possível **um usuário cadastrar uma empresa**
+- [x] Deve ser possível **criar um usuário** no sistema.
+- [x]  Deve ser possível **autenticar um usuário** no sistema.
+- [x] Deve ser possível **um usuário recuperar sua senha** caso esqueça.
+- [x] Deve ser possível **um usuário cadastrar uma empresa**
 - [ ] Deve ser possível **obter o perfil de um usuário logado**.
 - [ ] O sistema deve permitir **autenticação via redes sociais (Google, Facebook, Apple ID)**.
 - [ ] Deve ser possível o **usuário cadastrar outro usuário no sistema mas como membro**
@@ -38,7 +38,7 @@
 
 ## **✅ Regras de Negócio (RNs)**
 
-- [ ] **O usuário não pode se cadastrar com um e-mail já existente**.
+- [x] **O usuário não pode se cadastrar com um e-mail já existente**.
 - [ ] **O usuário só pode consultar CNDs de órgãos públicos disponíveis no sistema**.
 - [ ] **O usuário não pode realizar consultas ilimitadas por dia** (limite baseado no plano de uso).
 - [ ] **O usuário não pode baixar a CND sem realizar uma consulta prévia**.
@@ -50,10 +50,10 @@
 
 ## **✅ Requisitos Não-Funcionais (RNFs)**
 
-- [ ] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro).
-- [ ] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**.
+- [x] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro).
+- [x] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**.
 - [ ] **Todas as listas de dados devem ser paginadas com 20 itens por página**.
-- [ ] **O usuário deve ser identificado por um JWT (JSON Web Token) após autenticação**.
+- [x] **O usuário deve ser identificado por um JWT (JSON Web Token) após autenticação**.
 - [ ] **O sistema deve implementar um mecanismo de cache (Redis) para otimizar consultas frequentes**.
 - [ ] **A API deve implementar um sistema de Rate Limiting para evitar abuso**.
 - [ ] **A infraestrutura deve ser escalável para suportar um grande número de usuários simultâneos**.

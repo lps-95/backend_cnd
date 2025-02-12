@@ -12,9 +12,13 @@ export class PrismaSessionsRepository {
   }
 
   async findById(sessionId: string) {
-    return prisma.session.findUnique({
+    const session = await prisma.session.findUnique({
       where: { id: sessionId },
     })
+    if (session && new Date(session.expires_at) < new Date()) {
+      return null
+    }
+    return session
   }
 
   async delete(sessionId: string) {

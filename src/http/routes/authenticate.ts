@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { authenticateController } from '../controllers/auth/authenticate'
+import { authenticateController } from '../controllers/auth/authenticate-controller'
 
 export async function authRoutes(app: FastifyInstance) {
   app.post(

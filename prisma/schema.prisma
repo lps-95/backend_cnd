@@ -46,7 +46,7 @@ model Token {
   id         String    @id @default(uuid())
   type       TokenType
   created_at DateTime  @default(now()) @map("created_at")
-  expires_at DateTime? @map("expires_at")
+  expires_at DateTime  @map("expires_at")
 
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     String   @map("user_id")

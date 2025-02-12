@@ -1,5 +1,7 @@
-export class CompanyAlreadyExistsError extends Error {
+import { BaseError } from './base-error'
+
+export class CompanyAlreadyExistsError extends BaseError {
   constructor() {
-    super('Company already exists')
+    super('Company already exists', 409) // 🔹 409 - Conflict
   }
 }

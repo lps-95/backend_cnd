@@ -1,5 +1,7 @@
-export class InvalidCredentialsError extends Error {
+import { BaseError } from './base-error'
+
+export class InvalidCredentialsError extends BaseError {
   constructor() {
-    super('Invalid credentials.')
+    super('Invalid credentials', 401) // 🔹 401 - Unauthorized
   }
 }

@@ -1,5 +1,7 @@
-export class UserAlreadyExistsError extends Error {
+import { BaseError } from './base-error'
+
+export class UserAlreadyExistsError extends BaseError {
   constructor() {
-    super('E-mail already exists')
+    super('User already exists', 409)
   }
 }

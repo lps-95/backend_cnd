@@ -1,4 +1,4 @@
-import type { Session } from '@prisma/client'
+import { Session } from '@prisma/client'
 import { randomUUID } from 'crypto'
 
 export class InMemorySessionsRepository {
@@ -6,10 +6,10 @@ export class InMemorySessionsRepository {
 
   async create(userId: string): Promise<Session> {
     const session: Session = {
-      id: randomUUID(), // ✅ Gerando um ID aleatório para a sessão
+      id: randomUUID(),
       userId,
       created_at: new Date(),
-      expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24), // ✅ Sessão válida por 24h
+      expires_at: new Date(Date.now() + 1000 * 60 * 60), // 1h de validade
     }
 
     this.items.push(session)
@@ -17,7 +17,12 @@ export class InMemorySessionsRepository {
   }
 
   async findById(sessionId: string): Promise<Session | null> {
-    return this.items.find((session) => session.id === sessionId) ?? null
+    const session =
+      this.items.find((session) => session.id === sessionId) ?? null
+    if (session && new Date(session.expires_at) < new Date()) {
+      return null
+    }
+    return session
   }
 
   async delete(sessionId: string): Promise<Session> {
@@ -26,12 +31,18 @@ export class InMemorySessionsRepository {
     )
 
     if (sessionIndex === -1) {
-      throw new Error('Session not found') // 🔹 Agora sempre retorna um objeto ou lança um erro
+      throw new Error('Sessão não encontrada') // 🔹 Lança um erro se a sessão não existir
     }
 
-    const deletedSession = this.items[sessionIndex]
-    this.items.splice(sessionIndex, 1) // 🔹 Remove a sessão do array
+    const [deletedSession] = this.items.splice(sessionIndex, 1) // Remove e retorna a sessão
 
-    return deletedSession // 🔹 Sempre retorna a sessão deletada
+    return deletedSession // 🔹 Agora sempre retorna um objeto válido
+  }
+
+  expireSession(sessionId: string): void {
+    const session = this.items.find((s: Session) => s.id === sessionId)
+    if (session) {
+      session.expires_at = new Date(Date.now() - 1000) // define a data no passado
+    }
   }
 }

@@ -1,20 +1,21 @@
 import { prisma } from '@/lib/prisma'
-import type { Company, Prisma } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import type { CompaniesRepository } from '../company/companies-repository'
 
 export class PrismaCompaniesRepository implements CompaniesRepository {
-  async findByCNPJ(cnpj: string): Promise<Company | null> {
-    const company = await prisma.company.findUnique({
-      where: {
-        cnpj,
-      },
-    })
-    return company
+  async findById(id: string) {
+    return prisma.company.findUnique({ where: { id } })
   }
-  async create(data: Prisma.CompanyCreateInput): Promise<Company> {
-    const company = await prisma.company.create({
-      data,
-    })
-    return company
+
+  async findByCNPJ(cnpj: string) {
+    return prisma.company.findUnique({ where: { cnpj } })
+  }
+
+  async create(data: Prisma.CompanyCreateInput) {
+    return prisma.company.create({ data })
+  }
+
+  async delete(id: string) {
+    await prisma.company.delete({ where: { id } })
   }
 }

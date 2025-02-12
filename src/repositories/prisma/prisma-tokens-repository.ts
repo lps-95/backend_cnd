@@ -25,4 +25,15 @@ export class PrismaTokensRepository {
       where: { session_id: sessionId },
     })
   }
+  async invalidate(sessionId: string): Promise<void> {
+    await prisma.token.deleteMany({
+      where: { session_id: sessionId },
+    })
+  }
+
+  async deleteByUserId(userId: string): Promise<{ count: number }> {
+    return prisma.token.deleteMany({
+      where: { userId },
+    })
+  }
 }

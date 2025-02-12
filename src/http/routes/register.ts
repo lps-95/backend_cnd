@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { registerUser } from '../controllers/register-user/register'
+import { registerUser } from '../controllers/register-user/register-user-controller'
 
 export async function usersRoute(app: FastifyInstance) {
   app.post(

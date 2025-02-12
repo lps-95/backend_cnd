@@ -1,7 +1,7 @@
-// src/use-cases/errors/user-not-found-error.ts
-export class UserNotFoundError extends Error {
+import { BaseError } from './base-error'
+
+export class UserNotFoundError extends BaseError {
   constructor() {
-    super('User not found.')
-    this.name = 'UserNotFoundError'
+    super('User not found', 404) // 🔹 404 - Not Found
   }
 }

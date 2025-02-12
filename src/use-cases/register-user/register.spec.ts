@@ -3,7 +3,7 @@ import type { UsersRepository } from '@/repositories/register-user/users-reposit
 import { compare } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { UserAlreadyExistsError } from '../errors/user-already-exists-error'
-import { RegisterUseCase } from './register'
+import { RegisterUseCase } from './register-user'
 
 let usersRepository: UsersRepository
 let sut: RegisterUseCase
