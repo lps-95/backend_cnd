@@ -2,7 +2,7 @@ import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
 import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
 
-import { User } from '@prisma/client'
+import type { User } from '@prisma/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { UserNotFoundError } from '../errors/user-not-found-error'
 import { RegisterCompanyUseCase } from './register-company'
@@ -11,7 +11,7 @@ let companiesRepository: InMemoryCompaniesRepository
 let usersRepository: InMemoryUsersRepository
 let registerCompanyUseCase: RegisterCompanyUseCase
 
-describe('Criar Empresa', () => {
+describe('Create Company', () => {
   beforeEach(() => {
     companiesRepository = new InMemoryCompaniesRepository()
     usersRepository = new InMemoryUsersRepository()
@@ -21,12 +21,12 @@ describe('Criar Empresa', () => {
     )
   })
 
-  it('deve permitir criar uma empresa', async () => {
-    // 🔹 Criando um usuário antes para garantir que ele existe
+  it('should allow creating a company', async () => {
+    // Create a user beforehand to ensure they exist
     const user: User = await usersRepository.create({
       id: 'user-1',
-      name: 'João Silva',
-      email: 'joao@email.com',
+      name: 'John Doe',
+      email: 'john@example.com',
       password_hash: 'hashedpassword',
       avatar_url: null,
       created_at: new Date(),
@@ -35,23 +35,23 @@ describe('Criar Empresa', () => {
     })
 
     const company = await registerCompanyUseCase.execute({
-      user_id: user.id, // 🔹 Corrigido `ownerId` para `user_id`
-      name: 'Minha Empresa',
+      user_id: user.id, // Corrected from `ownerId` to `user_id`
+      name: 'My Company',
       cnpj: '12345678000195',
     })
 
     expect(company).toHaveProperty('company.id')
-    expect(company.company.name).toBe('Minha Empresa') // 🔹 Corrigido acesso ao nome
-    expect(company.company.cnpj).toBe('12345678000195') // 🔹 Corrigido acesso ao CNPJ
+    expect(company.company.name).toBe('My Company') // Corrected access to name
+    expect(company.company.cnpj).toBe('12345678000195') // Corrected access to CNPJ
     expect(companiesRepository.items.length).toBe(1)
   })
 
-  it('não deve permitir criar uma empresa com CNPJ duplicado', async () => {
-    // 🔹 Criando o usuário antes
+  it('should not allow creating a company with duplicate CNPJ', async () => {
+    // Create the user first
     const user: User = await usersRepository.create({
       id: 'user-2',
       name: 'Carlos Silva',
-      email: 'carlos@email.com',
+      email: 'carlos@example.com',
       password_hash: 'hashedpassword',
       avatar_url: null,
       created_at: new Date(),
@@ -60,27 +60,27 @@ describe('Criar Empresa', () => {
     })
 
     await registerCompanyUseCase.execute({
-      user_id: user.id, // 🔹 Corrigido `ownerId` para `user_id`
-      name: 'Empresa X',
+      user_id: user.id, // Corrected from `ownerId` to `user_id`
+      name: 'Company X',
       cnpj: '12345678000195',
     })
 
     await expect(() =>
       registerCompanyUseCase.execute({
-        user_id: user.id, // 🔹 Corrigido `ownerId` para `user_id`
-        name: 'Empresa Y',
+        user_id: user.id, // Corrected from `ownerId` to `user_id`
+        name: 'Company Y',
         cnpj: '12345678000195',
       })
     ).rejects.toThrowError(CompanyAlreadyExistsError)
   })
 
-  it('não deve permitir criar uma empresa para um usuário inexistente', async () => {
+  it('should not allow creating a company for a non-existing user', async () => {
     await expect(() =>
       registerCompanyUseCase.execute({
-        user_id: 'non-existing-user', // 🔹 Usuário que não existe
-        name: 'Empresa Z',
+        user_id: 'non-existing-user', // Non-existing user
+        name: 'Company Z',
         cnpj: '98765432000110',
       })
-    ).rejects.toThrowError(UserNotFoundError) // 🔹 Agora espera o erro correto
+    ).rejects.toThrowError(UserNotFoundError) // Now expects the correct error
   })
 })

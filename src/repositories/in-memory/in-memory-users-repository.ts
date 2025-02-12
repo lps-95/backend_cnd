@@ -1,6 +1,6 @@
 import { type Prisma, type User } from '@prisma/client'
 import { randomUUID } from 'crypto'
-import { UsersRepository } from '../register-user/users-repository'
+import { UsersRepository } from '../user/users-repository'
 
 export class InMemoryUsersRepository implements UsersRepository {
   public items: User[] = []

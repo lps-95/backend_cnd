@@ -1,4 +1,5 @@
-import { UsersRepository } from '@/repositories/register-user/users-repository'
+import { UsersRepository } from '@/repositories/user/users-repository'
+import { CompanyNotFoundError } from '../errors/company-not-found-error'
 
 export class DeleteUserUseCase {
   constructor(private usersRepository: UsersRepository) {}
@@ -7,7 +8,7 @@ export class DeleteUserUseCase {
     const user = await this.usersRepository.findById(userId)
 
     if (!user) {
-      throw new Error('Usuário não encontrado.')
+      throw new CompanyNotFoundError()
     }
 
     await this.usersRepository.delete(userId)

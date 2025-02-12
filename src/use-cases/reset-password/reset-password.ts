@@ -1,8 +1,9 @@
+// src/use-cases/reset-password/reset-password.ts
 import type { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma-password- reset-repository'
-import { PrismaUsersRepository } from '@/repositories/prisma/prisma-users-repository'
-import { TokenExpiredError } from '@/use-cases/errors/token-expired-error'
+import type { UsersRepository } from '@/repositories/user/users-repository'
 
-import bcrypt from 'bcryptjs'
+import { hash } from 'bcryptjs'
+import { InvalidOrExpiredTokenError } from '../errors/token-expired-error'
 
 interface ResetPasswordRequest {
   token: string
@@ -11,20 +12,26 @@ interface ResetPasswordRequest {
 
 export class ResetPasswordUseCase {
   constructor(
-    private usersRepository: PrismaUsersRepository,
+    private usersRepository: UsersRepository,
     private passwordResetRepository: PrismaPasswordResetRepository
   ) {}
 
-  async execute({ token, newPassword }: ResetPasswordRequest) {
-    const tokenData = await this.passwordResetRepository.findByToken(token)
+  async execute({ token, newPassword }: ResetPasswordRequest): Promise<void> {
+    // Find the token in the repository
+    const resetToken = await this.passwordResetRepository.findById(token)
 
-    if (!tokenData || new Date(tokenData.expires_at) < new Date()) {
-      throw new TokenExpiredError()
+    // Validate the token (exists and not expired)
+    if (!resetToken || resetToken.expires_at < new Date()) {
+      throw new InvalidOrExpiredTokenError()
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 6)
+    // Hash the new password
+    const hashedPassword = await hash(newPassword, 6)
 
-    await this.usersRepository.updatePassword(tokenData.userId, hashedPassword)
+    // Update the user's password
+    await this.usersRepository.updatePassword(resetToken.userId, hashedPassword)
+
+    // Optionally, remove or invalidate the reset token
     await this.passwordResetRepository.delete(token)
   }
 }

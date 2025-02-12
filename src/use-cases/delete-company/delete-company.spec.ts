@@ -1,5 +1,6 @@
 import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-company-repository'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { CompanyNotFoundError } from '../errors/company-not-found-error'
 import { DeleteCompanyUseCase } from './delete-company'
 
 let companiesRepository: InMemoryCompaniesRepository
@@ -26,7 +27,7 @@ describe('Delete Company Use Case', () => {
 
   it('should throw an error if company does not exist', async () => {
     await expect(sut.execute('non-existing-id')).rejects.toThrow(
-      'Empresa não encontrada.'
+      CompanyNotFoundError
     )
   })
 })

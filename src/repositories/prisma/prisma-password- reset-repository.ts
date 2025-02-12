@@ -1,26 +1,28 @@
+// src/repositories/prisma/prisma-password-reset-repository.ts
 import { prisma } from '@/lib/prisma'
-import { randomUUID } from 'crypto'
 
-export class PrismaPasswordResetRepository {
-  async create(userId: string, expireAt: Date) {
-    return prisma.token.create({
+import type { PasswordReset } from '@prisma/client'
+import type { PasswordResetRepository } from '../user/password-reset-repository'
+
+export class PrismaPasswordResetRepository implements PasswordResetRepository {
+  async create(userId: string, expiresAt: Date): Promise<PasswordReset> {
+    return prisma.passwordReset.create({
       data: {
-        id: randomUUID(),
         userId,
-        type: 'PASSWORD_RECOVER',
-        created_at: new Date(),
-        expires_at: expireAt,
+        expires_at: expiresAt,
       },
     })
   }
-  async findByToken(tokenId: string) {
-    return prisma.token.findUnique({
-      where: { id: tokenId, type: 'PASSWORD_RECOVER' },
+
+  async findById(id: string): Promise<PasswordReset | null> {
+    return prisma.passwordReset.findUnique({
+      where: { id },
     })
   }
-  async delete(tokenId: string) {
-    return prisma.token.delete({
-      where: { id: tokenId },
+
+  async delete(id: string): Promise<void> {
+    await prisma.passwordReset.delete({
+      where: { id },
     })
   }
 }

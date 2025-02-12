@@ -3,6 +3,7 @@ import type { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma
 
 import { PrismaUsersRepository } from '@/repositories/prisma/prisma-users-repository'
 import nodemailer from 'nodemailer'
+import { InvalidEmailFormatError } from '../errors/invalid-email-format-error'
 
 interface ForgotPasswordRequest {
   email: string
@@ -17,7 +18,7 @@ export class ForgotPasswordUseCase {
   async execute({ email }: ForgotPasswordRequest) {
     const user = await this.usersRepository.findByEmail(email)
     if (!user) {
-      throw new Error('Usuário não encontrado.')
+      throw new InvalidEmailFormatError()
     }
 
     const expiresAt = new Date(Date.now() + 1000 * 60 * 30) // 30 minutos de validade

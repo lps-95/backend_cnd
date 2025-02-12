@@ -1,7 +1,7 @@
 import { InMemoryPasswordResetRepository } from '@/repositories/in-memory/in-memory-password-reset-repository'
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
 
-import { TokenExpiredError } from '@/use-cases/errors/token-expired-error'
+import { InvalidOrExpiredTokenError } from '@/use-cases/errors/token-expired-error'
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ResetPasswordUseCase } from './reset-password'
@@ -52,7 +52,7 @@ describe('Reset Password Use Case', () => {
         token: 'invalid-token',
         newPassword: 'newpassword',
       })
-    ).rejects.toThrow('Token inválido ou expirado.')
+    ).rejects.toThrow(InvalidOrExpiredTokenError)
   })
 
   it('should not reset password with an expired token', async () => {
@@ -72,7 +72,7 @@ describe('Reset Password Use Case', () => {
         token: expiredToken.id,
         newPassword: 'newpassword',
       })
-    ).rejects.toThrow(TokenExpiredError)
+    ).rejects.toThrow(InvalidOrExpiredTokenError)
   })
 
   it('should ensure password is actually changed after reset', async () => {

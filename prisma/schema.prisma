@@ -24,6 +24,7 @@ model User {
   tokens               Token[]
   companies            Company[]
   sessions             Session[]
+  PasswordReset        PasswordReset[]
 
   @@index([email])
   @@map("users")
@@ -123,6 +124,18 @@ model Cache {
 
   @@unique([query_id])
   @@map("caches")
+}
+
+model PasswordReset {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  expires_at DateTime @map("expires_at")
+  created_at DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_resets")
 }
 
 model PublicAgency {

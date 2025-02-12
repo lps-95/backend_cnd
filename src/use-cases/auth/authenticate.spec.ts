@@ -1,9 +1,14 @@
 import { InMemorySessionsRepository } from '@/repositories/in-memory/in-memory-sessions-repository'
 import { InMemoryTokensRepository } from '@/repositories/in-memory/in-memory-tokens-repository'
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
+import { AccountDisabledError } from '@/use-cases/errors/account-disabled-error'
+import { InvalidCredentialsError } from '@/use-cases/errors/invalid-credentials-error'
+import { InvalidEmailFormatError } from '@/use-cases/errors/invalid-email-format-error'
+
+import { GoogleUserLoginError as GoogleAuthError } from '@/use-cases/errors/google-user-login-error'
 import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
+import { TooManyLoginAttemptsError } from '../errors/too-many-login-attemps-error'
 import { AuthenticateUseCase } from './authenticate'
 
 let usersRepository: InMemoryUsersRepository
@@ -48,7 +53,7 @@ describe('Authenticate Use Case', () => {
         email: 'invalid-email',
         password: 'password123',
       })
-    ).rejects.toThrow('Formato de e-mail inválido.')
+    ).rejects.toThrow(InvalidEmailFormatError)
   })
 
   it('should not authenticate a deleted user', async () => {
@@ -64,7 +69,7 @@ describe('Authenticate Use Case', () => {
         email: 'deleted@example.com',
         password: 'password123',
       })
-    ).rejects.toThrow('Conta não encontrada ou desativada.')
+    ).rejects.toThrow(AccountDisabledError)
   })
 
   it('should block login after multiple failed attempts', async () => {
@@ -74,6 +79,7 @@ describe('Authenticate Use Case', () => {
       password_hash: await hash('correctpassword', 6),
     })
 
+    // Simulate 5 failed login attempts
     for (let i = 0; i < 5; i++) {
       await expect(
         sut.execute({
@@ -83,12 +89,13 @@ describe('Authenticate Use Case', () => {
       ).rejects.toThrow(InvalidCredentialsError)
     }
 
+    // Next attempt (even with the correct password) should throw a TooManyLoginAttemptsError
     await expect(
       sut.execute({
         email: 'bruteforce@example.com',
         password: 'correctpassword',
       })
-    ).rejects.toThrow('Muitas tentativas de login. Tente novamente mais tarde.')
+    ).rejects.toThrow(TooManyLoginAttemptsError)
   })
 
   it('should not authenticate a user without a password (Google login)', async () => {
@@ -103,9 +110,9 @@ describe('Authenticate Use Case', () => {
         email: 'google@example.com',
         password: 'randompassword',
       })
-    ).rejects.toThrow('Usuário cadastrado via Google. Use o login social.')
+    ).rejects.toThrow(GoogleAuthError)
   })
-  
+
   it('should not authenticate with an expired session', async () => {
     const user = await usersRepository.create({
       name: 'Session Expired User',
@@ -118,9 +125,10 @@ describe('Authenticate Use Case', () => {
       password: 'password123',
     })
 
-    await sessionsRepository.expireSession(sessionId) // 🔹 Expira a sessão
+    // Simulate expiring the session
+    await sessionsRepository.expireSession(sessionId)
 
-    await expect(sessionsRepository.findById(sessionId)).resolves.toBeNull() // 🔹 Deve retornar `null`
+    await expect(sessionsRepository.findById(sessionId)).resolves.toBeNull()
   })
 
   it('should revoke a token on logout', async () => {
@@ -135,7 +143,8 @@ describe('Authenticate Use Case', () => {
       password: 'password123',
     })
 
-    await tokensRepository.invalidate(sessionId) // 🔹 Simulando logout
+    // Simulate logout by invalidating the token
+    await tokensRepository.invalidate(sessionId)
 
     await expect(
       tokensRepository.findBySessionId(sessionId)
@@ -159,7 +168,9 @@ describe('Authenticate Use Case', () => {
       password: 'password123',
     })
 
-    expect(firstSessionId).not.toEqual(secondSessionId) // 🔹 Deve gerar uma nova sessão
-    expect(await tokensRepository.findBySessionId(firstSessionId)).toBeNull() // 🔹 O primeiro token deve ser inválido
+    // A new session should be generated for each login
+    expect(firstSessionId).not.toEqual(secondSessionId)
+    // The token for the first session should be revoked (invalidated)
+    expect(await tokensRepository.findBySessionId(firstSessionId)).toBeNull()
   })
 })

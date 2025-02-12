@@ -3,6 +3,7 @@ import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-user
 
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { InvalidOrExpiredTokenError } from '../errors/token-expired-error'
 import { ResetPasswordUseCase } from '../reset-password/reset-password'
 
 let usersRepository: InMemoryUsersRepository
@@ -62,6 +63,6 @@ describe('Reset Password Use Case', () => {
         token: expiredToken.id,
         newPassword: 'newpassword',
       })
-    ).rejects.toThrow('Token inválido ou expirado.')
+    ).rejects.toThrow(InvalidOrExpiredTokenError)
   })
 })

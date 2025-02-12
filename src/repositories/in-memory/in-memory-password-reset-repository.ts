@@ -1,7 +1,10 @@
 import { Token, TokenType } from '@prisma/client'
 import { randomUUID } from 'crypto'
+import type { PasswordResetRepository } from '../user/password-reset-repository'
 
-export class InMemoryPasswordResetRepository {
+export class InMemoryPasswordResetRepository
+  implements PasswordResetRepository
+{
   public items: Token[] = []
 
   async create(userId: string, expiresAt: Date): Promise<Token> {
@@ -11,7 +14,7 @@ export class InMemoryPasswordResetRepository {
       type: TokenType.PASSWORD_RECOVER,
       created_at: new Date(),
       expires_at: expiresAt,
-      session_id: null, // Tokens de recuperação não têm sessão vinculada
+      session_id: null, // Password reset tokens don't have an associated session
     }
 
     this.items.push(token)
@@ -22,16 +25,15 @@ export class InMemoryPasswordResetRepository {
     return this.items.find((token) => token.id === tokenId) ?? null
   }
 
-  async delete(tokenId: string): Promise<Token> {
+  async findById(id: string): Promise<Token | null> {
+    return this.items.find((item) => item.id === id) ?? null
+  }
+
+  async delete(tokenId: string): Promise<void> {
     const tokenIndex = this.items.findIndex((token) => token.id === tokenId)
-
     if (tokenIndex === -1) {
-      throw new Error('Token não encontrado.') // 🔹 Agora garantimos que sempre retorna um Token
+      throw new Error('Token not found.')
     }
-
-    const deletedToken = this.items[tokenIndex]
-    this.items.splice(tokenIndex, 1) // Remove o token do array
-
-    return deletedToken // 🔹 Agora sempre retorna um Token válido
+    this.items.splice(tokenIndex, 1)
   }
 }

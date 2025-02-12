@@ -1,7 +1,7 @@
 import { BaseError } from './base-error'
 
-export class TokenExpiredError extends BaseError {
+export class InvalidOrExpiredTokenError extends BaseError {
   constructor() {
-    super('Token inválido ou expirado.', 401)
+    super('Invalid or expired token.', 401)
   }
 }

@@ -6,4 +6,5 @@ export interface UsersRepository {
   create(data: Prisma.UserCreateInput): Promise<User>
   update(id: string, data: Prisma.UserUpdateInput): Promise<User> // ✅ Método update
   delete(id: string): Promise<void> // ✅ Método delete
+  updatePassword(userId: string, newPasswordHash: string): Promise<User>
 }
