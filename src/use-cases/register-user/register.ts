@@ -14,7 +14,7 @@ interface RegisterUseCaseResponse {
 }
 
 export class RegisterUseCase {
-  constructor(private useRepository: UsersRepository) {}
+  constructor(private usesRepository: UsersRepository) {}
 
   async execute({
     email,
@@ -23,14 +23,14 @@ export class RegisterUseCase {
   }: RegisterUseCaseRequest): Promise<RegisterUseCaseResponse> {
     const password_hash = await hash(password, 6)
 
-    const userWithSameEmail = await this.useRepository.findByEmail(email)
+    const userWithSameEmail = await this.usesRepository.findByEmail(email)
 
     if (userWithSameEmail) {
       throw new UserAlreadyExistsError()
     }
     // const prismaUsersRepository = new PrismaUsersRepository()
 
-    const user = await this.useRepository.create({
+    const user = await this.usesRepository.create({
       name,
       email,
       password_hash,

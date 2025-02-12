@@ -1,68 +1,67 @@
+import { InMemorySessionsRepository } from '@/repositories/in-memory/in-memory-sessions-repository'
+import { InMemoryTokensRepository } from '@/repositories/in-memory/in-memory-tokens-repository'
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
-import type { UsersRepository } from '@/repositories/register-user/users-repository'
 import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { InvalidCredentialsError } from '../errors/invalid-credentials-error'
 import { AuthenticateUseCase } from './authenticate'
 
-let usersRepository: UsersRepository
+let usersRepository: InMemoryUsersRepository
+let sessionsRepository: InMemorySessionsRepository
+let tokensRepository: InMemoryTokensRepository
 let sut: AuthenticateUseCase
 
-describe('Authenticate User Use Case', () => {
+describe('Authenticate Use Case', () => {
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository()
-    sut = new AuthenticateUseCase(usersRepository)
+    sessionsRepository = new InMemorySessionsRepository()
+    tokensRepository = new InMemoryTokensRepository() // ✅ Criando a instância correta
+    sut = new AuthenticateUseCase(
+      usersRepository,
+      sessionsRepository,
+      tokensRepository
+    ) // ✅ Agora passando corretamente os três parâmetros
   })
 
-  it('Should authenticate a user with valid credentials', async () => {
-    const email = 'john.doe@example.com'
-    const password = 'password123'
-    const passwordHash = await hash(password, 6)
-
+  it('should authenticate a user with valid credentials', async () => {
     await usersRepository.create({
       name: 'John Doe',
-      email,
-      password_hash: passwordHash,
+      email: 'john.doe@example.com',
+      password_hash: await hash('123456', 6),
     })
 
-    const { token } = await sut.execute({
-      email,
-      password,
+    const { token, sessionId } = await sut.execute({
+      email: 'john.doe@example.com',
+      password: '123456',
     })
 
     expect(token).toEqual(expect.any(String))
+    expect(sessionId).toEqual(expect.any(String))
+
+    const storedToken = await tokensRepository.findBySessionId(sessionId)
+    expect(storedToken).not.toBeNull() // ✅ Testando se o token foi salvo corretamente
   })
 
-  it('Should not authenticate a user with an incorrect email', async () => {
-    const usersRepository = new InMemoryUsersRepository()
-    const authenticateUseCase = new AuthenticateUseCase(usersRepository)
-
-    await expect(() =>
-      authenticateUseCase.execute({
+  it('should not authenticate a user with an incorrect email', async () => {
+    await expect(
+      sut.execute({
         email: 'wrong.email@example.com',
-        password: 'password123',
+        password: '123456',
       })
     ).rejects.toThrow(InvalidCredentialsError)
   })
 
-  it('Should not authenticate a user with an incorrect password', async () => {
-    const usersRepository = new InMemoryUsersRepository()
-    const authenticateUseCase = new AuthenticateUseCase(usersRepository)
-
-    const email = 'john.doe@example.com'
-    const password = 'password123'
-    const passwordHash = await hash(password, 6)
-
+  it('should not authenticate a user with an incorrect password', async () => {
     await usersRepository.create({
       name: 'John Doe',
-      email,
-      password_hash: passwordHash,
+      email: 'john.doe@example.com',
+      password_hash: await hash('123456', 6),
     })
 
-    await expect(() =>
-      authenticateUseCase.execute({
-        email,
-        password: 'wrong_password',
+    await expect(
+      sut.execute({
+        email: 'john.doe@example.com',
+        password: 'wrongpassword',
       })
     ).rejects.toThrow(InvalidCredentialsError)
   })

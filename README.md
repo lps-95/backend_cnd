@@ -8,15 +8,17 @@
 
 ### **🔹 Autenticação e Gerenciamento de Usuários**
 
-- [x] Deve ser possível **cadastrar um usuário** no sistema.
-- [x] Deve ser possível **autenticar um usuário** no sistema.
+- [ ] Deve ser possível **criar um usuário** no sistema.
+- [ ]  Deve ser possível **autenticar um usuário** no sistema.
 - [ ] Deve ser possível **um usuário recuperar sua senha** caso esqueça.
+- [ ] Deve ser possível **um usuário cadastrar uma empresa**
 - [ ] Deve ser possível **obter o perfil de um usuário logado**.
 - [ ] O sistema deve permitir **autenticação via redes sociais (Google, Facebook, Apple ID)**.
+- [ ] Deve ser possível o **usuário cadastrar outro usuário no sistema mas como membro**
 
 ### **🔹 Consultas de CND**
 
-- [ ] Deve ser possível **o usuário consultar uma CND** informando CPF/CNPJ e órgão público desejado.
+- [ ] Deve ser possível **o usuário consultar uma CND** da sua empresa cadastrada e órgão público desejado.
 - [ ] Deve ser possível **o usuário ver seu histórico de consultas** realizadas.
 - [ ] Deve ser possível **o usuário baixar uma CND em PDF** após a consulta.
 - [ ] O sistema deve permitir **consultas assíncronas** (fila de processamento) para evitar bloqueios.
@@ -24,9 +26,6 @@
 
 ### **🔹 Gerenciamento de Órgãos Públicos**
 
-- [ ] Deve ser possível **um administrador cadastrar novos órgãos públicos** no sistema.
-- [ ] Deve ser possível **um administrador editar ou excluir órgãos públicos cadastrados**.
-- [ ] Deve ser possível **consultar um órgão público específico** e obter detalhes como API disponível, tempo médio de resposta e se suporta scraping.
 - [ ] Deve ser possível **buscar órgãos públicos por nome, estado ou cidade**.
 - [ ] Deve ser possível **o usuário favoritar órgãos públicos** para consultas rápidas.
 
@@ -39,12 +38,10 @@
 
 ## **✅ Regras de Negócio (RNs)**
 
-- [x] **O usuário não pode se cadastrar com um e-mail já existente**.
+- [ ] **O usuário não pode se cadastrar com um e-mail já existente**.
 - [ ] **O usuário só pode consultar CNDs de órgãos públicos disponíveis no sistema**.
 - [ ] **O usuário não pode realizar consultas ilimitadas por dia** (limite baseado no plano de uso).
 - [ ] **O usuário não pode baixar a CND sem realizar uma consulta prévia**.
-- [ ] **Apenas administradores podem cadastrar, editar ou excluir órgãos públicos**.
-- [ ] **Apenas administradores podem definir novos métodos de integração (API ou Web Scraping)** para os órgãos públicos.
 - [ ] **O sistema deve validar a localização do usuário para órgãos que exigem verificação geográfica**.
 - [ ] **O sistema deve implementar um limite de requisições (Rate Limit) para evitar abuso da API**.
 - [ ] **O sistema deve suportar processamento offline de consultas**, permitindo que o usuário faça a solicitação e a sincronize quando houver conexão com a internet.
@@ -53,8 +50,8 @@
 
 ## **✅ Requisitos Não-Funcionais (RNFs)**
 
-- [x] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro).
-- [x] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**.
+- [ ] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro).
+- [ ] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**.
 - [ ] **Todas as listas de dados devem ser paginadas com 20 itens por página**.
 - [ ] **O usuário deve ser identificado por um JWT (JSON Web Token) após autenticação**.
 - [ ] **O sistema deve implementar um mecanismo de cache (Redis) para otimizar consultas frequentes**.

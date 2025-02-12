@@ -8,28 +8,31 @@ export async function registerUser(
   reply: FastifyReply
 ) {
   const registerSchema = z.object({
-    name: z.string(),
-    email: z.string().email(),
-    password: z.string().min(6),
+    name: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres'),
+    email: z.string().email('E-mail inválido'),
+    password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
   })
 
-  const { name, email, password } = registerSchema.parse(request.body)
-
   try {
+    const { name, email, password } = registerSchema.parse(request.body)
+
     const registerUseCase = makeRegisterUseCase()
+    const { user } = await registerUseCase.execute({ name, email, password })
 
-    const user = await registerUseCase.execute({
-      name,
-      email,
-      password,
-    })
-
-    return reply.status(201).send(user)
+    return reply
+      .status(201)
+      .send({ id: user.id, name: user.name, email: user.email })
   } catch (err) {
     if (err instanceof UserAlreadyExistsError) {
       return reply.status(409).send({ message: err.message })
     }
 
-    throw err
+    if (err instanceof z.ZodError) {
+      return reply
+        .status(400)
+        .send({ message: 'Erro de validação', errors: err.format() })
+    }
+
+    return reply.status(500).send({ message: 'Erro interno do servidor' })
   }
 }

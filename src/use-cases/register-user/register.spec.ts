@@ -2,6 +2,7 @@ import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-user
 import type { UsersRepository } from '@/repositories/register-user/users-repository'
 import { compare } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { UserAlreadyExistsError } from '../errors/user-already-exists-error'
 import { RegisterUseCase } from './register'
 
 let usersRepository: UsersRepository
@@ -23,39 +24,32 @@ describe('Register User Case', () => {
   })
 
   it('Should hash user password upon registration', async () => {
-    const userRepository = new InMemoryUsersRepository()
-    const registerUseCase = new RegisterUseCase(userRepository)
-
-    const { user } = await registerUseCase.execute({
+    const { user } = await sut.execute({
       name: 'John Doe',
       email: 'john.doe@example.com',
       password: 'password123',
     })
+
     const isPasswordCorrectlyHashed = await compare(
       'password123',
       user.password_hash!
     )
-
     expect(isPasswordCorrectlyHashed).toBe(true)
   })
 
-  it('Should not be able to register with same email twice', () => {
-    const email = 'john.doe@example.com'
+  it('Should not be able to register with same email twice', async () => {
+    await sut.execute({
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+      password: 'password123',
+    })
 
-    sut
-      .execute({
-        name: 'John Doe',
-        email,
-        password: 'password123',
+    await expect(
+      sut.execute({
+        name: 'Jane Doe',
+        email: 'john.doe@example.com',
+        password: 'new_password123',
       })
-      .then(() => {
-        expect(
-          sut.execute({
-            name: 'Jane Doe',
-            email,
-            password: 'new_password123',
-          })
-        ).rejects.toThrow('E-mail already exists')
-      })
+    ).rejects.toThrow(UserAlreadyExistsError)
   })
 })

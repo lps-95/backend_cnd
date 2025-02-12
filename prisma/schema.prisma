@@ -44,14 +44,14 @@ model Session {
 
 model Token {
   id         String    @id @default(uuid())
-  sessionId  String?   @map("session_id") // Referência opcional à sessão
   type       TokenType
   created_at DateTime  @default(now()) @map("created_at")
   expires_at DateTime? @map("expires_at")
 
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId  String   @map("user_id")
-  Session Session? @relation(fields: [sessionId], references: [id])
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String   @map("user_id")
+  Session    Session? @relation(fields: [session_id], references: [id])
+  session_id String?
 
   @@map("tokens")
 }
@@ -216,4 +216,5 @@ enum NotificationType {
 
 enum TokenType {
   PASSWORD_RECOVER
+  AUTH_SESSION
 }

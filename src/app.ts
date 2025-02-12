@@ -4,6 +4,7 @@ import fastify from 'fastify'
 import { ZodError } from 'zod'
 import { env } from './env'
 import { appRoute } from './http/routes'
+import fastifyCookie from '@fastify/cookie'
 
 export const app = fastify({
   ajv: {
@@ -41,6 +42,8 @@ app.register(fastifySwaggerUI, {
 
 // Registra todas as rotas
 app.register(appRoute)
+
+app.register(fastifyCookie)
 
 // Middleware de tratamento de erros globais
 app.setErrorHandler((error, _, reply) => {

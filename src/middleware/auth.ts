@@ -1,42 +1,60 @@
 import { env } from '@/env'
+import { PrismaSessionsRepository } from '@/repositories/prisma/prisma-session-repository'
+
+
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import jwt, { JwtPayload } from 'jsonwebtoken'
+import jwt, { JwtPayload, TokenExpiredError } from 'jsonwebtoken'
 
 interface CustomJwtPayload extends JwtPayload {
   id: string
-  email: string
+  sessionId: string
 }
+
+const sessionsRepository = new PrismaSessionsRepository()
 
 export async function auth(request: FastifyRequest, reply: FastifyReply) {
   try {
     const authHeader = request.headers.authorization
 
-    if (!authHeader) {
-      return reply.status(401).send({ message: 'Token não fornecido' })
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return reply
+        .status(401)
+        .send({ message: 'Token não fornecido ou inválido' })
     }
 
-    const token = authHeader.split(' ')[1]
+    const tokenParts = authHeader.split(' ')
 
-    if (!token) {
-      return reply.status(401).send({ message: 'Token inválido' })
+    if (tokenParts.length !== 2) {
+      return reply.status(401).send({ message: 'Formato do token inválido' })
     }
 
-    // Garantir que a chave secreta está definida
-    const secret = env.JWT_SECRET
-    if (!secret) {
-      console.error('Erro crítico: JWT_SECRET não definido no ambiente.')
-      return reply.status(500).send({ message: 'Erro interno no servidor' })
+    const token = tokenParts[1]
+    const decoded = jwt.verify(token, env.JWT_SECRET) as CustomJwtPayload
+
+    if (!decoded.id || !decoded.sessionId) {
+      return reply.status(401).send({ message: 'Token malformado' })
     }
 
-    // Decodificando o token e garantindo que tem os campos esperados
-    const decoded = jwt.verify(token, secret) as CustomJwtPayload
-
-    if (!decoded.id || !decoded.email) {
-      return reply.status(401).send({ message: 'Token inválido' })
+    // Verificar se a sessão ainda é válida
+    const session = await sessionsRepository.findById(decoded.sessionId)
+    if (!session || new Date(session.expires_at) < new Date()) {
+      reply.clearCookie('token') // 🔹 Caso use cookies para autenticação
+      return reply
+        .status(401)
+        .send({ message: 'Sessão expirada. Faça login novamente.' })
     }
 
-    request.user = decoded // Agora temos `id`, `email` e `role` disponíveis
+    request.user = {
+      id: decoded.id, // 🔹 Passando o ID diretamente para evitar problemas
+      sessionId: decoded.sessionId,
+    }
   } catch (error) {
+    if (error instanceof TokenExpiredError) {
+      return reply
+        .status(401)
+        .send({ message: 'Token expirado. Faça login novamente.' })
+    }
+
     return reply.status(401).send({ message: 'Token inválido ou expirado' })
   }
 }
