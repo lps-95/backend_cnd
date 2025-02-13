@@ -12,8 +12,8 @@
 - [x]  Deve ser possível **autenticar um usuário** no sistema.
 - [x] Deve ser possível **um usuário recuperar sua senha** caso esqueça.
 - [x] Deve ser possível **um usuário cadastrar uma empresa**
-- [ ] Deve ser possível **obter o perfil de um usuário logado**.
-- [ ] O sistema deve permitir **autenticação via redes sociais (Google, Facebook, Apple ID)**.
+- [x] Deve ser possível **obter o perfil de um usuário logado**.
+- [x] O sistema deve permitir **autenticação via redes sociais (Google)**.
 - [ ] Deve ser possível o **usuário cadastrar outro usuário no sistema mas como membro**
 
 ### **🔹 Consultas de CND**

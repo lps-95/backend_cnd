@@ -66,6 +66,16 @@ model Company {
   updated_at DateTime  @updatedAt @map("updated_at")
   deleted_at DateTime? @map("deleted_at")
 
+  phone          String?
+  cep            String?
+  address        String?
+  address_number String?
+  complement     String?
+  district       String?
+  city           String?
+  state          String?
+  country        String?
+
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   ownerId String @map("owner_id")
 
