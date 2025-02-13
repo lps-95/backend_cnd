@@ -1,6 +1,6 @@
 // src/use-cases/factories/make-get-user-profile-use-case.ts
 
-import { PrismaUsersRepository } from '@/repositories/prisma/prisma-users-repository'
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
 import { GetUserProfileUseCase } from '../get-user-profile/get-user-profile'
 
 export function makeGetUserProfileUseCase(): GetUserProfileUseCase {

@@ -1,6 +1,6 @@
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
 import { InMemorySessionsRepository } from '@/repositories/in-memory/in-memory-sessions-repository'
 import { InMemoryTokensRepository } from '@/repositories/in-memory/in-memory-tokens-repository'
-import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
 import { AccountDisabledError } from '@/use-cases/errors/account-disabled-error'
 import { InvalidCredentialsError } from '@/use-cases/errors/invalid-credentials-error'
 import { InvalidEmailFormatError } from '@/use-cases/errors/invalid-email-format-error'

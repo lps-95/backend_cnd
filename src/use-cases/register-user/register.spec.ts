@@ -1,9 +1,9 @@
-import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
-import type { UsersRepository } from '@/repositories/user/users-repository'
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
+import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import { compare } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { UserAlreadyExistsError } from '../errors/user-already-exists-error'
 import { RegisterUseCase } from './register-user'
+import { UserAlreadyExistsError } from '@/domain/user/errors/user-already-exists-error'
 
 let usersRepository: UsersRepository
 let sut: RegisterUseCase

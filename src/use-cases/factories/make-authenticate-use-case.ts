@@ -1,6 +1,6 @@
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
 import { PrismaSessionsRepository } from '@/repositories/prisma/prisma-session-repository'
 import { PrismaTokensRepository } from '@/repositories/prisma/prisma-tokens-repository'
-import { PrismaUsersRepository } from '@/repositories/prisma/prisma-users-repository'
 import { AuthenticateUseCase } from '../auth/authenticate'
 
 export function makeAuthenticateUseCase() {

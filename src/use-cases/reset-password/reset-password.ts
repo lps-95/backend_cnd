@@ -1,6 +1,6 @@
 // src/use-cases/reset-password/reset-password.ts
+import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import type { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma-password- reset-repository'
-import type { UsersRepository } from '@/repositories/user/users-repository'
 
 import { hash } from 'bcryptjs'
 import { InvalidOrExpiredTokenError } from '../errors/token-expired-error'

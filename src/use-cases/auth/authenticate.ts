@@ -1,8 +1,8 @@
 // src/use-cases/authenticate/authenticate-use-case.ts
+import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import { env } from '@/env'
 import { PrismaSessionsRepository } from '@/repositories/prisma/prisma-session-repository'
 import type { PrismaTokensRepository } from '@/repositories/prisma/prisma-tokens-repository'
-import type { UsersRepository } from '@/repositories/user/users-repository'
 import { compare } from 'bcryptjs'
 import { sign } from 'jsonwebtoken'
 import { z } from 'zod'

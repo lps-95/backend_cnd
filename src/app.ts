@@ -2,8 +2,8 @@ import fastifyCookie from '@fastify/cookie'
 import fastifySwagger from '@fastify/swagger'
 import fastifySwaggerUI from '@fastify/swagger-ui'
 import fastify from 'fastify'
+import { errorHandler } from './http/middleware/error-handler'
 import { appRoute } from './http/routes'
-import { errorHandler } from './middleware/error-handler'
 
 export const app = fastify({
   ajv: {

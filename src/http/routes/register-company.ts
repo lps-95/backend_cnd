@@ -1,6 +1,6 @@
 // src/http/routes.ts
 import { registerCompanyController } from '@/http/controllers/company/register-company/register-company-controller'
-import { auth } from '@/middleware/auth'
+import { auth } from '@/http/middleware/auth'
 import { FastifyInstance } from 'fastify'
 
 export async function companyRoutes(app: FastifyInstance) {

@@ -1,4 +1,4 @@
-import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import axios from 'axios'

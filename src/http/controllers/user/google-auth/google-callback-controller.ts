@@ -1,5 +1,5 @@
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
 import { env } from '@/env'
-import { PrismaUsersRepository } from '@/repositories/prisma/prisma-users-repository'
 import axios from 'axios'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { sign } from 'jsonwebtoken'

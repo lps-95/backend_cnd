@@ -1,5 +1,5 @@
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
 import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-company-repository'
-import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
 import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
 
 import type { User } from '@prisma/client'

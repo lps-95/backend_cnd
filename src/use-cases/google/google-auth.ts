@@ -1,6 +1,6 @@
-import axios from 'axios'
-import { PrismaUsersRepository } from '@/repositories/prisma/prisma-users-repository'
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
 import { env } from '@/env'
+import axios from 'axios'
 
 interface GoogleAuthRequest {
   code: string
@@ -18,9 +18,12 @@ export class GoogleAuthUseCase {
       redirect_uri: env.GOOGLE_REDIRECT_URI,
     })
 
-    const googleUser = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: `Bearer ${data.access_token}` },
-    })
+    const googleUser = await axios.get(
+      'https://www.googleapis.com/oauth2/v2/userinfo',
+      {
+        headers: { Authorization: `Bearer ${data.access_token}` },
+      }
+    )
 
     const user = await this.usersRepository.createGoogleUser(
       googleUser.data.name,

@@ -1,6 +1,6 @@
 // src/use-cases/get-user-profile/get-user-profile-use-case.ts
 
-import { UsersRepository } from '@/repositories/user/users-repository'
+import { UsersRepository } from '@/domain/user/repositories/users-repository'
 import type { User } from '@prisma/client'
 import { ResourceNotFoundError } from '../errors/resource-not-found-error'
 
