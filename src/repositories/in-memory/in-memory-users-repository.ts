@@ -9,8 +9,13 @@ export class InMemoryUsersRepository implements UsersRepository {
     return this.items.find((item) => item.email === email) ?? null
   }
 
-  async findById(id: string): Promise<User | null> {
-    return this.items.find((item) => item.id === id) ?? null
+  async findById(id: string) {
+    const user = this.items.find((item) => item.id === id)
+
+    if (!user) {
+      return null
+    }
+    return user
   }
 
   async create(data: Prisma.UserCreateInput): Promise<User> {

@@ -1,27 +1,29 @@
 // src/use-cases/get-user-profile/get-user-profile-use-case.ts
 
 import { UsersRepository } from '@/repositories/user/users-repository'
-import { UserNotFoundError } from '../errors/user-not-found-error'
+import type { User } from '@prisma/client'
+import { ResourceNotFoundError } from '../errors/resource-not-found-error'
 
-interface UserProfileResponse {
-  id: string
-  name: string | null
-  email: string
-  avatar_url: string | null
-  created_at: Date
-  updated_at: Date
+interface GetUserProfileUSeCaseRequest {
+  userId: string
+}
+
+interface GetUserProfileUSeCaseResponse {
+  user: User
 }
 
 export class GetUserProfileUseCase {
   constructor(private usersRepository: UsersRepository) {}
 
-  async execute(userId: string): Promise<UserProfileResponse> {
+  async execute({
+    userId,
+  }: GetUserProfileUSeCaseRequest): Promise<GetUserProfileUSeCaseResponse> {
     const user = await this.usersRepository.findById(userId)
+
     if (!user) {
-      throw new UserNotFoundError()
+      throw new ResourceNotFoundError()
     }
-    // Retira informações sensíveis, como password_hash
-    const { password_hash, deleted_at, ...profile } = user
-    return profile
+
+    return { user }
   }
 }

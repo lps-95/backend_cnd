@@ -1,8 +1,10 @@
-// tests/get-user-profile.spec.ts
-
 import { InMemoryUsersRepository } from '@/repositories/in-memory/in-memory-users-repository'
-import { UsersRepository } from '@/repositories/user/users-repository'
+
+import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import type { UsersRepository } from '@/repositories/user/users-repository'
+import { ResourceNotFoundError } from '../errors/resource-not-found-error'
 import { GetUserProfileUseCase } from './get-user-profile'
 
 let usersRepository: UsersRepository
@@ -13,31 +15,26 @@ describe('Get User Profile Use Case', () => {
     usersRepository = new InMemoryUsersRepository()
     sut = new GetUserProfileUseCase(usersRepository)
   })
-
-  it('should return the user profile if user exists', async () => {
-    // Cria um usuário de teste
+  it('should be able to get user profile', async () => {
     const createdUser = await usersRepository.create({
       name: 'John Doe',
       email: 'john.doe@example.com',
-      password_hash: 'hashedpassword', // valor fictício para o teste
+      password_hash: await hash('123456', 6),
     })
 
-    // Executa o use case para obter o perfil
-    const profile = await sut.execute(createdUser.id)
-
-    expect(profile).toEqual({
-      id: createdUser.id,
-      name: createdUser.name,
-      email: createdUser.email,
-      avatar_url: createdUser.avatar_url,
-      created_at: createdUser.created_at,
-      updated_at: createdUser.updated_at,
+    const { user } = await sut.execute({
+      userId: createdUser.id,
     })
+
+    expect(user.id).toEqual(expect.any(String))
+    expect(user.name).toEqual('John Doe')
   })
 
-  it('should throw an error if user is not found', async () => {
-    await expect(sut.execute('non-existing-id')).rejects.toThrow(
-      'User not found'
-    )
+  it('should not be able to get user profile with wrong id', async () => {
+    expect(() =>
+      sut.execute({
+        userId: 'non-existing-id',
+      })
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
   })
 })
