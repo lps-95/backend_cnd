@@ -1,9 +1,8 @@
 import { env } from '@/env'
-import type { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma-password- reset-repository'
-
-import { PrismaUsersRepository } from '@/domain/user/repositories/prisma/prisma-users-repository'
 import nodemailer from 'nodemailer'
-import { InvalidEmailFormatError } from '../errors/invalid-email-format-error'
+import { InvalidEmailFormatError } from '../../errors/invalid-email-format-error'
+import type { PrismaPasswordResetRepository } from '../../repositories/prisma/prisma-password- reset-repository'
+import type { PrismaUsersRepository } from '../../repositories/prisma/prisma-users-repository'
 
 interface ForgotPasswordRequest {
   email: string

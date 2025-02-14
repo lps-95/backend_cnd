@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { getUserProfileController } from '../controllers/user/get-user-profile-controller'
+import { getUserProfileController } from '../controllers/user/get-user/get-user-profile-controller'
 
 export async function getUserRoutes(app: FastifyInstance) {
   app.get(

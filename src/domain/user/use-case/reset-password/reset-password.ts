@@ -1,7 +1,6 @@
 // src/use-cases/reset-password/reset-password.ts
 import { InvalidOrExpiredTokenError } from '@/domain/auth/errors/token-expired-error'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
-
 import { hash } from 'bcryptjs'
 import type { PrismaPasswordResetRepository } from '../../repositories/prisma/prisma-password- reset-repository'
 
@@ -22,7 +21,7 @@ export class ResetPasswordUseCase {
 
     // Validate the token (exists and not expired)
     if (!resetToken || resetToken.expires_at < new Date()) {
-      throw new InvalidOrExpiredTokenError()
+      throw new InvalidOrExpiredTokenError() // Token expired or invalid
     }
 
     // Hash the new password
