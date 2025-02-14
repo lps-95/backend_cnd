@@ -1,18 +1,18 @@
-import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import { compare } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { UserAlreadyExistsError } from '@/domain/user/errors/user-already-exists-error'
-import { RegisterUseCase } from './register-user'
+import { InMemoryUsersRepository } from '../../repositories/in-memory/in-memory-users-repository'
+import { RegisterUserUseCase } from './register-user'
 
 let usersRepository: UsersRepository
-let sut: RegisterUseCase
+let sut: RegisterUserUseCase
 
 describe('Register User Case', () => {
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository()
-    sut = new RegisterUseCase(usersRepository)
+    sut = new RegisterUserUseCase(usersRepository)
   })
 
   it('Should be able to register', async () => {

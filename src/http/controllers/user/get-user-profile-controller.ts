@@ -1,6 +1,7 @@
 // src/controllers/user/get-user-profile-controller.ts
 
-import { makeGetUserProfileUseCase } from '@/use-cases/factories/make-get-user-profile-use-case'
+
+import { makeGetUserProfileUseCase } from '@/infrastructure/factories/make-get-user-profile-use-case'
 import { type FastifyReply, type FastifyRequest } from 'fastify'
 
 export async function getUserProfileController(

@@ -1,14 +1,16 @@
-import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
-import { InMemorySessionsRepository } from '@/repositories/in-memory/in-memory-sessions-repository'
-import { InMemoryTokensRepository } from '@/repositories/in-memory/in-memory-tokens-repository'
-import { AccountDisabledError } from '@/use-cases/errors/account-disabled-error'
-import { InvalidCredentialsError } from '@/use-cases/errors/invalid-credentials-error'
+import { InvalidCredentialsError } from '@/domain/auth/errors/invalid-credentials-error'
+import { InMemorySessionsRepository } from '@/domain/auth/repositories/in-memory/in-memory-sessions-repository'
+import { InMemoryTokensRepository } from '@/domain/auth/repositories/in-memory/in-memory-tokens-repository'
+
 import { InvalidEmailFormatError } from '@/use-cases/errors/invalid-email-format-error'
 
-import { GoogleUserLoginError as GoogleAuthError } from '@/use-cases/errors/google-user-login-error'
 import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TooManyLoginAttemptsError } from '../errors/too-many-login-attemps-error'
+import { TooManyLoginAttemptsError } from '../../../../use-cases/errors/too-many-login-attemps-error'
+
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
+import { AccountDisabledError } from '../../errors/account-disabled-error'
+import { GoogleUserLoginError } from '../../errors/google-user-login-error'
 import { AuthenticateUseCase } from './authenticate'
 
 let usersRepository: InMemoryUsersRepository
@@ -110,7 +112,7 @@ describe('Authenticate Use Case', () => {
         email: 'google@example.com',
         password: 'randompassword',
       })
-    ).rejects.toThrow(GoogleAuthError)
+    ).rejects.toThrow(GoogleUserLoginError)
   })
 
   it('should not authenticate with an expired session', async () => {
@@ -126,7 +128,7 @@ describe('Authenticate Use Case', () => {
     })
 
     // Simulate expiring the session
-    await sessionsRepository.expireSession(sessionId)
+    sessionsRepository.expireSession(sessionId)
 
     await expect(sessionsRepository.findById(sessionId)).resolves.toBeNull()
   })

@@ -1,6 +1,6 @@
-import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
 import axios from 'axios'
 import { GoogleAuthUseCase } from './google-auth'
 

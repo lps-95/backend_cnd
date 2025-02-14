@@ -1,4 +1,4 @@
-import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma/prisma-users-repository'
 import { env } from '@/env'
 import axios from 'axios'
 

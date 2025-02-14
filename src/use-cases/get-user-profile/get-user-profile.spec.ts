@@ -1,8 +1,7 @@
-import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
-
 import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import { ResourceNotFoundError } from '../errors/resource-not-found-error'
 import { GetUserProfileUseCase } from './get-user-profile'

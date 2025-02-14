@@ -1,5 +1,6 @@
 import { PrismaCompaniesRepository } from '@/repositories/prisma/prisma-companies-repository'
-import { DeleteCompanyUseCase } from '../delete-company/delete-company'
+import { DeleteCompanyUseCase } from '@/use-cases/delete-company/delete-company'
+
 
 
 export function makeDeleteCompanyUseCase() {

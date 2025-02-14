@@ -1,7 +1,8 @@
-import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory-users-repository'
-import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-company-repository'
 import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
 
+import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
+
+import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-company-repository'
 import type { User } from '@prisma/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { UserNotFoundError } from '../errors/user-not-found-error'

@@ -1,7 +1,7 @@
 import { env } from '@/env'
 import type { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma-password- reset-repository'
 
-import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma/prisma-users-repository'
 import nodemailer from 'nodemailer'
 import { InvalidEmailFormatError } from '../errors/invalid-email-format-error'
 

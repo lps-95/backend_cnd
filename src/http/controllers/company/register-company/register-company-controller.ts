@@ -1,6 +1,7 @@
 // src/http/controllers/company/register-company.ts
+import { makeRegisterCompanyUseCase } from '@/infrastructure/factories/make-register-company-use-case'
 import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
-import { makeRegisterCompanyUseCase } from '@/use-cases/factories/make-register-company-use-case'
+
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 

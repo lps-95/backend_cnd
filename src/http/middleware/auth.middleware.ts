@@ -1,6 +1,5 @@
+import { PrismaSessionsRepository } from '@/domain/auth/repositories/prisma/prisma-session-repository'
 import { env } from '@/env'
-import { PrismaSessionsRepository } from '@/repositories/prisma/prisma-session-repository'
-
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import jwt, { JwtPayload, TokenExpiredError } from 'jsonwebtoken'

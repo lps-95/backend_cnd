@@ -1,4 +1,4 @@
-import { BaseError } from './base-error'
+import { BaseError } from '../../../use-cases/errors/base-error'
 
 export class InvalidCredentialsError extends BaseError {
   constructor() {

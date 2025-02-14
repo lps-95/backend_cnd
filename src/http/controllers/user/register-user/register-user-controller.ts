@@ -1,5 +1,5 @@
 import { UserAlreadyExistsError } from '@/domain/user/errors/user-already-exists-error'
-import { makeRegisterUseCase } from '@/domain/user/factories/make-register-use-case'
+import { makeRegisterUseCase } from '@/infrastructure/factories/make-register-use-case'
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'

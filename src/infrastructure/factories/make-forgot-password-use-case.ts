@@ -1,6 +1,6 @@
-import { PrismaUsersRepository } from '@/domain/user/repositories/prisma-users-repository'
+import { PrismaUsersRepository } from '@/domain/user/repositories/prisma/prisma-users-repository'
 import { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma-password- reset-repository'
-import { ForgotPasswordUseCase } from '../forgot-password/forgot-password'
+import { ForgotPasswordUseCase } from '@/use-cases/forgot-password/forgot-password'
 
 export function makeForgotPasswordUseCase() {
   const usersRepository = new PrismaUsersRepository()
