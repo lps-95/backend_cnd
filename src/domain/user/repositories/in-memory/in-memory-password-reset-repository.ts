@@ -1,6 +1,6 @@
 import { Token, TokenType } from '@prisma/client'
 import { randomUUID } from 'crypto'
-import type { PasswordResetRepository } from '../user/password-reset-repository'
+import type { PasswordResetRepository } from '../password-reset-repository'
 
 export class InMemoryPasswordResetRepository
   implements PasswordResetRepository

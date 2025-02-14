@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { InMemoryUsersRepository } from '../../repositories/in-memory/in-memory-users-repository'
-import { DeleteUserUseCase } from './delete-user'
+import { DeleteUserUseCase } from './delete-user-use-case'
 
 let usersRepository: InMemoryUsersRepository
 let sut: DeleteUserUseCase

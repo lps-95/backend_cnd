@@ -8,6 +8,8 @@ import { getUserRoutes } from './routes/get.user.profile'
 import { registerCompanyRoute } from './routes/register.company.routes'
 import { usersRoute } from './routes/register.user'
 import { resetPasswordRoute } from './routes/reset.password.route'
+import { updateCompanyRoute } from './routes/update.company.route'
+import { updateUserRoute } from './routes/update.user.route'
 
 export async function appRoute(app: FastifyInstance) {
   app.register(usersRoute)
@@ -18,4 +20,6 @@ export async function appRoute(app: FastifyInstance) {
   app.register(resetPasswordRoute)
   app.register(registerCompanyRoute)
   app.register(deleteCompanyRoute)
+  app.register(updateCompanyRoute)
+  app.register(updateUserRoute)
 }

@@ -1,10 +1,10 @@
-import type { Prisma, User } from '@prisma/client'
+import { Prisma, User } from '@prisma/client'
 
 export interface UsersRepository {
-  findById(id: string): Promise<User | null> // ✅ Método findById
+  findById(id: string): Promise<User | null>
   findByEmail(email: string): Promise<User | null>
   create(data: Prisma.UserCreateInput): Promise<User>
-  update(id: string, data: Prisma.UserUpdateInput): Promise<User> // ✅ Método update
-  delete(id: string): Promise<void> // ✅ Método delete
+  update(id: string, data: Prisma.UserUpdateInput): Promise<User>
+  delete(id: string): Promise<void>
   updatePassword(userId: string, newPasswordHash: string): Promise<User>
 }

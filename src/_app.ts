@@ -1,4 +1,5 @@
 import fastifyCookie from '@fastify/cookie'
+import fastifyJwt from '@fastify/jwt'
 import fastifySwagger from '@fastify/swagger'
 import fastifySwaggerUI from '@fastify/swagger-ui'
 import fastify from 'fastify'
@@ -13,7 +14,15 @@ export const app = fastify({
   },
 })
 
-// ✅ Configurar Swagger para documentação da API
+// Registra o plugin do JWT (importante pra validar o token no header)
+app.register(fastifyJwt, {
+  secret: process.env.JWT_SECRET || 'default_secret',
+})
+
+// Configura o cookie (se precisar)
+app.register(fastifyCookie)
+
+// Configurar Swagger para documentação da API
 app.register(fastifySwagger, {
   openapi: {
     info: {
@@ -34,14 +43,13 @@ app.register(fastifySwagger, {
   },
 })
 
-// ✅ Criar a interface gráfica do Swagger (Swagger UI)
+// Criar a interface gráfica do Swagger (Swagger UI)
 app.register(fastifySwaggerUI, {
   routePrefix: '/docs',
 })
 
 // Registra todas as rotas
 app.register(appRoute)
-app.register(fastifyCookie)
 
-// ✅ Define um único middleware global de tratamento de erros
+// Define um único middleware global de tratamento de erros
 app.setErrorHandler(errorHandler)

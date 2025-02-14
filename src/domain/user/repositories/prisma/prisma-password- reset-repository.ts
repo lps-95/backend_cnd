@@ -2,7 +2,7 @@
 import { prisma } from '@/infrastructure/lib/prisma'
 
 import type { PasswordReset } from '@prisma/client'
-import type { PasswordResetRepository } from '../user/password-reset-repository'
+import type { PasswordResetRepository } from '../password-reset-repository'
 
 export class PrismaPasswordResetRepository implements PasswordResetRepository {
   async create(userId: string, expiresAt: Date): Promise<PasswordReset> {

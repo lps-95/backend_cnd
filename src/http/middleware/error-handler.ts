@@ -1,9 +1,7 @@
-// src/http/middleware/error-handler.ts
-import { FastifyError, FastifyReply, FastifyRequest } from 'fastify'
-import { ZodError } from 'zod'
-
 import { env } from '@/env'
 import { BaseError } from '@/use-cases/errors/base-error'
+import { FastifyError, FastifyReply, FastifyRequest } from 'fastify'
+import { ZodError } from 'zod'
 
 /**
  * Middleware global para tratamento de erros no Fastify.
@@ -28,12 +26,11 @@ export async function errorHandler(
     })
   }
 
-  // 3) Em ambiente de desenvolvimento, logar o erro no console para debug
+  // 3) Em ambiente de desenvolvimento, loga o erro no console para debug
   if (env.NODE_ENV !== 'production') {
     console.error(error)
   } else {
-    // Opcional: Registrar erro em alguma ferramenta de observabilidade (Sentry, Datadog etc.)
-    // Sentry.captureException(error)
+    // Opcional: registrar erro em alguma ferramenta (Sentry, Datadog, etc.)
   }
 
   // 4) Se não for ZodError nem BaseError, responde com 500 (erro interno)

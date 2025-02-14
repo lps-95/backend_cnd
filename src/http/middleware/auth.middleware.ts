@@ -1,6 +1,5 @@
 import { PrismaSessionsRepository } from '@/domain/auth/repositories/prisma/prisma-session-repository'
 import { env } from '@/env'
-
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import jwt, { JwtPayload, TokenExpiredError } from 'jsonwebtoken'
 
@@ -34,7 +33,7 @@ export async function auth(request: FastifyRequest, reply: FastifyReply) {
       return reply.status(401).send({ message: 'Token malformado' })
     }
 
-    // Verificar se a sessão ainda é válida
+    // Verifica se a sessão ainda é válida
     const session = await sessionsRepository.findById(decoded.sessionId)
     if (!session || new Date(session.expires_at) < new Date()) {
       reply.clearCookie('token') // 🔹 Caso use cookies para autenticação

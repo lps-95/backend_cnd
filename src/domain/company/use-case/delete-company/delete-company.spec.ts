@@ -2,7 +2,7 @@
 import { CompanyNotFoundError } from '@/domain/company/errors/company-not-found-error'
 import { InMemoryCompaniesRepository } from '@/domain/company/repositories/in-memory/in-memory-company-repository'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DeleteCompanyUseCase } from './delete-company'
+import { DeleteCompanyUseCase } from './delete-company-use-case'
 
 let companiesRepository: InMemoryCompaniesRepository
 let sut: DeleteCompanyUseCase

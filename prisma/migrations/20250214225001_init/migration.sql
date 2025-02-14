@@ -14,14 +14,13 @@ CREATE TYPE "AgencyType" AS ENUM ('FEDERAL', 'ESTADUAL', 'MUNICIPAL');
 CREATE TYPE "NotificationType" AS ENUM ('QUERY_UPDATE', 'SYSTEM_ALERT', 'ADMIN_MESSAGE');
 
 -- CreateEnum
-CREATE TYPE "TokenType" AS ENUM ('PASSWORD_RECOVER');
+CREATE TYPE "TokenType" AS ENUM ('PASSWORD_RECOVER', 'AUTH_SESSION');
 
 -- CreateTable
 CREATE TABLE "users" (
     "id" TEXT NOT NULL,
     "name" TEXT,
     "email" TEXT NOT NULL,
-    "token" TEXT,
     "password_hash" TEXT,
     "avatar_url" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -32,25 +31,23 @@ CREATE TABLE "users" (
 );
 
 -- CreateTable
-CREATE TABLE "tokens" (
-    "id" TEXT NOT NULL,
-    "type" "TokenType" NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "expires_at" TIMESTAMP(3),
-    "user_id" TEXT NOT NULL,
-
-    CONSTRAINT "tokens_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "companies" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "cnpj" TEXT NOT NULL,
-    "avatar_url" TEXT,
+    "logo_url" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
     "deleted_at" TIMESTAMP(3),
+    "phone" TEXT,
+    "cep" TEXT,
+    "address" TEXT,
+    "address_number" TEXT,
+    "complement" TEXT,
+    "district" TEXT,
+    "city" TEXT,
+    "state" TEXT,
+    "country" TEXT,
     "owner_id" TEXT NOT NULL,
 
     CONSTRAINT "companies_pkey" PRIMARY KEY ("id")
@@ -94,6 +91,16 @@ CREATE TABLE "caches" (
     "status" "CacheStatus" NOT NULL DEFAULT 'VALID',
 
     CONSTRAINT "caches_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "password_resets" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "password_resets_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -147,11 +154,29 @@ CREATE TABLE "query_attempts" (
     CONSTRAINT "query_attempts_pkey" PRIMARY KEY ("id")
 );
 
--- CreateIndex
-CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+-- CreateTable
+CREATE TABLE "tokens" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "type" "TokenType" NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "tokens_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "sessions" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "sessions_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateIndex
-CREATE UNIQUE INDEX "users_token_key" ON "users"("token");
+CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
 CREATE INDEX "users_email_idx" ON "users"("email");
@@ -166,6 +191,9 @@ CREATE UNIQUE INDEX "company_users_userId_companyId_key" ON "company_users"("use
 CREATE UNIQUE INDEX "caches_query_id_key" ON "caches"("query_id");
 
 -- CreateIndex
+CREATE INDEX "password_resets_user_id_idx" ON "password_resets"("user_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "public_agencies_name_key" ON "public_agencies"("name");
 
 -- CreateIndex
@@ -177,8 +205,11 @@ CREATE INDEX "notifications_user_id_read_idx" ON "notifications"("user_id", "rea
 -- CreateIndex
 CREATE INDEX "query_attempts_query_id_status_idx" ON "query_attempts"("query_id", "status");
 
--- AddForeignKey
-ALTER TABLE "tokens" ADD CONSTRAINT "tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- CreateIndex
+CREATE INDEX "tokens_userId_type_idx" ON "tokens"("userId", "type");
+
+-- CreateIndex
+CREATE INDEX "sessions_userId_idx" ON "sessions"("userId");
 
 -- AddForeignKey
 ALTER TABLE "companies" ADD CONSTRAINT "companies_owner_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -202,6 +233,9 @@ ALTER TABLE "queries" ADD CONSTRAINT "queries_publicAgencyId_fkey" FOREIGN KEY (
 ALTER TABLE "caches" ADD CONSTRAINT "caches_query_id_fkey" FOREIGN KEY ("query_id") REFERENCES "queries"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "password_resets" ADD CONSTRAINT "password_resets_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "logs" ADD CONSTRAINT "logs_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -209,3 +243,9 @@ ALTER TABLE "notifications" ADD CONSTRAINT "notifications_user_id_fkey" FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE "query_attempts" ADD CONSTRAINT "query_attempts_query_id_fkey" FOREIGN KEY ("query_id") REFERENCES "queries"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "tokens" ADD CONSTRAINT "tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "sessions" ADD CONSTRAINT "sessions_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

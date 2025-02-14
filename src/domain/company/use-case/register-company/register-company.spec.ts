@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { UserNotFoundError } from '@/domain/user/errors/user-not-found-error'
 import { CompanyAlreadyExistsError } from '../../errors/company-already-exists-error'
-import { RegisterCompanyUseCase } from './register-company'
+import { RegisterCompanyUseCase } from './register-company-use-case'
 
 let companiesRepository: InMemoryCompaniesRepository
 let usersRepository: InMemoryUsersRepository
