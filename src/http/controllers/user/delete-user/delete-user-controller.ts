@@ -1,4 +1,4 @@
-import { makeDeleteUserUseCase } from '@/use-cases/factories/make-delete-user-use-case'
+import { makeDeleteUserUseCase } from '@/infrastructure/factories/make-delete-user-use-case'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 

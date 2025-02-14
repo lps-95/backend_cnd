@@ -1,10 +1,8 @@
-import { InMemoryPasswordResetRepository } from '@/repositories/in-memory/in-memory-password-reset-repository'
-
+import { InvalidOrExpiredTokenError } from '@/domain/auth/errors/token-expired-error'
 import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
 import bcrypt from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { InvalidOrExpiredTokenError } from '@/domain/auth/errors/token-expired-error'
+import { InMemoryPasswordResetRepository } from '../../repositories/in-memory/in-memory-password-reset-repository'
 import { ResetPasswordUseCase } from '../reset-password/reset-password'
 
 let usersRepository: InMemoryUsersRepository

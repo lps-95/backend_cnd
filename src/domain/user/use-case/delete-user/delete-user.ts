@@ -1,5 +1,5 @@
 import { UsersRepository } from '@/domain/user/repositories/users-repository'
-import { CompanyNotFoundError } from '../errors/company-not-found-error'
+import { CompanyNotFoundError } from '@/use-cases/errors/company-not-found-error'
 
 export class DeleteUserUseCase {
   constructor(private usersRepository: UsersRepository) {}

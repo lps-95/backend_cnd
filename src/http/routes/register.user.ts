@@ -6,7 +6,7 @@ export async function usersRoute(app: FastifyInstance) {
     '/users',
     {
       schema: {
-        tags: ['Usuários'],
+        tags: ['Usuário'],
         summary: 'Registrar um novo usuário',
         description: 'Endpoint para registrar um novo usuário no sistema.',
         body: {
