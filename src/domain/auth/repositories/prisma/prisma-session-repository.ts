@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/infrastructure/lib/prisma'
 
 export class PrismaSessionsRepository {
   async create(userId: string) {

@@ -1,7 +1,8 @@
+import { UserNotFoundError } from '@/domain/user/errors/user-not-found-error'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import type { CompaniesRepository } from '@/repositories/company/companies-repository'
 import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
-import { UserNotFoundError } from '@/use-cases/errors/user-not-found-error' // Adicione essa nova classe de erro
+
 import type { Company } from '@prisma/client'
 
 interface RegisterCompanyRequest {

@@ -1,5 +1,6 @@
 // src/use-cases/errors/user-not-found-error.ts
-import { BaseError } from './base-error'
+
+import { BaseError } from '@/use-cases/errors/base-error'
 
 export class UserNotFoundError extends BaseError {
   constructor() {

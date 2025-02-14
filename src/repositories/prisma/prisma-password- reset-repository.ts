@@ -1,5 +1,5 @@
 // src/repositories/prisma/prisma-password-reset-repository.ts
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/infrastructure/lib/prisma'
 
 import type { PasswordReset } from '@prisma/client'
 import type { PasswordResetRepository } from '../user/password-reset-repository'

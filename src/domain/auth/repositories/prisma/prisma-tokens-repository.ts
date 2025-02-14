@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/infrastructure/lib/prisma'
 import { TokenType } from '@prisma/client'
 
 export class PrismaTokensRepository {

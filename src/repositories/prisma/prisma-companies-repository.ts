@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/infrastructure/lib/prisma'
 import type { Prisma } from '@prisma/client'
 import type { CompaniesRepository } from '../company/companies-repository'
 

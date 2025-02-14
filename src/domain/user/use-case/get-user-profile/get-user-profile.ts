@@ -2,7 +2,7 @@
 
 import { UsersRepository } from '@/domain/user/repositories/users-repository'
 import type { User } from '@prisma/client'
-import { ResourceNotFoundError } from '../errors/resource-not-found-error'
+import { ResourceNotFoundError } from '../../errors/resource-not-found-error'
 
 interface GetUserProfileUSeCaseRequest {
   userId: string

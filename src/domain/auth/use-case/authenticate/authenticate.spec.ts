@@ -2,12 +2,11 @@ import { InvalidCredentialsError } from '@/domain/auth/errors/invalid-credential
 import { InMemorySessionsRepository } from '@/domain/auth/repositories/in-memory/in-memory-sessions-repository'
 import { InMemoryTokensRepository } from '@/domain/auth/repositories/in-memory/in-memory-tokens-repository'
 
-import { InvalidEmailFormatError } from '@/use-cases/errors/invalid-email-format-error'
-
 import { hash } from 'bcryptjs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TooManyLoginAttemptsError } from '../../../../use-cases/errors/too-many-login-attemps-error'
+import { TooManyLoginAttemptsError } from '../../errors/too-many-login-attemps-error'
 
+import { InvalidEmailFormatError } from '@/domain/user/errors/invalid-email-format-error'
 import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
 import { AccountDisabledError } from '../../errors/account-disabled-error'
 import { GoogleUserLoginError } from '../../errors/google-user-login-error'

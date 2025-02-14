@@ -1,5 +1,4 @@
-// src/use-cases/errors/too-many-login-attempts-error.ts
-import { BaseError } from './base-error'
+import { BaseError } from '@/use-cases/errors/base-error'
 
 export class TooManyLoginAttemptsError extends BaseError {
   constructor() {

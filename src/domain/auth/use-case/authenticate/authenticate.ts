@@ -6,11 +6,12 @@ import { AccountDisabledError } from '@/domain/auth/errors/account-disabled-erro
 import { GoogleUserLoginError } from '@/domain/auth/errors/google-user-login-error'
 import { InvalidCredentialsError } from '@/domain/auth/errors/invalid-credentials-error'
 
+import { SessionExpiredError } from '@/domain/auth/errors/sessions-expired-error'
+import { TooManyLoginAttemptsError } from '@/domain/auth/errors/too-many-login-attemps-error'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import { env } from '@/env'
-import { InvalidEmailFormatError } from '@/use-cases/errors/invalid-email-format-error'
-import { SessionExpiredError } from '@/use-cases/errors/sessions-expired-error'
-import { TooManyLoginAttemptsError } from '@/use-cases/errors/too-many-login-attemps-error'
+
+import { InvalidEmailFormatError } from '@/domain/user/errors/invalid-email-format-error'
 import type { SessionsRepository } from '../../repositories/sessions-repository'
 import type { TokensRepository } from '../../repositories/tokens-repository'
 

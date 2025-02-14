@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/infrastructure/lib/prisma'
 
 export class PrismaGoogleAuthRepository {
   async findByEmail(email: string) {
