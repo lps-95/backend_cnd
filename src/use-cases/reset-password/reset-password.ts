@@ -1,9 +1,10 @@
 // src/use-cases/reset-password/reset-password.ts
+import { InvalidOrExpiredTokenError } from '@/domain/auth/errors/token-expired-error'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
 import type { PrismaPasswordResetRepository } from '@/repositories/prisma/prisma-password- reset-repository'
 
 import { hash } from 'bcryptjs'
-import { InvalidOrExpiredTokenError } from '../errors/token-expired-error'
+
 
 interface ResetPasswordRequest {
   token: string

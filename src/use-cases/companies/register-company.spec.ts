@@ -6,8 +6,8 @@ import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-
 import type { User } from '@prisma/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { RegisterCompanyUseCase } from './register-company'
 import { UserNotFoundError } from '@/domain/user/errors/user-not-found-error'
+import { RegisterCompanyUseCase } from './register-company'
 
 let companiesRepository: InMemoryCompaniesRepository
 let usersRepository: InMemoryUsersRepository
