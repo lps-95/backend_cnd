@@ -1,16 +1,14 @@
-// src/http/routes.ts
-import { registerCompanyController } from '@/http/controllers/company/register-company/register-company-controller'
-
 import { FastifyInstance } from 'fastify'
-import { auth } from '../middleware/auth.middleware'
+import { registerCompanyController } from '../controllers/company/register-company/register-company-controller'
+import { auth } from '../middleware/auth.middleware' // Middleware de autenticação
 
-export async function companyRoutes(app: FastifyInstance) {
+export async function registerCompanyRoute(app: FastifyInstance) {
   app.post(
     '/companies',
     {
-      preHandler: [auth],
+      preHandler: [auth], // Garantindo que o usuário esteja autenticado
       schema: {
-        tags: ['Empresas'],
+        tags: ['Empresa'],
         summary: 'Registrar uma nova empresa',
         description: 'Endpoint para registrar uma nova empresa no sistema.',
         body: {

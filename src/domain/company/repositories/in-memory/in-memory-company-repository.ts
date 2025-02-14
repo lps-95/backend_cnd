@@ -1,5 +1,5 @@
 import { type Company, Prisma } from '@prisma/client'
-import { CompaniesRepository } from '../company/companies-repository'
+import { CompaniesRepository } from '../companies-repository'
 
 export class InMemoryCompaniesRepository implements CompaniesRepository {
   public items: Company[] = []

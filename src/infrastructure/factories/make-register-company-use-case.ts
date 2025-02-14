@@ -1,8 +1,7 @@
 // src/use-cases/factories/make-register-company-use-case.ts
+import { PrismaCompaniesRepository } from '@/domain/company/repositories/prisma/prisma-companies-repository'
 import { PrismaUsersRepository } from '@/domain/user/repositories/prisma/prisma-users-repository'
-import { PrismaCompaniesRepository } from '@/repositories/prisma/prisma-companies-repository'
-import { RegisterCompanyUseCase } from '@/use-cases/companies/register-company'
-
+import { RegisterCompanyUseCase } from '@/domain/company/use-case/company/register-company'
 
 export function makeRegisterCompanyUseCase() {
   const usersRepository = new PrismaUsersRepository()

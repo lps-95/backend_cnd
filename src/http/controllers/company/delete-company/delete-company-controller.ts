@@ -1,5 +1,7 @@
-import { makeDeleteCompanyUseCase } from '@/use-cases/factories/make-delete-company-use-case'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+// src/http/controllers/company/delete-company.controller.ts
+import { CompanyNotFoundError } from '@/domain/company/errors/company-not-found-error'
+import { makeDeleteCompanyUseCase } from '@/infrastructure/factories/make-delete-company-use-case'
+import { FastifyReply, FastifyRequest } from 'fastify'
 
 export async function deleteCompanyController(
   request: FastifyRequest,
@@ -11,11 +13,14 @@ export async function deleteCompanyController(
     const deleteCompanyUseCase = makeDeleteCompanyUseCase()
     await deleteCompanyUseCase.execute(companyId)
 
-    return reply.status(204).send()
+    return reply.status(204).send() // No content on successful deletion
   } catch (err) {
-    if (err instanceof Error) {
-      return reply.status(400).send({ error: err.message })
+    if (err instanceof CompanyNotFoundError) {
+      return reply.status(404).send({ error: 'Company not found.' })
     }
-    return reply.status(400).send({ error: 'Erro inesperado' })
+
+    return reply
+      .status(500)
+      .send({ error: 'Erro inesperado ao deletar a empresa' }) // General error for unexpected cases
   }
 }

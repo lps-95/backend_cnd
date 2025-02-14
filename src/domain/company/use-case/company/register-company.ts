@@ -1,9 +1,10 @@
+// src/use-cases/register-company/register-company.ts
 import { UserNotFoundError } from '@/domain/user/errors/user-not-found-error'
 import type { UsersRepository } from '@/domain/user/repositories/users-repository'
-import type { CompaniesRepository } from '@/repositories/company/companies-repository'
-import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
 
-import type { Company } from '@prisma/client'
+import { Company } from '@prisma/client'
+import { CompanyAlreadyExistsError } from '../../errors/company-already-exists-error'
+import type { CompaniesRepository } from '../../repositories/companies-repository'
 
 interface RegisterCompanyRequest {
   user_id: string
@@ -17,7 +18,7 @@ interface RegisterCompanyResponse {
 
 export class RegisterCompanyUseCase {
   constructor(
-    private usersRepository: UsersRepository, // Agora verifica o usuário
+    private usersRepository: UsersRepository,
     private companiesRepository: CompaniesRepository
   ) {}
 
@@ -26,19 +27,19 @@ export class RegisterCompanyUseCase {
     name,
     cnpj,
   }: RegisterCompanyRequest): Promise<RegisterCompanyResponse> {
-    // 🔹 Verifica se o usuário realmente existe antes de criar a empresa
+    // Verifica se o usuário existe
     const userExists = await this.usersRepository.findById(user_id)
     if (!userExists) {
-      throw new UserNotFoundError() // Garante que rejeita se o usuário não existir
+      throw new UserNotFoundError() // Lança erro se usuário não existir
     }
 
-    // 🔹 Verifica se já existe uma empresa com o mesmo CNPJ
+    // Verifica se já existe uma empresa com o mesmo CNPJ
     const existingCompany = await this.companiesRepository.findByCNPJ(cnpj)
     if (existingCompany) {
-      throw new CompanyAlreadyExistsError()
+      throw new CompanyAlreadyExistsError() // Lança erro se CNPJ já registrado
     }
 
-    // 🔹 Cria a empresa associada ao usuário dono
+    // Cria a empresa associada ao usuário
     const company = await this.companiesRepository.create({
       owner: { connect: { id: user_id } },
       name,

@@ -1,6 +1,6 @@
 import { prisma } from '@/infrastructure/lib/prisma'
 import type { Prisma } from '@prisma/client'
-import type { CompaniesRepository } from '../company/companies-repository'
+import type { CompaniesRepository } from '../companies-repository'
 
 export class PrismaCompaniesRepository implements CompaniesRepository {
   async findById(id: string) {

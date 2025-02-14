@@ -1,12 +1,11 @@
-import { CompanyAlreadyExistsError } from '@/use-cases/errors/company-already-exists-error'
-
 import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
 
-import { InMemoryCompaniesRepository } from '@/repositories/in-memory/in-memory-company-repository'
+import { InMemoryCompaniesRepository } from '@/domain/company/repositories/in-memory/in-memory-company-repository'
 import type { User } from '@prisma/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { UserNotFoundError } from '@/domain/user/errors/user-not-found-error'
+import { CompanyAlreadyExistsError } from '../../errors/company-already-exists-error'
 import { RegisterCompanyUseCase } from './register-company'
 
 let companiesRepository: InMemoryCompaniesRepository
