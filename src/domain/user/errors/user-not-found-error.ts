@@ -4,6 +4,6 @@ import { BaseError } from '@/use-cases/errors/base-error'
 
 export class UserNotFoundError extends BaseError {
   constructor() {
-    super('User not found', 404) // 404 - Not Found
+    super('User not found.', 404) // 404 - Not Found
   }
 }

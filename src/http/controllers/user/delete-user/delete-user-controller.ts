@@ -16,18 +16,22 @@ export async function deleteUserController(
     const deleteUserUseCase = makeDeleteUserUseCase()
     await deleteUserUseCase.execute(userId)
 
-    return reply.status(204).send()
+    return reply.status(204).send() // No content status (sucesso sem corpo)
   } catch (err) {
+    // Tratando o erro de validação
     if (err instanceof z.ZodError) {
-      return reply
-        .status(400)
-        .send({ message: 'Erro de validação', errors: err.format() })
+      return reply.status(400).send({
+        message: 'Erro de validação',
+        errors: err.format(),
+      })
     }
 
+    // Tratando erros de lógica de negócio
     if (err instanceof Error) {
-      return reply.status(400).send({ message: err.message })
+      return reply.status(404).send({ message: err.message }) // Mudado para 404 para erros de "não encontrado"
     }
 
+    // Caso ocorra um erro não tratado
     return reply.status(500).send({ message: 'Erro interno no servidor' })
   }
 }
