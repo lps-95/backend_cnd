@@ -14,7 +14,6 @@ export class InMemoryPasswordResetRepository
       type: TokenType.PASSWORD_RECOVER,
       created_at: new Date(),
       expires_at: expiresAt,
-      session_id: null, // Password reset tokens don't have an associated session
     }
 
     this.items.push(token)

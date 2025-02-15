@@ -1,83 +1,76 @@
 // src/domain/company/use-case/update-company/update-company.spec.ts
-import { PrismaSessionsRepository } from '@/domain/auth/repositories/prisma/prisma-session-repository'
+import { UpdateCompanyUseCase } from './update-company-use-case'
 import { InMemoryCompaniesRepository } from '@/domain/company/repositories/in-memory/in-memory-company-repository'
 import { InMemoryUsersRepository } from '@/domain/user/repositories/in-memory/in-memory-users-repository'
-import { createTestAppWithRepo } from '@/test/createTestApp'
+import { CompanyNotFoundError } from '@/domain/company/errors/company-not-found-error'
+import { Ability } from '@casl/ability'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-import jwt from 'jsonwebtoken'
-import { v4 as uuidv4 } from 'uuid'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+let companiesRepository: InMemoryCompaniesRepository
+let usersRepository: InMemoryUsersRepository
+let sut: UpdateCompanyUseCase
+let ability: Ability
 
-describe('Update Company Controller', () => {
-  let companiesRepository: InMemoryCompaniesRepository
-  let usersRepository: InMemoryUsersRepository
-  let app: ReturnType<typeof createTestAppWithRepo>
-  let companyId: string
-  let user: any
-
+describe('Update Company Use Case', () => {
   beforeEach(async () => {
     companiesRepository = new InMemoryCompaniesRepository()
     usersRepository = new InMemoryUsersRepository()
+    // Para o caso de sucesso, definimos uma ability que permite update em Company (simulando admin)
+    ability = new Ability([{ action: 'update', subject: 'Company' }])
+    sut = new UpdateCompanyUseCase(companiesRepository, ability)
+  })
 
-    // Cria um usuário (admin)
-    user = await usersRepository.create({
-      id: uuidv4(),
-      name: 'Admin User',
-      email: 'admin@example.com',
-      password_hash: 'hashedpassword',
-      avatar_url: null,
-      created_at: new Date(),
-      updated_at: new Date(),
-      deleted_at: null,
-    })
-
+  it('should update company data successfully', async () => {
     // Cria a empresa no repositório in-memory
     const company = await companiesRepository.create({
       name: 'Old Company',
       cnpj: '12345678000195',
-      owner: { connect: { id: user.id } },
+      owner: { connect: { id: 'user-id' } },
     })
-    companyId = company.id
 
-    console.log('Companies in repo:', companiesRepository.items)
-
-    // Mocka uma sessão válida, se necessário
-    vi.spyOn(PrismaSessionsRepository.prototype, 'findById').mockResolvedValue({
-      id: 'session-id',
-      expires_at: new Date(Date.now() + 60 * 60 * 1000),
-    } as any)
-
-    // Cria o app de teste injetando o mesmo repositório
-    app = createTestAppWithRepo(companiesRepository)
-  })
-
-  it('should update company data successfully', async () => {
     const updateData = {
+      companyId: company.id,
       name: 'Updated Company',
       cnpj: '98765432000195',
       phone: '9876543210',
     }
 
-    // Gera um token JWT (mesmo que o endpoint de teste não valide explicitamente)
-    const jwtSecret = process.env.JWT_SECRET || 'default_secret'
-    const token = jwt.sign(
-      { id: user.id, email: user.email, sessionId: 'session-id' },
-      jwtSecret,
-      { expiresIn: '1h' }
-    )
+    const { company: updatedCompany } = await sut.execute(updateData)
 
-    const response = await app.inject({
-      method: 'PUT',
-      url: `/companies/${companyId}`,
-      headers: { Authorization: `Bearer ${token}` },
-      payload: updateData,
+    expect(updatedCompany.name).toBe(updateData.name)
+    expect(updatedCompany.cnpj).toBe(updateData.cnpj)
+    expect(updatedCompany.phone).toBe(updateData.phone)
+  })
+
+  it('should throw CompanyNotFoundError if company does not exist', async () => {
+    const updateData = {
+      companyId: 'non-existent-id',
+      name: 'Updated Company',
+      cnpj: '98765432000195',
+      phone: '9876543210',
+    }
+
+    await expect(sut.execute(updateData)).rejects.toThrow(CompanyNotFoundError)
+  })
+
+  it('should throw error if user does not have permission to update', async () => {
+    // Simula um usuário sem permissões: cria uma ability sem a regra de update
+    ability = new Ability() // Sem permissões
+    sut = new UpdateCompanyUseCase(companiesRepository, ability)
+
+    // Cria a empresa
+    const company = await companiesRepository.create({
+      name: 'Old Company',
+      cnpj: '12345678000195',
+      owner: { connect: { id: 'user-id' } },
     })
 
-    expect(response.statusCode).toBe(200)
+    const updateData = {
+      companyId: company.id,
+      name: 'Updated Company',
+    }
 
-    const responseBody = JSON.parse(response.body)
-    expect(responseBody.name).toBe(updateData.name)
-    expect(responseBody.cnpj).toBe(updateData.cnpj)
-    expect(responseBody.phone).toBe(updateData.phone)
+    await expect(sut.execute(updateData))
+      .rejects.toThrow('You do not have permission to update this company')
   })
 })
