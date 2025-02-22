@@ -1,10 +1,10 @@
-// src/interfaces/http/user/users.controller.ts
 import { CreateUserDTO, UpdateUserDTO } from '@/application/dtos/user.dto';
 import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
 import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-case';
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
 import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
 import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
+import type { UserRole } from '@/domain/entities/employee.entity';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
   Body,
@@ -20,12 +20,13 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
 
 interface AuthenticatedRequest extends Request {
   user: {
     id: string;
     email: string;
-    // outros campos, se necessário
+    employees: { companyId: string; role: UserRole }[];
   };
 }
 
@@ -43,6 +44,7 @@ export class UsersController {
   @Post()
   @ApiOperation({ summary: 'Cria um novo usuário' })
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @UsePipes(new ValidationPipe({ transform: true }))
   async createUser(@Body() data: CreateUserDTO) {
     return this.createUserUseCase.execute(data);
@@ -55,6 +57,7 @@ export class UsersController {
     status: 200,
     description: 'Lista de usuários retornada com sucesso.',
   })
+  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async listUsers() {
     return this.listUsersUseCase.execute();
   }
@@ -66,6 +69,7 @@ export class UsersController {
     status: 200,
     description: 'Perfil do usuário retornado com sucesso.',
   })
+  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async getProfile(@Req() request: AuthenticatedRequest) {
     return this.getUserProfileUseCase.execute(request.user.id);
   }
@@ -75,6 +79,7 @@ export class UsersController {
   @UsePipes(new ValidationPipe({ transform: true }))
   @ApiOperation({ summary: 'Atualiza o perfil do usuário (exceto o e-mail)' })
   @ApiResponse({ status: 200, description: 'Perfil atualizado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async updateProfile(
     @Req() request: AuthenticatedRequest,
     @Body() data: UpdateUserDTO,
@@ -86,6 +91,7 @@ export class UsersController {
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Remove (soft delete) um usuário' })
   @ApiResponse({ status: 200, description: 'Usuário removido com sucesso.' })
+  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async deleteUser(@Param('id') id: string) {
     return this.deleteUserUseCase.execute(id);
   }

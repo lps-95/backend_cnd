@@ -1,14 +1,11 @@
-// src/interfaces/http/employee/employee.controller.ts
 import {
   UpdateEmployeeDTO,
   type CreateEmployeeDTO,
 } from '@/application/dtos/employee.dto';
 import type { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
-
 import { ListEmployeesUseCase } from '@/application/use-cases/employee/list-employees.use-case';
 import { DeleteEmployeeUseCase } from '@/application/use-cases/employee/remove-employee.use-case';
 import type { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
-
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
   BadRequestException,
@@ -43,6 +40,7 @@ export class EmployeeController {
     status: 201,
     description: 'Funcionário adicionado com sucesso.',
   })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async create(
     @Param('companyId') companyId: string,
     @Body() data: CreateEmployeeDTO,
@@ -61,6 +59,7 @@ export class EmployeeController {
     status: 200,
     description: 'Lista de funcionários retornada com sucesso.',
   })
+  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async list(@Param('companyId') companyId: string) {
     return this.listEmployeesUseCase.execute(companyId);
   }
@@ -71,6 +70,10 @@ export class EmployeeController {
   @ApiResponse({
     status: 200,
     description: 'Funcionário atualizado com sucesso.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Role é obrigatório para atualizar o funcionário.',
   })
   async update(
     @Param('companyId') companyId: string,
@@ -92,8 +95,9 @@ export class EmployeeController {
     status: 200,
     description: 'Funcionário removido com sucesso.',
   })
+  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async delete(
-    @Param('companyId') companyId: string, // se precisar, use em alguma lógica antes
+    @Param('companyId') companyId: string,
     @Param('id') employeeId: string,
   ) {
     return this.deleteEmployeeUseCase.execute(employeeId);

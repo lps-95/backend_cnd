@@ -25,7 +25,18 @@ export class AuthController {
 
   @Post('login')
   @ApiOperation({ summary: 'Realiza o login do usuário' })
-  @ApiResponse({ status: 200, description: 'Usuário autenticado com sucesso.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Usuário autenticado com sucesso.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Dados de entrada inválidos.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Credenciais incorretas.',
+  })
   @ApiBody({ type: LoginUserDTO })
   async login(@Body() loginUserDTO: LoginUserDTO) {
     return this.authService.login(loginUserDTO.email, loginUserDTO.password);
@@ -34,25 +45,27 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @Post('logout')
   @ApiOperation({ summary: 'Realiza o logout do usuário' })
-  @ApiResponse({ status: 200, description: 'Logout realizado com sucesso.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Logout realizado com sucesso.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Usuário não autenticado ou token inválido.',
+  })
   async logout(@Req() request: Request) {
     try {
       const authHeader = request.headers.authorization;
-
       if (!authHeader) {
         throw new UnauthorizedException(
           'Nenhum token encontrado no cabeçalho.',
         );
       }
-
       const [, token] = authHeader.split(' ');
-
       if (!token) {
         throw new UnauthorizedException('Token inválido.');
       }
-
       await this.logoutUserUseCase.execute(token);
-
       return { message: 'Logout realizado com sucesso' };
     } catch (error) {
       console.error('❌ Erro no logout:', error);
@@ -64,12 +77,26 @@ export class AuthController {
   @ApiOperation({
     summary: 'Renova o access token usando o refresh token',
   })
-  @ApiResponse({ status: 200, description: 'Token renovado com sucesso.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Token renovado com sucesso.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Refresh token inválido ou ausente.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Usuário não autorizado.',
+  })
   @ApiBody({
     schema: {
       type: 'object',
       properties: {
-        refresh_token: { type: 'string', example: 'seu_refresh_token_aqui' },
+        refresh_token: {
+          type: 'string',
+          example: 'seu_refresh_token_aqui',
+        },
       },
     },
   })
@@ -77,16 +104,13 @@ export class AuthController {
     try {
       const existingToken =
         await this.refreshTokenService.findByToken(refreshToken);
-
       if (!existingToken) {
         throw new UnauthorizedException('Refresh Token inválido');
       }
-
-      // 🔥 Gerar um novo access token
+      // Gera um novo access token
       const newAccessToken = this.authService.generateAccessToken(
         existingToken.user_id,
       );
-
       return { access_token: newAccessToken };
     } catch (error) {
       console.error('❌ Erro ao renovar o token:', error);

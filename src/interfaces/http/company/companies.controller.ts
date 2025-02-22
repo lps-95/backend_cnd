@@ -1,4 +1,3 @@
-// src/interfaces/http/company/company.controller.ts
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
@@ -36,6 +35,7 @@ export class CompanyController {
   @Post()
   @ApiOperation({ summary: 'Cria uma nova empresa' })
   @ApiResponse({ status: 201, description: 'Empresa criada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async create(@Body() data: CreateCompanyDTO) {
     return this.createCompanyUseCase.execute(data);
   }
@@ -56,6 +56,7 @@ export class CompanyController {
     status: 200,
     description: 'Dados da empresa retornados com sucesso.',
   })
+  @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
   async get(@Param('id') id: string) {
     return this.getCompanyUseCase.execute(id);
   }
@@ -63,6 +64,7 @@ export class CompanyController {
   @Patch(':id')
   @ApiOperation({ summary: 'Atualiza os dados de uma empresa' })
   @ApiResponse({ status: 200, description: 'Empresa atualizada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async update(@Param('id') id: string, @Body() data: UpdateCompanyDTO) {
     return this.updateCompanyUseCase.execute(id, data);
   }
@@ -70,6 +72,7 @@ export class CompanyController {
   @Delete(':id')
   @ApiOperation({ summary: 'Realiza o soft delete de uma empresa' })
   @ApiResponse({ status: 200, description: 'Empresa removida com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
   async delete(@Param('id') id: string) {
     return this.deleteCompanyUseCase.execute(id);
   }
