@@ -1,0 +1,65 @@
+import { Global, Module, forwardRef } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+
+import { LoginUserUseCase } from '@/application/use-cases/auth/login-user.use-case';
+import { LogoutUserUseCase } from '@/application/use-cases/auth/logout-user.use-case';
+import { env } from '@/config/env';
+
+import { RefreshTokenUseCase } from '@/application/use-cases';
+import { InfraModule } from '@/infrastructure/database/infra.modules';
+import { PoliciesGuard } from '@/infrastructure/guards/policies.guard';
+import { CaslModule } from '@/tests/factories/casl/casl-ability.module';
+
+import { UsersModule } from '@/infrastructure/modules/users/user.module';
+
+import { RefreshTokenService } from '@/infrastructure/services/refresh-token.service';
+import { TokenBlacklistService } from '@/infrastructure/services/token-blacklist.service';
+import { TokenService } from '@/infrastructure/services/token.service';
+import { AuthController } from '@/interfaces/http/auth/auth.controller';
+import { JwtStrategy } from '../../auth/strategies/jwt.strategy';
+import { LocalStrategy } from '../../auth/strategies/local.strategy';
+import { AuthService } from '../../services/auth.service';
+
+@Global()
+@Module({
+  imports: [
+    InfraModule,
+    CaslModule,
+    PassportModule,
+    JwtModule.register({
+      secret: env.JWT_SECRET,
+      signOptions: { expiresIn: '1h' },
+    }),
+    forwardRef(() => UsersModule),
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: PoliciesGuard,
+    },
+    AuthService,
+    JwtStrategy,
+    LocalStrategy,
+    LoginUserUseCase,
+    TokenService,
+    LogoutUserUseCase,
+    RefreshTokenUseCase,
+    RefreshTokenService,
+    TokenBlacklistService,
+  ],
+  controllers: [AuthController],
+  exports: [
+    AuthService,
+    JwtStrategy,
+    LocalStrategy,
+    JwtModule,
+    LoginUserUseCase,
+    RefreshTokenUseCase,
+    LogoutUserUseCase,
+    RefreshTokenService,
+    TokenBlacklistService,
+  ],
+})
+export class AuthModule {}
