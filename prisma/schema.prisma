@@ -7,235 +7,69 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// 🟢 Usuários do sistema
 model User {
   id            String    @id @default(uuid())
-  name          String?
+  name          String
   email         String    @unique
-  password_hash String?   @map("password_hash")
-  avatar_url    String?   @map("avatar_url")
-  created_at    DateTime  @default(now()) @map("created_at")
-  updated_at    DateTime  @updatedAt @map("updated_at")
-  deleted_at    DateTime? @map("deleted_at")
+  avatar_url    String?
+  password_hash String    @db.Text
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @default(now())
+  deleted_at    DateTime? // Permite null, indicando que o usuário está ativo
 
-  queries              Query[]
-  logs                 Log[]
-  notifications        Notification[]
-  companiesMemberships CompanyUser[]
-  tokens               Token[]
-  companies            Company[]
-  sessions             Session[]
-  PasswordReset        PasswordReset[]
+  // Relações, se houver
+  employees      Employee[]
+  refresh_tokens RefreshToken?
 
-  @@index([email])
   @@map("users")
 }
 
-model Company {
-  id         String    @id @default(uuid())
-  name       String
-  cnpj       String    @unique
-  logo_url   String?   @map("logo_url")
-  created_at DateTime  @default(now()) @map("created_at")
-  updated_at DateTime  @updatedAt @map("updated_at")
-  deleted_at DateTime? @map("deleted_at")
-
-  phone          String?
-  cep            String?
-  address        String?
-  address_number String?
-  complement     String?
-  district       String?
-  city           String?
-  state          String?
-  country        String?
-  owner_id       String
-
-  owner User @relation(fields: [owner_id], references: [id], onDelete: Cascade)
-
-  users   CompanyUser[] // Relacionamento com CompanyUser
-  queries Query[] // Relacionamento com Query
-
-  @@map("companies")
-}
-
-model CompanyUser {
-  id         String   @id @default(uuid())
-  userId     String
-  companyId  String
-  role       Role     @default(OWNER)
-  created_at DateTime @default(now())
-
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, companyId])
-  @@map("company_users")
-}
-
-model Query {
-  id            String      @id @default(uuid())
-  user_id       String
-  company_id    String
-  cpf_cnpj      String
-  response_data Json?
-  pdf_url       String?
-  requested_at  DateTime    @default(now())
-  completed_at  DateTime?
-  status        QueryStatus @default(PENDING)
-  deleted_at    DateTime?   @map("deleted_at")
-
-  user           User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  company        Company       @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  cache          Cache[]
-  publicAgency   PublicAgency? @relation(fields: [publicAgencyId], references: [id], onDelete: Cascade)
-  publicAgencyId String?
-
-  QueryAttempt QueryAttempt[]
-
-  @@map("queries")
-}
-
-model Cache {
-  id           String      @id @default(uuid())
-  query_id     String
-  created_at   DateTime    @default(now())
-  processed_at DateTime?
-  expires_at   DateTime?
-  status       CacheStatus @default(VALID)
-
-  query Query @relation(fields: [query_id], references: [id], onDelete: Cascade)
-
-  @@unique([query_id])
-  @@map("caches")
-}
-
-model PasswordReset {
-  id         String   @id @default(uuid())
-  userId     String   @map("user_id")
-  expires_at DateTime @map("expires_at")
-  created_at DateTime @default(now()) @map("created_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("password_resets")
-}
-
-model PublicAgency {
-  id               String     @id @default(uuid())
-  name             String     @unique
-  state            String
-  city             String?
-  type             AgencyType
-  apiUrl           String?
-  supportsAPI      Boolean    @default(false)
-  supportsScraping Boolean    @default(false)
-  metadata         Json?
-  createdAt        DateTime   @default(now())
-
-  queries Query[]
-
-  @@index([state, city])
-  @@map("public_agencies")
-}
-
-model Log {
-  id         String   @id @default(uuid())
-  userId     String
-  action     String
-  details    Json?
-  created_at DateTime @default(now())
-
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("logs")
-}
-
-model Notification {
-  id         String           @id @default(uuid())
-  user_id    String
-  message    String
-  type       NotificationType
-  read       Boolean          @default(false)
-  created_at DateTime         @default(now())
-
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
-
-  @@index([user_id, read])
-  @@map("notifications")
-}
-
-model QueryAttempt {
-  id            String      @id @default(uuid())
-  query_id      String
-  attempt       Int         @default(1)
-  status        QueryStatus @default(PENDING)
-  error_message String?
-  attempted_at  DateTime    @default(now())
-
-  query Query @relation(fields: [query_id], references: [id], onDelete: Cascade)
-
-  @@index([query_id, status])
-  @@map("query_attempts")
-}
-
-enum QueryStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-}
-
-enum CacheStatus {
-  VALID
-  EXPIRED
-  ERROR
-}
-
-enum Role {
-  OWNER
+/// 🟢 Enum para controle de permissões dentro da empresa
+enum UserRole {
   ADMIN
   EMPLOYEE
 }
 
-enum AgencyType {
-  FEDERAL
-  ESTADUAL
-  MUNICIPAL
-}
-
-enum NotificationType {
-  QUERY_UPDATE
-  SYSTEM_ALERT
-  ADMIN_MESSAGE
-}
-
-model Token {
+/// 🟢 Empresas registradas no sistema
+model Company {
   id         String    @id @default(uuid())
-  userId     String
-  type       TokenType
+  name       String
+  address    String
+  slug       String    @unique
   created_at DateTime  @default(now())
-  expires_at DateTime
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employees Employee[] // Relação com funcionários
 
-  @@index([userId, type])
-  @@map("tokens")
+  @@map("companies")
 }
 
-enum TokenType {
-  PASSWORD_RECOVER
-  AUTH_SESSION
+/// 🟢 Relação entre Usuários e Empresas (RBAC Multi-Tenant)
+model Employee {
+  id         String    @id @default(uuid())
+  user_id    String
+  company_id String
+  role       UserRole  @default(EMPLOYEE)
+  start_date DateTime  @default(now())
+  updated_at DateTime  @default(now())
+  end_date   DateTime?
+
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, company_id]) // Garante que um usuário só tenha UM papel por empresa
+  @@map("employees")
 }
 
-model Session {
+model RefreshToken {
   id         String   @id @default(uuid())
-  userId     String
-  created_at DateTime @default(now())
+  user_id    String   @unique
+  token      String   @unique
   expires_at DateTime
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@index([userId])
-  @@map("sessions")
+  @@map("refresh_tokens")
 }
