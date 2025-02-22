@@ -77,7 +77,7 @@ export class PrismaEmployeeRepository implements IEmployeeRepository {
     );
   }
 
-  async remove(employeeId: string): Promise<Employee> {
+  async delete(employeeId: string): Promise<Employee> {
     const removed = await this.prisma.employee.delete({
       where: { id: employeeId },
     });

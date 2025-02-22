@@ -45,7 +45,7 @@ export class InMemoryEmployeeRepository implements IEmployeeRepository {
     return Promise.resolve(updatedEmployee);
   }
 
-  remove(employeeId: string): Promise<Employee> {
+  delete(employeeId: string): Promise<Employee> {
     const index = this.employees.findIndex((emp) => emp.id === employeeId);
     if (index === -1) {
       return Promise.reject(new Error('Funcionário não encontrado'));

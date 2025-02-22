@@ -50,7 +50,7 @@ describe('InMemoryEmployeeRepository', () => {
     );
     await repository.add(employee);
 
-    const removed = await repository.remove(employee.id);
+    const removed = await repository.delete(employee.id);
     expect(removed).toEqual(employee);
 
     const found = await repository.findByUserId('user-123');

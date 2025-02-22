@@ -2,7 +2,6 @@ import { LoginUserDTO } from '@/application/dtos/login-user.dto';
 import { LogoutUserUseCase } from '@/application/use-cases/auth/logout-user.use-case';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import { AuthService } from '@/infrastructure/services/auth.service';
-
 import { RefreshTokenService } from '@/infrastructure/services/refresh-token.service';
 import {
   Body,
@@ -12,8 +11,10 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 
+@ApiTags('Autenticação')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -23,12 +24,17 @@ export class AuthController {
   ) {}
 
   @Post('login')
+  @ApiOperation({ summary: 'Realiza o login do usuário' })
+  @ApiResponse({ status: 200, description: 'Usuário autenticado com sucesso.' })
+  @ApiBody({ type: LoginUserDTO })
   async login(@Body() loginUserDTO: LoginUserDTO) {
     return this.authService.login(loginUserDTO.email, loginUserDTO.password);
   }
 
   @UseGuards(AuthGuard)
   @Post('logout')
+  @ApiOperation({ summary: 'Realiza o logout do usuário' })
+  @ApiResponse({ status: 200, description: 'Logout realizado com sucesso.' })
   async logout(@Req() request: Request) {
     try {
       const authHeader = request.headers.authorization;
@@ -55,6 +61,18 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @ApiOperation({
+    summary: 'Renova o access token usando o refresh token',
+  })
+  @ApiResponse({ status: 200, description: 'Token renovado com sucesso.' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        refresh_token: { type: 'string', example: 'seu_refresh_token_aqui' },
+      },
+    },
+  })
   async refresh(@Body('refresh_token') refreshToken: string) {
     try {
       const existingToken =

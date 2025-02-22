@@ -1,21 +1,27 @@
 // src/application/dtos/employee.dto.ts
-import { UserRole } from '@/domain/entities/employee.entity';
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { UserRole } from '@/domain/entities/employee.entity'; // ou defina seu próprio enum
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
 
-export class AddEmployeeDTO {
+export class CreateEmployeeDTO {
+  @ApiProperty({
+    example: 'user-123',
+    description: 'ID do usuário a ser associado',
+  })
   @IsString()
-  @IsNotEmpty()
   userId!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  companyId!: string;
-
-  @IsEnum(UserRole, { message: 'Papel inválido.' })
+  @ApiProperty({ example: 'ADMIN', description: 'Papel do usuário na empresa' })
+  @IsEnum(UserRole)
   role!: UserRole;
 }
 
 export class UpdateEmployeeDTO {
-  @IsEnum(UserRole, { message: 'Papel inválido.' })
+  @ApiPropertyOptional({
+    example: 'ADMIN',
+    description: 'Novo papel do funcionário na empresa',
+  })
+  @IsOptional()
+  @IsEnum(UserRole)
   role?: UserRole;
 }

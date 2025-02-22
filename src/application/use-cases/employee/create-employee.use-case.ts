@@ -4,7 +4,7 @@ import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { ConflictException, Injectable } from '@nestjs/common';
 
 @Injectable()
-export class AddEmployeeUseCase {
+export class CreateEmployeeUseCase {
   constructor(private readonly employeeRepository: IEmployeeRepository) {}
 
   async execute(

@@ -4,7 +4,7 @@ import { Employee } from '@/domain/entities/employee.entity';
 export interface IEmployeeRepository {
   add(employee: Employee): Promise<Employee>;
   update(employeeId: string, data: Partial<Employee>): Promise<Employee>;
-  remove(employeeId: string): Promise<Employee>;
+  delete(employeeId: string): Promise<Employee>;
   findByUserAndCompany(
     userId: string,
     companyId: string,

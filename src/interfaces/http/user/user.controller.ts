@@ -19,6 +19,7 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -28,6 +29,7 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
+@ApiTags('Usuários')
 @Controller('users')
 export class UsersController {
   constructor(
@@ -39,6 +41,8 @@ export class UsersController {
   ) {}
 
   @Post()
+  @ApiOperation({ summary: 'Cria um novo usuário' })
+  @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @UsePipes(new ValidationPipe({ transform: true }))
   async createUser(@Body() data: CreateUserDTO) {
     return this.createUserUseCase.execute(data);
@@ -46,12 +50,22 @@ export class UsersController {
 
   @Get()
   @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Lista todos os usuários' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de usuários retornada com sucesso.',
+  })
   async listUsers() {
     return this.listUsersUseCase.execute();
   }
 
   @Get('profile')
   @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Obtém o perfil do usuário logado' })
+  @ApiResponse({
+    status: 200,
+    description: 'Perfil do usuário retornado com sucesso.',
+  })
   async getProfile(@Req() request: AuthenticatedRequest) {
     return this.getUserProfileUseCase.execute(request.user.id);
   }
@@ -59,6 +73,8 @@ export class UsersController {
   @Patch('profile')
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true }))
+  @ApiOperation({ summary: 'Atualiza o perfil do usuário (exceto o e-mail)' })
+  @ApiResponse({ status: 200, description: 'Perfil atualizado com sucesso.' })
   async updateProfile(
     @Req() request: AuthenticatedRequest,
     @Body() data: UpdateUserDTO,
@@ -68,6 +84,8 @@ export class UsersController {
 
   @Delete(':id')
   @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Remove (soft delete) um usuário' })
+  @ApiResponse({ status: 200, description: 'Usuário removido com sucesso.' })
   async deleteUser(@Param('id') id: string) {
     return this.deleteUserUseCase.execute(id);
   }
