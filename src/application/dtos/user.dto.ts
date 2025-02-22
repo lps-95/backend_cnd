@@ -1,4 +1,5 @@
 // src/application/dtos/user.dto.ts
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 import { z } from 'zod';
 
@@ -31,18 +32,35 @@ export type UpdateUserSchema = z.infer<typeof updateUserSchema>;
  */
 
 // DTO para criação de usuário
+
 export class CreateUserDTO {
+  @ApiProperty({
+    example: 'João Silva',
+    description: 'Nome do usuário (mínimo 3 caracteres)',
+  })
   @IsString()
   @MinLength(3, { message: 'O nome deve ter pelo menos 3 caracteres' })
   name!: string;
 
+  @ApiProperty({
+    example: 'joao@mail.com',
+    description: 'E-mail válido do usuário',
+  })
   @IsEmail({}, { message: 'Formato de e-mail inválido' })
   email!: string;
 
+  @ApiProperty({
+    example: '123456',
+    description: 'Senha do usuário (mínimo 6 caracteres)',
+  })
   @IsString()
   @MinLength(6, { message: 'A senha deve ter pelo menos 6 caracteres' })
   password!: string;
 
+  @ApiPropertyOptional({
+    example: 'https://exemplo.com/avatar.jpg',
+    description: 'URL opcional do avatar do usuário',
+  })
   @IsOptional()
   @IsString()
   avatarUrl?: string;
@@ -50,20 +68,36 @@ export class CreateUserDTO {
 
 // DTO para atualização de usuário
 export class UpdateUserDTO {
+  @ApiPropertyOptional({
+    example: 'João Silva 2.0',
+    description: 'Nome atualizado do usuário (mínimo 3 caracteres)',
+  })
   @IsOptional()
   @IsString()
   @MinLength(3, { message: 'O nome deve ter pelo menos 3 caracteres' })
   name?: string;
 
+  @ApiPropertyOptional({
+    example: 'joao2@mail.com',
+    description: 'E-mail atualizado do usuário',
+  })
   @IsOptional()
   @IsEmail({}, { message: 'Formato de e-mail inválido' })
-  email?: string; // Geralmente, se o e-mail não pode ser atualizado, este campo pode ser removido
+  email?: string;
 
+  @ApiPropertyOptional({
+    example: '654321',
+    description: 'Nova senha do usuário (mínimo 6 caracteres)',
+  })
   @IsOptional()
   @IsString()
   @MinLength(6, { message: 'A senha deve ter pelo menos 6 caracteres' })
   password?: string;
 
+  @ApiPropertyOptional({
+    example: 'https://exemplo.com/avatar-atualizado.jpg',
+    description: 'URL do avatar do usuário',
+  })
   @IsOptional()
   @IsString()
   avatarUrl?: string;
