@@ -5,6 +5,7 @@ import {
 } from '@/application/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
+import { randomUUID } from 'node:crypto';
 
 export class InMemoryCompanyRepository implements ICompanyRepository {
   private companies: Company[] = [];
@@ -17,7 +18,18 @@ export class InMemoryCompanyRepository implements ICompanyRepository {
   create(data: CreateCompanyDTO): Promise<Company> {
     // Gere o slug a partir do nome
     const slug = data.name.toLowerCase().replace(/\s+/g, '-');
-    const company = Company.create(data.name, data.address, slug);
+    const id = randomUUID(); // Gera um ID único
+    // Ordem: id, name, address, cpfCnpj, slug, createdAt, updatedAt, deletedAt
+    const company = Company.create(
+      id,
+      data.name,
+      data.address,
+      data.cpfCnpj,
+      slug,
+      new Date(),
+      new Date(),
+      null,
+    );
     this.companies.push(company);
     return Promise.resolve(company);
   }
@@ -40,10 +52,11 @@ export class InMemoryCompanyRepository implements ICompanyRepository {
     const company = this.companies[index];
     // Atualiza os campos permitidos e mantém os demais
     const updatedCompany = Company.create(
+      company.id,
       data.name ?? company.name,
       data.address ?? company.address,
+      data.cpfCnpj ?? company.cpfCnpj,
       company.slug, // mantém o slug original
-      company.id,
       company.createdAt,
       new Date(), // atualiza updatedAt
       company.deletedAt,
@@ -60,10 +73,11 @@ export class InMemoryCompanyRepository implements ICompanyRepository {
     const company = this.companies[index];
     // Soft delete: atualiza o campo deletedAt para a data atual
     const deletedCompany = Company.create(
+      company.id,
       company.name,
       company.address,
+      company.cpfCnpj,
       company.slug,
-      company.id,
       company.createdAt,
       new Date(), // updatedAt
       new Date(), // deletedAt

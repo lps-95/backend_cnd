@@ -1,6 +1,6 @@
 // src/application/dtos/company.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, MinLength } from 'class-validator';
+import { IsString, MinLength } from 'class-validator';
 
 export class CreateCompanyDTO {
   @ApiProperty({ example: 'Empresa Exemplo', description: 'Nome da empresa' })
@@ -14,6 +14,13 @@ export class CreateCompanyDTO {
   })
   @IsString()
   address!: string;
+
+  @ApiProperty({
+    example: '12345678901234',
+    description: 'CPF ou CNPJ da empresa',
+  })
+  @IsString()
+  cpfCnpj!: string;
 }
 
 export class UpdateCompanyDTO {
@@ -21,7 +28,6 @@ export class UpdateCompanyDTO {
     example: 'Empresa Atualizada',
     description: 'Nome atualizado da empresa',
   })
-  @IsOptional()
   @IsString()
   @MinLength(3)
   name?: string;
@@ -30,7 +36,13 @@ export class UpdateCompanyDTO {
     example: 'Av. Atualizada, 456',
     description: 'Endereço atualizado da empresa',
   })
-  @IsOptional()
   @IsString()
   address?: string;
+
+  @ApiPropertyOptional({
+    example: '12345678901234',
+    description: 'CPF ou CNPJ atualizado da empresa',
+  })
+  @IsString()
+  cpfCnpj?: string;
 }

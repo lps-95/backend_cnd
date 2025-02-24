@@ -8,6 +8,7 @@ import { DeleteCompanyUseCase } from '@/application/use-cases/company/delete-com
 import { GetCompanyUseCase } from '@/application/use-cases/company/get-company.use-case';
 import { ListCompaniesUseCase } from '@/application/use-cases/company/list-companies.use-case';
 import { UpdateCompanyUseCase } from '@/application/use-cases/company/update-company.use-case';
+import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
   Body,
   Controller,
@@ -16,10 +17,11 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Empresas')
 @Controller('companies')
@@ -34,13 +36,17 @@ export class CompanyController {
   ) {}
 
   @Post()
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Cria uma nova empresa' })
+  @ApiBody({ type: CreateCompanyDTO })
   @ApiResponse({ status: 201, description: 'Empresa criada com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async create(@Body() data: CreateCompanyDTO) {
     return this.createCompanyUseCase.execute(data);
   }
 
   @Get()
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Lista todas as empresas' })
   @ApiResponse({
     status: 200,
@@ -51,6 +57,7 @@ export class CompanyController {
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtém os detalhes de uma empresa' })
   @ApiResponse({
     status: 200,
@@ -61,14 +68,17 @@ export class CompanyController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Atualiza os dados de uma empresa' })
+  @ApiBody({ type: UpdateCompanyDTO })
   @ApiResponse({ status: 200, description: 'Empresa atualizada com sucesso.' })
   async update(@Param('id') id: string, @Body() data: UpdateCompanyDTO) {
     return this.updateCompanyUseCase.execute(id, data);
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Realiza o soft delete de uma empresa' })
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Remove (soft delete) uma empresa' })
   @ApiResponse({ status: 200, description: 'Empresa removida com sucesso.' })
   async delete(@Param('id') id: string) {
     return this.deleteCompanyUseCase.execute(id);

@@ -1,17 +1,13 @@
-// src/interfaces/http/employee/employee.controller.ts
 import {
+  CreateEmployeeDTO,
   UpdateEmployeeDTO,
-  type CreateEmployeeDTO,
 } from '@/application/dtos/employee.dto';
-import type { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
-
+import { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
 import { ListEmployeesUseCase } from '@/application/use-cases/employee/list-employees.use-case';
 import { DeleteEmployeeUseCase } from '@/application/use-cases/employee/remove-employee.use-case';
-import type { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
-
+import { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -47,6 +43,7 @@ export class EmployeeController {
     @Param('companyId') companyId: string,
     @Body() data: CreateEmployeeDTO,
   ) {
+    // Agora passa os 3 argumentos: userId, companyId e role
     return this.createEmployeeUseCase.execute(
       data.userId,
       companyId,
@@ -73,14 +70,13 @@ export class EmployeeController {
     description: 'Funcionário atualizado com sucesso.',
   })
   async update(
-    @Param('companyId') companyId: string,
+    @Param('companyId') companyId: string, // Se necessário, pode ser usado para validações internas
     @Param('id') employeeId: string,
     @Body() data: UpdateEmployeeDTO,
   ) {
+    // Se o use-case de updateEmployeeRole espera apenas (employeeId, role), passe apenas esses:
     if (!data.role) {
-      throw new BadRequestException(
-        'Role é obrigatório para atualizar o funcionário.',
-      );
+      throw new Error('Role é obrigatório para atualização.');
     }
     return this.updateEmployeeUseCase.execute(employeeId, data.role);
   }
@@ -93,9 +89,10 @@ export class EmployeeController {
     description: 'Funcionário removido com sucesso.',
   })
   async delete(
-    @Param('companyId') companyId: string, // se precisar, use em alguma lógica antes
+    @Param('companyId') companyId: string, // Se o repositório não precisar, esse parâmetro pode ser ignorado
     @Param('id') employeeId: string,
   ) {
+    // Se o use-case deleteEmployee espera somente employeeId:
     return this.deleteEmployeeUseCase.execute(employeeId);
   }
 }

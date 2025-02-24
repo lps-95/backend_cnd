@@ -13,6 +13,9 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url('DATABASE_URL deve ser uma URL válida'),
   REDIS_HOST: z.string().optional(), // Opcional para cache
   REDIS_PORT: z.coerce.number().optional(), // Opcional para cache
+  GOOGLE_CLIENT_ID: z.string().optional(), // Opcional para OAuth
+  GOOGLE_CALLBACK_URL: z.string().optional(), // Opcional para OAuth
+  GOOGLE_CLIENT_SECRET: z.string().optional(), // Opcional para OAuth
 });
 
 // 🔍 Faz o parse das variáveis de ambiente

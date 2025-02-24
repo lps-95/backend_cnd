@@ -4,7 +4,6 @@ import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 
 export class InMemoryEmployeeRepository implements IEmployeeRepository {
   private employees: Employee[] = [];
-
   add(employee: Employee): Promise<Employee> {
     this.employees.push(employee);
     return Promise.resolve(employee);
@@ -13,7 +12,7 @@ export class InMemoryEmployeeRepository implements IEmployeeRepository {
   async addUserToCompany(
     userId: string,
     companyId: string,
-    role: string,
+    role: UserRole,
   ): Promise<Employee> {
     const employee = Employee.create(
       userId,

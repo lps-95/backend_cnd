@@ -1,4 +1,3 @@
-// src/application/use-cases/employee/add-employee.use-case.ts
 import { Employee, UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { ConflictException, Injectable } from '@nestjs/common';
@@ -19,7 +18,6 @@ export class CreateEmployeeUseCase {
     if (existing) {
       throw new ConflictException('Usuário já está associado a essa empresa.');
     }
-    const employee = Employee.create(userId, companyId, role);
-    return this.employeeRepository.add(employee);
+    return this.employeeRepository.addUserToCompany(userId, companyId, role);
   }
 }

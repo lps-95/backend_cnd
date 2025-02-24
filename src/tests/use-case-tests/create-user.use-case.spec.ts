@@ -1,11 +1,11 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { CreateUserDTO } from '@/application/dtos/user.dto';
 import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
+import { User } from '@/domain/entities/user.entity';
+import { PasswordService } from '@/domain/services/password.service';
 import { UserCreationService } from '@/domain/services/user-creation.service';
 import { UserDomainService } from '@/domain/services/user-domain.service';
-import { PasswordService } from '@/domain/services/password.service';
+import { Test, TestingModule } from '@nestjs/testing';
 import { InMemoryUserRepository } from '../repositories/in-memory/in-memory-user.repository';
-import { User } from '@/domain/entities/user.entity';
 
 describe('CreateUserUseCase', () => {
   let createUserUseCase: CreateUserUseCase;

@@ -36,12 +36,14 @@ model Company {
   id         String    @id @default(uuid())
   name       String
   address    String
+  cpf_cnpj   String
   slug       String    @unique
   created_at DateTime  @default(now())
   updated_at DateTime  @updatedAt
   deleted_at DateTime?
 
-  employees Employee[] // Relação com funcionários
+  employees       Employee[] // Relação com funcionários
+  CndConsultation CndConsultation[]
 
   @@map("companies")
 }
@@ -72,4 +74,31 @@ model RefreshToken {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("refresh_tokens")
+}
+
+model Organ {
+  id              String            @id @default(uuid())
+  name            String
+  url             String
+  integrationType String // "API" ou "SCRAPING"
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @default(now())
+  CndConsultation CndConsultation[]
+
+  @@map("organs")
+}
+
+model CndConsultation {
+  id           String    @id @default(uuid())
+  company_id   String
+  organ_id     String?
+  status       String // Por exemplo: "PENDING", "COMPLETED", "FAILED"
+  result_url   String? // URL para o PDF ou resultado da consulta
+  requested_at DateTime  @default(now())
+  completed_at DateTime?
+
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  organ   Organ?  @relation(fields: [organ_id], references: [id], onDelete: SetNull)
+
+  @@map("cnd_consultations")
 }

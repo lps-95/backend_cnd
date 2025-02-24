@@ -1,0 +1,29 @@
+// src/interfaces/http/organ/organ.controller.ts
+import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+
+import { OrganService } from '@/infrastructure/services/organ.service';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('Órgãos')
+@Controller('organs')
+@UseGuards(AuthGuard)
+export class OrganController {
+  constructor(private readonly organService: OrganService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Lista e busca órgãos públicos',
+    description:
+      'Permite filtrar órgãos por nome, estado ou cidade (se implementado)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de órgãos retornada com sucesso.',
+  })
+  async findOrgans(
+    @Query() query: { name?: string; state?: string; city?: string },
+  ) {
+    return this.organService.search(query);
+  }
+}

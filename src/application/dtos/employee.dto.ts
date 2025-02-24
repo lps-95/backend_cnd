@@ -1,11 +1,11 @@
 // src/application/dtos/employee.dto.ts
-import { UserRole } from '@/domain/entities/employee.entity'; // ou defina seu próprio enum
+import { UserRole } from '@/domain/entities/employee.entity'; // ou de '@prisma/client'
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 export class CreateEmployeeDTO {
   @ApiProperty({
-    example: 'user-123',
+    example: 'user-uuid',
     description: 'ID do usuário a ser associado',
   })
   @IsString()
@@ -18,8 +18,8 @@ export class CreateEmployeeDTO {
 
 export class UpdateEmployeeDTO {
   @ApiPropertyOptional({
-    example: 'ADMIN',
-    description: 'Novo papel do funcionário na empresa',
+    example: 'EMPLOYEE',
+    description: 'Novo papel do funcionário',
   })
   @IsOptional()
   @IsEnum(UserRole)

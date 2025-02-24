@@ -1,8 +1,12 @@
-// src/domain/repositories/employee.repository.ts
-import { Employee } from '@/domain/entities/employee.entity';
+import type { Employee, UserRole } from '../entities/employee.entity';
 
 export interface IEmployeeRepository {
   add(employee: Employee): Promise<Employee>;
+  addUserToCompany(
+    userId: string,
+    companyId: string,
+    role: UserRole,
+  ): Promise<Employee>;
   update(employeeId: string, data: Partial<Employee>): Promise<Employee>;
   delete(employeeId: string): Promise<Employee>;
   findByUserAndCompany(
@@ -11,11 +15,4 @@ export interface IEmployeeRepository {
   ): Promise<Employee | null>;
   findByCompany(companyId: string): Promise<Employee[]>;
   findByUserId(userId: string): Promise<Employee[]>;
-
-  // Novo método para adicionar um usuário à empresa
-  addUserToCompany(
-    userId: string,
-    companyId: string,
-    role: string,
-  ): Promise<Employee>;
 }

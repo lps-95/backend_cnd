@@ -39,7 +39,7 @@ export class CreateUserDTO {
     description: 'Nome do usuário (mínimo 3 caracteres)',
   })
   @IsString()
-  @MinLength(3, { message: 'O nome deve ter pelo menos 3 caracteres' })
+  @MinLength(3)
   name!: string;
 
   @ApiProperty({
@@ -54,7 +54,7 @@ export class CreateUserDTO {
     description: 'Senha do usuário (mínimo 6 caracteres)',
   })
   @IsString()
-  @MinLength(6, { message: 'A senha deve ter pelo menos 6 caracteres' })
+  @MinLength(6)
   password!: string;
 
   @ApiPropertyOptional({
@@ -66,7 +66,6 @@ export class CreateUserDTO {
   avatarUrl?: string;
 }
 
-// DTO para atualização de usuário
 export class UpdateUserDTO {
   @ApiPropertyOptional({
     example: 'João Silva 2.0',
@@ -74,7 +73,7 @@ export class UpdateUserDTO {
   })
   @IsOptional()
   @IsString()
-  @MinLength(3, { message: 'O nome deve ter pelo menos 3 caracteres' })
+  @MinLength(3)
   name?: string;
 
   @ApiPropertyOptional({
@@ -91,14 +90,10 @@ export class UpdateUserDTO {
   })
   @IsOptional()
   @IsString()
-  @MinLength(6, { message: 'A senha deve ter pelo menos 6 caracteres' })
+  @MinLength(6)
   password?: string;
 
   @ApiPropertyOptional({
     example: 'https://exemplo.com/avatar-atualizado.jpg',
     description: 'URL do avatar do usuário',
   })
-  @IsOptional()
-  @IsString()
-  avatarUrl?: string;
-}
