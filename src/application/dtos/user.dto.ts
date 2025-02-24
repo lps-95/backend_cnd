@@ -32,7 +32,6 @@ export type UpdateUserSchema = z.infer<typeof updateUserSchema>;
  */
 
 // DTO para criação de usuário
-
 export class CreateUserDTO {
   @ApiProperty({
     example: 'João Silva',
@@ -66,6 +65,7 @@ export class CreateUserDTO {
   avatarUrl?: string;
 }
 
+// DTO para atualização de usuário
 export class UpdateUserDTO {
   @ApiPropertyOptional({
     example: 'João Silva 2.0',
@@ -97,3 +97,7 @@ export class UpdateUserDTO {
     example: 'https://exemplo.com/avatar-atualizado.jpg',
     description: 'URL do avatar do usuário',
   })
+  @IsOptional()
+  @IsString()
+  avatarUrl?: string;
+}
