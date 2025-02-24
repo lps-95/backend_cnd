@@ -26,4 +26,7 @@ export interface ICndConsultationRepository {
       completed_at?: Date;
     },
   ): Promise<CndConsultationEntity>;
+
+  // Adicione o método findById:
+  findById(consultationId: string): Promise<CndConsultationEntity | null>;
 }

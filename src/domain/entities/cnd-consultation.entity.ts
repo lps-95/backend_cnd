@@ -1,40 +1,40 @@
+// src/domain/entities/cnd-consultation.entity.ts
+
 export class CndConsultationEntity {
-  // Propriedades privadas podem ser declaradas com "readonly" se não forem alteradas após a criação
   public readonly id: string;
-  public companyId: string;
-  public organId: string;
-  public status: string;
-  public requestedAt: Date;
-  public resultUrl?: string;
-  public completedAt?: Date;
+  public readonly companyId: string;
+  public readonly organId: string | null;
+  public readonly status: string;
+  public readonly resultUrl: string | null;
+  public readonly requestedAt: Date;
+  public readonly completedAt: Date | null;
 
   private constructor(
     id: string,
     companyId: string,
-    organId: string,
+    organId: string | null,
     status: string,
     requestedAt: Date,
-    resultUrl?: string,
-    completedAt?: Date,
+    resultUrl?: string | null,
+    completedAt?: Date | null,
   ) {
     this.id = id;
     this.companyId = companyId;
     this.organId = organId;
     this.status = status;
     this.requestedAt = requestedAt;
-    this.resultUrl = resultUrl;
-    this.completedAt = completedAt;
+    this.resultUrl = resultUrl ?? null;
+    this.completedAt = completedAt ?? null;
   }
 
-  // Método de fábrica para criar uma nova entidade
   static create(props: {
     id?: string;
     companyId: string;
-    organId: string;
+    organId: string | null;
     status: string;
     requestedAt?: Date;
-    resultUrl?: string;
-    completedAt?: Date;
+    resultUrl?: string | null;
+    completedAt?: Date | null;
   }): CndConsultationEntity {
     return new CndConsultationEntity(
       props.id ?? this.generateId(),
@@ -47,7 +47,6 @@ export class CndConsultationEntity {
     );
   }
 
-  // Exemplo de gerador de ID (pode usar UUID ou outro método)
   private static generateId(): string {
     return Math.random().toString(36).substring(2, 15);
   }

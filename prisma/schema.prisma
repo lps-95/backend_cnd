@@ -36,6 +36,7 @@ model Company {
   id         String    @id @default(uuid())
   name       String
   address    String
+  cpf_cnpj   String
   slug       String    @unique
   created_at DateTime  @default(now())
   updated_at DateTime  @updatedAt

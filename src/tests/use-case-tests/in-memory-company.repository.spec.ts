@@ -13,6 +13,7 @@ describe('InMemoryCompanyRepository', () => {
     const input: CreateCompanyDTO = {
       name: 'Empresa Teste',
       address: 'Endereço Teste',
+      cpfCnpj: '12345678901234',
     };
     const company = await repo.create(input);
     expect(company).toBeDefined();

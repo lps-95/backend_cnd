@@ -5,47 +5,49 @@ export class Company {
   public readonly id: string;
   public readonly name: string;
   public readonly address: string;
+  public readonly cpfCnpj: string;
   public readonly slug: string;
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
-  public readonly deletedAt?: Date | null;
+  public readonly deletedAt: Date | null;
 
   private constructor(
+    id: string,
     name: string,
     address: string,
+    cpfCnpj: string,
     slug: string,
-    id?: string,
-    createdAt?: Date,
-    updatedAt?: Date,
-    deletedAt?: Date | null,
+    createdAt: Date,
+    updatedAt: Date,
+    deletedAt: Date | null,
   ) {
-    this.id = id ?? randomUUID();
+    this.id = id || randomUUID();
     this.name = name;
     this.address = address;
+    this.cpfCnpj = cpfCnpj;
     this.slug = slug;
-    this.createdAt = createdAt ?? new Date();
-    this.updatedAt = updatedAt ?? new Date();
-    this.deletedAt = deletedAt ?? null;
+    this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
+    this.deletedAt = deletedAt;
   }
 
   static create(
+    id: string,
     name: string,
     address: string,
+    cpfCnpj: string,
     slug: string,
-    id?: string,
-    createdAt?: Date,
-    updatedAt?: Date,
-    deletedAt?: Date | null,
+    createdAt: Date,
+    updatedAt: Date,
+    deletedAt: Date | null,
   ): Company {
-    if (!name || name.length < 3) {
-      throw new Error('O nome deve ter pelo menos 3 caracteres.');
-    }
-    // Você pode adicionar validações adicionais aqui, como para o endereço ou slug.
+    // Validações (por exemplo, nome mínimo, CPF/CNPJ válido, etc.)
     return new Company(
+      id,
       name,
       address,
+      cpfCnpj,
       slug,
-      id,
       createdAt,
       updatedAt,
       deletedAt,

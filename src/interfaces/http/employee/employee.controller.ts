@@ -1,14 +1,13 @@
 import {
+  CreateEmployeeDTO,
   UpdateEmployeeDTO,
-  type CreateEmployeeDTO,
 } from '@/application/dtos/employee.dto';
-import type { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
+import { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
 import { ListEmployeesUseCase } from '@/application/use-cases/employee/list-employees.use-case';
 import { DeleteEmployeeUseCase } from '@/application/use-cases/employee/remove-employee.use-case';
-import type { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
+import { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -40,11 +39,11 @@ export class EmployeeController {
     status: 201,
     description: 'Funcionário adicionado com sucesso.',
   })
-  @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async create(
     @Param('companyId') companyId: string,
     @Body() data: CreateEmployeeDTO,
   ) {
+    // Agora passa os 3 argumentos: userId, companyId e role
     return this.createEmployeeUseCase.execute(
       data.userId,
       companyId,
@@ -59,7 +58,6 @@ export class EmployeeController {
     status: 200,
     description: 'Lista de funcionários retornada com sucesso.',
   })
-  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async list(@Param('companyId') companyId: string) {
     return this.listEmployeesUseCase.execute(companyId);
   }
@@ -71,19 +69,14 @@ export class EmployeeController {
     status: 200,
     description: 'Funcionário atualizado com sucesso.',
   })
-  @ApiResponse({
-    status: 400,
-    description: 'Role é obrigatório para atualizar o funcionário.',
-  })
   async update(
-    @Param('companyId') companyId: string,
+    @Param('companyId') companyId: string, // Se necessário, pode ser usado para validações internas
     @Param('id') employeeId: string,
     @Body() data: UpdateEmployeeDTO,
   ) {
+    // Se o use-case de updateEmployeeRole espera apenas (employeeId, role), passe apenas esses:
     if (!data.role) {
-      throw new BadRequestException(
-        'Role é obrigatório para atualizar o funcionário.',
-      );
+      throw new Error('Role é obrigatório para atualização.');
     }
     return this.updateEmployeeUseCase.execute(employeeId, data.role);
   }
@@ -95,11 +88,11 @@ export class EmployeeController {
     status: 200,
     description: 'Funcionário removido com sucesso.',
   })
-  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   async delete(
-    @Param('companyId') companyId: string,
+    @Param('companyId') companyId: string, // Se o repositório não precisar, esse parâmetro pode ser ignorado
     @Param('id') employeeId: string,
   ) {
+    // Se o use-case deleteEmployee espera somente employeeId:
     return this.deleteEmployeeUseCase.execute(employeeId);
   }
 }

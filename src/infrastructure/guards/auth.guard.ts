@@ -1,6 +1,5 @@
 import { JwtPayload } from '@/application/dtos/user.interface';
 import { TokenBlacklistService } from '@/infrastructure/services/token-blacklist.service';
-
 import {
   CanActivate,
   ExecutionContext,
@@ -14,7 +13,7 @@ import { Request } from 'express';
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
-    private readonly tokenBlacklistService: TokenBlacklistService, // ✅ Injeção correta
+    private readonly tokenBlacklistService: TokenBlacklistService,
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
@@ -22,36 +21,28 @@ export class AuthGuard implements CanActivate {
     const authHeader = request.headers.authorization;
 
     if (!authHeader) {
-      console.error(
-        '❌ Erro: Nenhum token foi enviado no cabeçalho Authorization',
-      );
+      console.error('❌ Nenhum token enviado no cabeçalho Authorization');
       throw new UnauthorizedException('Token não fornecido');
     }
 
-    const [, token] = authHeader.split(' ');
-
-    if (!token) {
-      console.error('❌ Erro: Nenhum token foi encontrado após "Bearer"');
+    // Verifica se o header começa com "Bearer "
+    const [bearer, token] = authHeader.split(' ');
+    if (bearer !== 'Bearer' || !token) {
+      console.error('❌ Formato do token inválido');
       throw new UnauthorizedException('Token inválido');
     }
 
-    // 🚀 Verifica se o token está na blacklist
     if (this.tokenBlacklistService.isBlacklisted(token)) {
-      // ✅ Uso correto da injeção
-      console.error('⛔ Token foi revogado e não pode ser usado.');
-      throw new UnauthorizedException('Token inválido.');
+      console.error('⛔ Token revogado');
+      throw new UnauthorizedException('Token inválido');
     }
 
     try {
-      console.log('🔍 Token recebido:', token);
       const payload = this.jwtService.verify<JwtPayload>(token);
-      console.log('✅ Token verificado com sucesso:', payload);
-
       if (!payload.sub) {
-        console.error('❌ Erro: Payload do token não contém um ID válido.');
+        console.error('❌ Token sem um ID válido');
         throw new UnauthorizedException('Token inválido');
       }
-
       request.user = {
         id: payload.sub,
         email: payload.email,

@@ -1,52 +1,38 @@
+// src/infrastructure/services/cnd-consultation.service.ts
+import { CndConsultationEntity } from '@/domain/entities/cnd-consultation.entity';
 import { ICndConsultationRepository } from '@/domain/repositories/cnd-consultation.repository';
-import { cndQueue } from '@/queues/cnd.queue';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class CndConsultationService {
   constructor(
-    @Inject('CND_CONSULTATION_REPOSITORY')
-    private readonly repository: ICndConsultationRepository,
+    private readonly cndConsultationRepository: ICndConsultationRepository,
   ) {}
 
-  async enqueueConsultation(companyId: string, organId: string): Promise<void> {
-    try {
-      const consultation = await this.repository.create({
-        companyId,
-        organId,
-        status: 'PENDING',
-      });
-
-      // Fazemos um cast para garantir que cndQueue é do tipo correto
-      await cndQueue.add('process-consultation', {
-        consultationId: consultation.id,
-        companyId,
-        organId,
-      });
-    } catch (error: unknown) {
-      console.error('Error enqueuing consultation:', error);
-      throw error;
-    }
+  async enqueueConsultation(
+    companyId: string,
+    organId: string,
+  ): Promise<CndConsultationEntity> {
+    return this.cndConsultationRepository.create({
+      companyId,
+      organId,
+      status: 'PENDING',
+    });
   }
 
-  async getConsultationHistory(page: number): Promise<unknown[]> {
-    try {
-      const pageSize = 20;
-      const consultations = await this.repository.findMany({
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { requested_at: 'desc' },
-      });
-      return consultations;
-    } catch (error: unknown) {
-      console.error('Error fetching consultation history:', error);
-      throw error;
-    }
+  async getConsultationHistory(page: number): Promise<CndConsultationEntity[]> {
+    const pageSize = 20;
+    return this.cndConsultationRepository.findMany({
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      orderBy: { requested_at: 'desc' },
+    });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async generatePdf(_consultationId: string): Promise<Buffer> {
-    await Promise.resolve(); // Dummy await para satisfazer o ESLint
+  async generatePdf(consultationId: string): Promise<Buffer> {
+    const consultation =
+      await this.cndConsultationRepository.findById(consultationId);
+    if (!consultation) throw new NotFoundException('Consulta não encontrada');
     return Buffer.from('PDF gerado com sucesso');
   }
 }

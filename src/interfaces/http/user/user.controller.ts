@@ -4,6 +4,7 @@ import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
 import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
 import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
+import { UserAlreadyExistsFilter } from '@/common/filter/user-already-exists.filter';
 import type { UserRole } from '@/domain/entities/employee.entity';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
@@ -15,11 +16,12 @@ import {
   Patch,
   Post,
   Req,
+  UseFilters,
   UseGuards,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 
 interface AuthenticatedRequest extends Request {
@@ -30,7 +32,7 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
-@ApiTags('Usuários')
+@ApiTags('Users')
 @Controller('users')
 export class UsersController {
   constructor(
@@ -43,6 +45,8 @@ export class UsersController {
 
   @Post()
   @ApiOperation({ summary: 'Cria um novo usuário' })
+  @ApiBody({ type: CreateUserDTO })
+  @UseFilters(UserAlreadyExistsFilter)
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @UsePipes(new ValidationPipe({ transform: true }))
@@ -78,6 +82,7 @@ export class UsersController {
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true }))
   @ApiOperation({ summary: 'Atualiza o perfil do usuário (exceto o e-mail)' })
+  @ApiBody({ type: UpdateUserDTO })
   @ApiResponse({ status: 200, description: 'Perfil atualizado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   async updateProfile(

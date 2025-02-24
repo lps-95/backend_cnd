@@ -83,11 +83,20 @@ export class InMemoryCndConsultationRepository
     return this.mapToEntity(updated);
   }
 
+  async findById(
+    consultationId: string,
+  ): Promise<CndConsultationEntity | null> {
+    await Promise.resolve();
+    const found = this.consultations.find((c) => c.id === consultationId);
+    if (!found) return null;
+    return this.mapToEntity(found);
+  }
+
   private mapToEntity(raw: InMemoryCndConsultation): CndConsultationEntity {
     return CndConsultationEntity.create({
       id: raw.id,
       companyId: raw.company_id,
-      // Usamos o non-null assertion para garantir que organ_id não é null
+      // Se for possível que organ_id seja null e sua entidade aceite null, remova o "!".
       organId: raw.organ_id!,
       status: raw.status,
       requestedAt: raw.requested_at,

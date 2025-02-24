@@ -27,6 +27,7 @@ describe('CreateCompanyUseCase', () => {
     const input: CreateCompanyDTO = {
       name: 'Empresa Teste',
       address: 'Rua Exemplo, 123',
+      cpfCnpj: '12345678901234', // Adicione um CPF/CNPJ fictício
     };
 
     const company = await createCompanyUseCase.execute(input);

@@ -1,61 +1,42 @@
+// src/application/dtos/cnd-consultation.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString } from 'class-validator';
 
 export class CreateCndConsultationDTO {
-  @ApiProperty({ example: 'company-uuid', description: 'ID da empresa' })
+  @ApiProperty({
+    example: 'company-uuid',
+    description: 'ID da empresa que realiza a consulta',
+  })
+  @IsString()
   companyId!: string;
 
-  @ApiProperty({ example: 'organ-uuid', description: 'ID do órgão' })
+  @ApiProperty({
+    example: 'organ-uuid',
+    description: 'ID do órgão público para a consulta',
+  })
+  @IsString()
   organId!: string;
+
+  @ApiProperty({
+    example: 'PENDING',
+    description: 'Status inicial da consulta',
+  })
+  @IsString()
+  status!: string;
 }
 
 export class UpdateCndConsultationDTO {
-  @ApiProperty({ example: 'COMPLETED', description: 'Status da consulta' })
-  status!: string;
+  @ApiPropertyOptional({
+    example: 'COMPLETED',
+    description: 'Status atualizado da consulta',
+  })
+  @IsString()
+  status?: string;
 
   @ApiPropertyOptional({
-    example: 'https://link-to-pdf.com/pdf',
-    description: 'URL do resultado PDF',
+    example: 'http://link.para.pdf',
+    description: 'URL do resultado (PDF) da consulta',
   })
+  @IsString()
   resultUrl?: string;
-
-  @ApiPropertyOptional({
-    example: '2023-01-01T00:00:00.000Z',
-    description: 'Data de conclusão da consulta',
-  })
-  completedAt?: Date;
-}
-
-export class CndConsultationHistoryDTO {
-  @ApiProperty({ example: 'consultation-uuid', description: 'ID da consulta' })
-  id!: string;
-
-  @ApiProperty({ example: 'company-uuid', description: 'ID da empresa' })
-  companyId!: string;
-
-  @ApiPropertyOptional({
-    example: 'organ-uuid',
-    description: 'ID do órgão (opcional)',
-  })
-  organId?: string;
-
-  @ApiProperty({ example: 'COMPLETED', description: 'Status da consulta' })
-  status!: string;
-
-  @ApiPropertyOptional({
-    example: 'https://link-to-pdf.com/pdf',
-    description: 'URL do resultado da consulta',
-  })
-  resultUrl?: string;
-
-  @ApiProperty({
-    example: '2023-01-01T00:00:00.000Z',
-    description: 'Data de solicitação da consulta',
-  })
-  requestedAt!: Date;
-
-  @ApiPropertyOptional({
-    example: '2023-01-02T00:00:00.000Z',
-    description: 'Data de conclusão da consulta',
-  })
-  completedAt?: Date;
 }
