@@ -1,14 +1,23 @@
+// src/main.ts
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 import { AppModule } from './app.module';
+import { AllExceptionsFilter } from './common/filter/all-exceptions.filter';
 import { env } from './config/env';
 
 dotenv.config();
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Habilita CORS com configurações padrão (ou personalize)
+  app.enableCors({
+    origin: ['https://seusite.com', 'https://outrodominio.com'],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
 
   // Validação global
   app.useGlobalPipes(
@@ -18,8 +27,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  app.useGlobalFilters(new AllExceptionsFilter());
 
-  // Configuração do Swagger sem anotar o tipo manualmente
+  // Configuração do Swagger
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Minha API')
     .setDescription('Documentação da API')

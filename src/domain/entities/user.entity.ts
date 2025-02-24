@@ -1,17 +1,7 @@
 import { compareSync, hashSync } from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { Email } from '../value-objects/email.vo';
-
-// Importe ou defina o tipo Employee corretamente
-export interface Employee {
-  id: string;
-  userId: string;
-  companyId: string;
-  role: string;
-  startDate: Date;
-  updatedAt: Date;
-  endDate: Date | null;
-}
+import type { Employee } from './employee.entity';
 
 export class User {
   // Tornar todas as propriedades readonly para garantir imutabilidade
@@ -19,7 +9,7 @@ export class User {
   public readonly name: string;
   public readonly email: string;
   public readonly passwordHash: string;
-  public readonly avatarUrl: string | null;
+  public readonly avatarUrl?: string | null;
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
   public readonly employees: Employee[];

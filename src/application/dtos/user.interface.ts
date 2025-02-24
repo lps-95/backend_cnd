@@ -12,7 +12,7 @@ export interface IUser {
   id: string;
   name: string;
   email: string;
-  avatarUrl: string | null;
+  avatarUrl?: string | null;
   passwordHash: string;
   createdAt: Date;
   updatedAt: Date;
