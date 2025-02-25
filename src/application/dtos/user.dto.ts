@@ -1,41 +1,57 @@
-// src/application/dtos/user.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { z } from 'zod';
 
+/**
+ * Schemas Zod para validação interna e tipagem automática.
+ */
+export const createUserSchema = z.object({
+  name: z.string().min(3, 'O nome deve ter pelo menos 3 caracteres'),
+  email: z.string().email('Formato de e-mail inválido'),
+  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
+});
+
+export const updateUserSchema = z.object({
+  name: z.string().min(3).optional(),
+  email: z.string().email().optional(),
+  avatarUrl: z.string().optional(),
+});
+
+export type CreateUserSchema = z.infer<typeof createUserSchema>;
+export type UpdateUserSchema = z.infer<typeof updateUserSchema>;
+
+/**
+ * DTOs para requisições HTTP.
+ */
 export class CreateUserDTO {
-  @ApiProperty({ example: 'John Doe', description: 'Nome completo do usuário' })
+  @ApiProperty({
+    example: 'João Silva',
+    description: 'Nome completo do usuário (mínimo 3 caracteres)',
+  })
   @IsString()
   @MinLength(3)
   name!: string;
 
   @ApiProperty({
-    example: 'john@example.com',
-    description: 'E-mail do usuário',
+    example: 'joao@mail.com',
+    description: 'E-mail válido do usuário',
   })
-  @IsEmail()
+  @IsEmail({}, { message: 'Formato de e-mail inválido' })
   email!: string;
 
   @ApiProperty({
     example: '123456',
-    description: 'Senha do usuário, mínimo 6 caracteres',
+    description: 'Senha do usuário (mínimo 6 caracteres)',
   })
   @IsString()
   @MinLength(6)
   password!: string;
-
-  @ApiPropertyOptional({
-    example: 'http://example.com/avatar.png',
-    description: 'URL do avatar do usuário',
-  })
-  @IsOptional()
-  @IsString()
-  avatarUrl?: string;
 }
 
 export class UpdateUserDTO {
   @ApiPropertyOptional({
-    example: 'John Updated',
-    description: 'Nome atualizado do usuário',
+    example: 'João Silva Atualizado',
+    description: 'Nome atualizado do usuário (mínimo 3 caracteres)',
   })
   @IsOptional()
   @IsString()
@@ -43,16 +59,17 @@ export class UpdateUserDTO {
   name?: string;
 
   @ApiPropertyOptional({
-    example: 'john.updated@example.com',
-    description: 'Novo e-mail do usuário',
+    example: 'joao.atualizado@mail.com',
+    description:
+      'Novo e-mail do usuário (não atualizável se a regra não permitir)',
   })
   @IsOptional()
-  @IsEmail()
+  @IsEmail({}, { message: 'Formato de e-mail inválido' })
   email?: string;
 
   @ApiPropertyOptional({
     example: '654321',
-    description: 'Nova senha, mínimo 6 caracteres',
+    description: 'Nova senha do usuário (mínimo 6 caracteres)',
   })
   @IsOptional()
   @IsString()
@@ -60,8 +77,8 @@ export class UpdateUserDTO {
   password?: string;
 
   @ApiPropertyOptional({
-    example: 'http://example.com/new-avatar.png',
-    description: 'URL atualizada do avatar',
+    example: 'https://exemplo.com/avatar-atualizado.jpg',
+    description: 'URL do avatar atualizado do usuário',
   })
   @IsOptional()
   @IsString()

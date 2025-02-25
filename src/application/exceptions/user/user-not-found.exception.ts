@@ -1,8 +1,7 @@
-import { HttpStatus } from '@nestjs/common';
-import { BaseException } from '../base.exception';
+import { NotFoundException } from '@nestjs/common';
 
-export class UserNotFoundException extends BaseException {
+export class UserNotFoundException extends NotFoundException {
   constructor() {
-    super('Usuário não encontrado.', HttpStatus.NOT_FOUND);
+    super('Usuário não encontrado.');
   }
 }

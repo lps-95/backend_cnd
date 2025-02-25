@@ -6,6 +6,7 @@ import { DeleteEmployeeUseCase } from '@/application/use-cases/employee/remove-e
 import { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
+import { EmployeeService } from '@/infrastructure/services/employee.service';
 import { EmployeeController } from '@/interfaces/http/employee/employee.controller';
 import { Module } from '@nestjs/common';
 
@@ -17,8 +18,9 @@ import { Module } from '@nestjs/common';
     DeleteEmployeeUseCase,
     ListEmployeesUseCase,
     PrismaService,
+    EmployeeService,
     { provide: 'EMPLOYEE_REPOSITORY', useClass: PrismaEmployeeRepository },
   ],
-  exports: [EmployeeController],
+  exports: [EmployeeService, 'EMPLOYEE_REPOSITORY'],
 })
 export class EmployeeModule {}

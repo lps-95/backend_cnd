@@ -1,8 +1,7 @@
 import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
+import { User } from '@/domain/entities/user.entity';
+import { IUserRepository } from '@/domain/repositories/user.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { User } from '../entities/user.entity';
-import { IUserRepository } from '../repositories/user.repository';
-import { Email } from '../value-objects/email.vo';
 import { PasswordService } from './password.service';
 
 @Injectable()
@@ -10,7 +9,7 @@ export class UserDomainService {
   constructor(
     @Inject('USER_REPOSITORY')
     private readonly userRepository: IUserRepository,
-    private readonly passwordService: PasswordService, // Novo serviço para gerenciar senhas
+    private readonly passwordService: PasswordService,
   ) {}
 
   async createUser(
@@ -18,20 +17,21 @@ export class UserDomainService {
     email: string,
     password: string,
   ): Promise<User> {
-    const userEmail = new Email(email);
-    const userPassword = await this.passwordService.hashPassword(password);
-
-    const existingUser = await this.userRepository.findByEmail(userEmail.value);
+    const normalizedEmail = email.toLowerCase();
+    const existingUser = await this.userRepository.findByEmail(normalizedEmail);
     if (existingUser) {
       throw new UserAlreadyExistsException();
     }
 
-    return this.userRepository.save(
-      User.create(name, userEmail.value, userPassword),
-    );
+    const hashedPassword = await this.passwordService.hashPassword(password);
+    return User.create({
+      name,
+      email: normalizedEmail,
+      passwordHash: hashedPassword,
+    });
   }
 
-  validatePassword(user: User, password: string): Promise<boolean> {
+  async validatePassword(user: User, password: string): Promise<boolean> {
     return this.passwordService.comparePassword(password, user.passwordHash);
   }
 }

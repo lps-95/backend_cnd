@@ -1,10 +1,13 @@
 import { Employee, UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class CreateEmployeeUseCase {
-  constructor(private readonly employeeRepository: IEmployeeRepository) {}
+  constructor(
+    @Inject('EMPLOYEE_REPOSITORY')
+    private readonly employeeRepository: IEmployeeRepository,
+  ) {}
 
   async execute(
     userId: string,

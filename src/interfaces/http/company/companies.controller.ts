@@ -17,13 +17,22 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UseGuards,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Empresas')
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+    email: string;
+    // outros campos, se necessário
+  };
+}
+
+@ApiTags('Companies')
 @Controller('companies')
 @UsePipes(new ValidationPipe({ transform: true }))
 export class CompanyController {
@@ -41,8 +50,12 @@ export class CompanyController {
   @ApiBody({ type: CreateCompanyDTO })
   @ApiResponse({ status: 201, description: 'Empresa criada com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
-  async create(@Body() data: CreateCompanyDTO) {
-    return this.createCompanyUseCase.execute(data);
+  async create(
+    @Body() data: CreateCompanyDTO,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const creatorUserId = req.user.id;
+    return this.createCompanyUseCase.execute(data, creatorUserId);
   }
 
   @Get()

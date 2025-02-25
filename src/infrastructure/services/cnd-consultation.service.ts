@@ -1,11 +1,12 @@
 // src/infrastructure/services/cnd-consultation.service.ts
 import { CndConsultationEntity } from '@/domain/entities/cnd-consultation.entity';
 import { ICndConsultationRepository } from '@/domain/repositories/cnd-consultation.repository';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class CndConsultationService {
   constructor(
+    @Inject('CND_CONSULTATION_REPOSITORY')
     private readonly cndConsultationRepository: ICndConsultationRepository,
   ) {}
 

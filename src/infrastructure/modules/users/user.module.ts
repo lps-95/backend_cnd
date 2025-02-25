@@ -1,6 +1,7 @@
 import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
 import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-case';
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
+import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
 import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
 import { PasswordService } from '@/domain/services/password.service';
 import { UserCreationService } from '@/domain/services/user-creation.service';
@@ -13,7 +14,6 @@ import { AuthModule } from '@/infrastructure/modules/auth/auth.module';
 import { UsersController } from '@/interfaces/http/user/user.controller';
 import { Module, forwardRef } from '@nestjs/common';
 import { UsersService } from '../../services/user.service';
-import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
 
 @Module({
   imports: [InfraModule, forwardRef(() => AuthModule)],
@@ -47,6 +47,7 @@ import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-ca
     UserCreationService,
     ListUsersUseCase,
     PasswordService,
+    'USER_REPOSITORY',
   ],
 })
 export class UsersModule {}

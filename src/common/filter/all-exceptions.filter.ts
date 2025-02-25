@@ -6,10 +6,9 @@ import {
   HttpException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { Logger } from 'winston';
 import { logger } from '../logger';
 
-const typedLogger = logger as Logger;
+const typedLogger = logger;
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {

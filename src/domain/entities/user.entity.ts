@@ -1,10 +1,7 @@
-import { compareSync, hashSync } from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
-import { Email } from '../value-objects/email.vo';
 import type { Employee } from './employee.entity';
 
 export class User {
-  // Tornar todas as propriedades readonly para garantir imutabilidade
   public readonly id: string;
   public readonly name: string;
   public readonly email: string;
@@ -15,68 +12,49 @@ export class User {
   public readonly employees: Employee[];
   public readonly deletedAt?: Date | null;
 
-  private constructor(
-    name: string,
-    email: string,
-    passwordHash: string,
-    avatarUrl?: string | null,
-    id?: string,
-    createdAt?: Date,
-    updatedAt?: Date,
-    employees?: Employee[],
-    deletedAt?: Date | null,
-  ) {
-    this.id = id ?? randomUUID();
-    this.name = name;
-    this.email = email;
-    this.passwordHash = passwordHash;
-    this.avatarUrl = avatarUrl ?? null;
-    this.createdAt = createdAt ?? new Date();
-    this.updatedAt = updatedAt ?? new Date();
-    this.employees = employees ?? [];
-    this.deletedAt = deletedAt ?? null;
+  private constructor(props: {
+    id: string;
+    name: string;
+    email: string;
+    passwordHash: string;
+    avatarUrl?: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    employees: Employee[];
+    deletedAt?: Date | null;
+  }) {
+    this.id = props.id;
+    this.name = props.name;
+    this.email = props.email;
+    this.passwordHash = props.passwordHash;
+    this.avatarUrl = props.avatarUrl;
+    this.createdAt = props.createdAt;
+    this.updatedAt = props.updatedAt;
+    this.employees = props.employees;
+    this.deletedAt = props.deletedAt;
   }
 
-  // Método de fábrica com validações adicionais
-  static create(
-    name: string,
-    email: string,
-    password: string,
-    avatarUrl?: string | null,
-    id?: string,
-    createdAt?: Date,
-    updatedAt?: Date,
-    employees?: Employee[],
-    deletedAt?: Date | null,
-  ): User {
-    if (!name || name.length < 3) {
-      throw new Error('Nome deve ter pelo menos 3 caracteres.');
-    }
-    if (!email || !Email.validate(email)) {
-      throw new Error('Email inválido.');
-    }
-    if (!password || password.length < 6) {
-      throw new Error('Senha deve ter pelo menos 6 caracteres.');
-    }
-
-    const hashedPassword = password.startsWith('$2b$')
-      ? password
-      : hashSync(password, 10);
-
-    return new User(
-      name,
-      email,
-      hashedPassword,
-      avatarUrl,
-      id,
-      createdAt,
-      updatedAt,
-      employees,
-      deletedAt,
-    );
-  }
-
-  comparePassword(password: string): boolean {
-    return compareSync(password, this.passwordHash);
+  static create(props: {
+    id?: string;
+    name: string;
+    email: string;
+    passwordHash: string;
+    avatarUrl?: string | null;
+    createdAt?: Date;
+    updatedAt?: Date;
+    employees?: Employee[];
+    deletedAt?: Date | null;
+  }): User {
+    return new User({
+      id: props.id ?? randomUUID(),
+      name: props.name,
+      email: props.email,
+      passwordHash: props.passwordHash,
+      avatarUrl: props.avatarUrl ?? null,
+      createdAt: props.createdAt ?? new Date(),
+      updatedAt: props.updatedAt ?? new Date(),
+      employees: props.employees ?? [],
+      deletedAt: props.deletedAt ?? null,
+    });
   }
 }

@@ -18,9 +18,11 @@ import { RefreshTokenService } from '@/infrastructure/services/refresh-token.ser
 import { TokenBlacklistService } from '@/infrastructure/services/token-blacklist.service';
 import { TokenService } from '@/infrastructure/services/token.service';
 import { AuthController } from '@/interfaces/http/auth/auth.controller';
-import { JwtStrategy } from '../../auth/strategies/jwt.strategy';
+
+import { JwtAuthGuard } from '@/infrastructure/guards/jwt-guard.auth';
 import { LocalStrategy } from '../../auth/strategies/local.strategy';
 import { AuthService } from '../../services/auth.service';
+import { PrismaRefreshTokenRepository } from '@/infrastructure/database/prisma/prisma-refresh-token.repository';
 
 @Global()
 @Module({
@@ -39,8 +41,12 @@ import { AuthService } from '../../services/auth.service';
       provide: APP_GUARD,
       useClass: PoliciesGuard,
     },
+    {
+      provide: 'REFRESH_TOKEN_REPOSITORY',
+      useClass: PrismaRefreshTokenRepository, // ou outro repositório que você tenha implementado
+    },
     AuthService,
-    JwtStrategy,
+    JwtAuthGuard,
     LocalStrategy,
     LoginUserUseCase,
     TokenService,
@@ -52,7 +58,7 @@ import { AuthService } from '../../services/auth.service';
   controllers: [AuthController],
   exports: [
     AuthService,
-    JwtStrategy,
+    JwtAuthGuard,
     LocalStrategy,
     JwtModule,
     LoginUserUseCase,

@@ -2,13 +2,16 @@ import {
   CreateEmployeeDTO,
   UpdateEmployeeDTO,
 } from '@/application/dtos/employee.dto';
-import { Employee } from '@/domain/entities/employee.entity';
+import { Employee, type UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class EmployeeService {
-  constructor(private readonly employeeRepository: IEmployeeRepository) {}
+  constructor(
+    @Inject('EMPLOYEE_REPOSITORY')
+    private readonly employeeRepository: IEmployeeRepository,
+  ) {}
 
   async createEmployee(
     companyId: string,
@@ -20,6 +23,15 @@ export class EmployeeService {
       companyId,
       dto.role,
     );
+  }
+
+  // Método para associar um usuário à empresa com um determinado papel
+  async addUserToCompany(
+    userId: string,
+    companyId: string,
+    role: UserRole,
+  ): Promise<Employee> {
+    return this.employeeRepository.addUserToCompany(userId, companyId, role);
   }
 
   async listEmployees(companyId: string): Promise<Employee[]> {

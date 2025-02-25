@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await */
 // src/tests/repositories/in-memory/in-memory-user.repository.ts
 import { CreateUserDTO } from '@/application/dtos/user.dto';
 import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';
@@ -7,69 +8,73 @@ import { IUserRepository } from '@/domain/repositories/user.repository';
 export class InMemoryUserRepository implements IUserRepository {
   private users: User[] = [];
 
-  findAll(): Promise<User[]> {
-    return Promise.resolve(this.users);
+  async findAll(): Promise<User[]> {
+    // Embora não haja chamadas assíncronas reais, mantemos o async para a compatibilidade com a interface
+    return this.users;
   }
 
-  create(data: CreateUserDTO): Promise<User> {
-    const newUser = User.create(
-      data.name,
-      data.email,
-      data.password,
-      data.avatarUrl ?? undefined,
-    );
+  async create(data: CreateUserDTO): Promise<User> {
+    // Mapeamento: O DTO possui "password" em texto puro e a entidade espera "passwordHash".
+    const newUser = User.create({
+      name: data.name,
+      email: data.email,
+      passwordHash: data.password, // Aqui você pode aplicar o hash se ainda não foi feito anteriormente
+      employees: [],
+      deletedAt: null,
+    });
     this.users.push(newUser);
-    return Promise.resolve(newUser);
+    return newUser;
   }
 
-  save(user: User): Promise<User> {
+  async save(user: User): Promise<User> {
     const index = this.users.findIndex((u) => u.id === user.id);
     if (index !== -1) {
       this.users[index] = user;
     } else {
       this.users.push(user);
     }
-    return Promise.resolve(user);
+    return user;
   }
 
-  findByEmail(email: string): Promise<User | null> {
-    const user = this.users.find((user) => user.email === email.toLowerCase());
-    return Promise.resolve(user ?? null);
+  async findByEmail(email: string): Promise<User | null> {
+    const user = this.users.find((u) => u.email === email.toLowerCase());
+    return user ?? null;
   }
 
-  findById(id: string): Promise<User | null> {
-    const user = this.users.find((user) => user.id === id);
-    return Promise.resolve(user ?? null);
+  async findById(id: string): Promise<User | null> {
+    const user = this.users.find((u) => u.id === id);
+    return user ?? null;
   }
 
-  update(userId: string, data: Partial<User>): Promise<User> {
-    const index = this.users.findIndex((user) => user.id === userId);
+  async update(userId: string, data: Partial<User>): Promise<User> {
+    const index = this.users.findIndex((u) => u.id === userId);
     if (index === -1) {
       throw new UserNotFoundException();
     }
-    // Atualiza apenas os campos permitidos
-    const updatedUser = User.create(
-      data.name ?? this.users[index].name,
-      data.email ?? this.users[index].email,
-      this.users[index].passwordHash, // mantém a senha original
-      data.avatarUrl ?? this.users[index].avatarUrl,
-      this.users[index].id,
-      this.users[index].createdAt,
-      new Date(), // atualiza a data de atualização
-      this.users[index].employees,
-      // Se houver campo deletedAt, pode ser passado também
-    );
+    const currentUser = this.users[index];
+    const updatedUser = User.create({
+      name: data.name ?? currentUser.name,
+      email: data.email ?? currentUser.email,
+      passwordHash: currentUser.passwordHash, // mantém a senha original
+      avatarUrl: data.avatarUrl ?? currentUser.avatarUrl,
+      id: currentUser.id,
+      createdAt: currentUser.createdAt,
+      updatedAt: new Date(), // atualiza o timestamp
+      employees: currentUser.employees,
+      deletedAt: currentUser.deletedAt,
+    });
     this.users[index] = updatedUser;
-    return Promise.resolve(updatedUser);
+    return updatedUser;
   }
 
-  delete(userId: string): Promise<User> {
-    const index = this.users.findIndex((user) => user.id === userId);
+  async delete(userId: string): Promise<User> {
+    const index = this.users.findIndex((u) => u.id === userId);
     if (index === -1) {
       throw new UserNotFoundException();
     }
     const deletedUser = this.users[index];
+    // Neste repositório in-memory, removemos o usuário do array
     this.users.splice(index, 1);
-    return Promise.resolve(deletedUser);
+    return deletedUser;
   }
 }

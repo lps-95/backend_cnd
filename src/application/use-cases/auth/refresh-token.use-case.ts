@@ -1,27 +1,32 @@
-import { RefreshTokenService } from '@/infrastructure/services/refresh-token.service';
-import { TokenService } from '@/infrastructure/services/token.service';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+// src/application/use-cases/auth/refresh-token.use-case.ts
+import { IUserRepository } from '@/domain/repositories/user.repository';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class RefreshTokenUseCase {
   constructor(
-    private readonly refreshTokenService: RefreshTokenService,
-    private readonly tokenService: TokenService,
+    @Inject('REFRESH_TOKEN_REPOSITORY')
+    private readonly userRepository: IUserRepository,
+    private readonly jwtService: JwtService,
   ) {}
-  async execute(refreshToken: string) {
-    const existingToken =
-      await this.refreshTokenService.findByToken(refreshToken);
 
-    if (!existingToken || !existingToken.user_id) {
-      throw new UnauthorizedException('Refresh Token inválido ou expirado');
+  async execute(refreshToken: string): Promise<{ accessToken: string }> {
+    try {
+      // Verifica e decodifica o refresh token
+      const decoded = this.jwtService.verify<{ sub: string; email: string }>(
+        refreshToken,
+      );
+      const user = await this.userRepository.findById(decoded.sub);
+      if (!user) {
+        throw new UnauthorizedException('Usuário não encontrado.');
+      }
+      // Gera um novo access token
+      const payload = { sub: user.id, email: user.email };
+      const newAccessToken = this.jwtService.sign(payload, { expiresIn: '1h' });
+      return { accessToken: newAccessToken };
+    } catch {
+      throw new UnauthorizedException('Refresh token inválido ou expirado.');
     }
-
-    // 🔥 Garantindo que `user_id` é uma string válida
-    const userId: string = existingToken.user_id;
-
-    // Gera um novo access token
-    return {
-      access_token: this.tokenService.generateAccessToken(userId),
-    };
   }
 }

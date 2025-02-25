@@ -1,22 +1,21 @@
+// src/infrastructure/services/auth.service.ts
 import { LoginUserUseCase } from '@/application/use-cases/auth/login-user.use-case';
 import { LogoutUserUseCase } from '@/application/use-cases/auth/logout-user.use-case';
 import { RefreshTokenUseCase } from '@/application/use-cases/auth/refresh-token.use-case';
-import { TokenService } from '@/infrastructure/services/token.service';
-
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly authenticateUserUseCase: LoginUserUseCase,
+    private readonly loginUserUseCase: LoginUserUseCase,
     private readonly logoutUserUseCase: LogoutUserUseCase,
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
-    @Inject(TokenService)
-    private readonly tokenService: TokenService,
+    private readonly jwtService: JwtService,
   ) {}
 
   async login(email: string, password: string) {
-    return this.authenticateUserUseCase.execute(email, password);
+    return this.loginUserUseCase.execute(email, password);
   }
 
   async logout(token: string) {
@@ -28,6 +27,7 @@ export class AuthService {
   }
 
   generateAccessToken(userId: string): string {
-    return this.tokenService.generateAccessToken(userId);
+    const payload = { sub: userId };
+    return this.jwtService.sign(payload, { expiresIn: '1h' });
   }
 }

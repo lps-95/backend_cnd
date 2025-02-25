@@ -1,55 +1,37 @@
+// src/application/use-cases/auth/login-user.use-case.ts
 import { InvalidCredentialsException } from '@/application/exceptions/auth/invalid-credentials.exception';
-import { UsersService } from '@/infrastructure/services/user.service';
-import { Injectable } from '@nestjs/common';
+import { IUserRepository } from '@/domain/repositories/user.repository';
+import { UserDomainService } from '@/domain/services/user-domain.service';
+import { Inject, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { compare } from 'bcryptjs';
 
 @Injectable()
 export class LoginUserUseCase {
   constructor(
-    private readonly usersService: UsersService,
+    // Injeção de dependências, permitindo testar isoladamente
+    @Inject('USER_REPOSITORY')
+    private readonly userRepository: IUserRepository,
+    private readonly userDomainService: UserDomainService,
     private readonly jwtService: JwtService,
   ) {}
 
-  async execute(email: string, password: string) {
-    console.log(`🔍 Tentando encontrar usuário com email: ${email}`);
-
-    const user = await this.usersService.findByEmail(email);
-    // Uniformizando: se o usuário não for encontrado, lança InvalidCredentialsException
-    if (!user) {
-      console.log(`❌ Usuário com email ${email} não encontrado.`);
+  async execute(
+    email: string,
+    password: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    const user = await this.userRepository.findByEmail(email.toLowerCase());
+    if (
+      !user ||
+      !(await this.userDomainService.validatePassword(user, password))
+    ) {
       throw new InvalidCredentialsException();
     }
 
-    console.log(`✅ Usuário encontrado:`, user);
+    // Gera o access token com expiração curta e o refresh token com expiração maior
+    const payload = { sub: user.id, email: user.email };
+    const accessToken = this.jwtService.sign(payload, { expiresIn: '1h' });
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
 
-    if (!user.passwordHash) {
-      console.log(`❌ Usuário não tem hash de senha armazenado.`);
-      throw new InvalidCredentialsException();
-    }
-
-    console.log(`🔑 Comparando senha...`);
-    console.log(`🔹 Senha digitada: ${password}`);
-    console.log(`🔹 Hash armazenado: ${user.passwordHash}`);
-
-    const isPasswordValid = await compare(password, user.passwordHash);
-    if (!isPasswordValid) {
-      console.log(`❌ Senha incorreta para o usuário ${email}`);
-      throw new InvalidCredentialsException();
-    }
-
-    console.log(`🔐 Gerando tokens para o usuário: ${email}`);
-    // Usando arrow function para evitar problemas de contexto e não declarar parâmetros desnecessários
-    const accessToken = this.jwtService.sign(
-      { sub: user.id, email: user.email },
-      { expiresIn: '15m' },
-    );
-
-    const refreshToken = this.jwtService.sign(
-      { sub: user.id },
-      { expiresIn: '7d' },
-    );
-
-    return { access_token: accessToken, refresh_token: refreshToken };
+    return { accessToken, refreshToken };
   }
 }

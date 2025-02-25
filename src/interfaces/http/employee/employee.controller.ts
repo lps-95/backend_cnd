@@ -19,9 +19,15 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
-@ApiTags('Funcionários')
+@ApiTags('Employees')
+@ApiBearerAuth()
 @Controller('companies/:companyId/employees')
 @UsePipes(new ValidationPipe({ transform: true }))
 export class EmployeeController {

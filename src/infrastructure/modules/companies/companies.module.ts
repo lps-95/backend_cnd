@@ -4,13 +4,15 @@ import { DeleteCompanyUseCase } from '@/application/use-cases/company/delete-com
 import { GetCompanyUseCase } from '@/application/use-cases/company/get-company.use-case';
 import { ListCompaniesUseCase } from '@/application/use-cases/company/list-companies.use-case';
 import { UpdateCompanyUseCase } from '@/application/use-cases/company/update-company.use-case';
-import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
+import { EmployeeService } from '@/infrastructure/services/employee.service';
 import { CompanyController } from '@/interfaces/http/company/companies.controller';
 
 import { Module } from '@nestjs/common';
+import { EmployeeModule } from '../employee/employee.module';
 
 @Module({
+  imports: [EmployeeModule],
   controllers: [CompanyController],
   providers: [
     CreateCompanyUseCase,
@@ -18,7 +20,7 @@ import { Module } from '@nestjs/common';
     UpdateCompanyUseCase,
     DeleteCompanyUseCase,
     ListCompaniesUseCase,
-    PrismaService,
+    EmployeeService,
     {
       provide: 'COMPANY_REPOSITORY',
       useClass: PrismaCompanyRepository, // ou useInMemoryCompanyRepository em testes

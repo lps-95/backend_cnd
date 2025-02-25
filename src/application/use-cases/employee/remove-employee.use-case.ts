@@ -1,11 +1,14 @@
 // src/application/use-cases/employee/delete-employee.use-case.ts
 import { Employee } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class DeleteEmployeeUseCase {
-  constructor(private readonly employeeRepository: IEmployeeRepository) {}
+  constructor(
+    @Inject('EMPLOYEE_REPOSITORY')
+    private readonly employeeRepository: IEmployeeRepository,
+  ) {}
 
   async execute(employeeId: string): Promise<Employee> {
     const employee = await this.employeeRepository.findByUserId(employeeId);

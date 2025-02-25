@@ -3,9 +3,15 @@ import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 
 import { OrganService } from '@/infrastructure/services/organ.service';
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
-@ApiTags('Órgãos')
+@ApiTags('Órgans')
+@ApiBearerAuth()
 @Controller('organs')
 @UseGuards(AuthGuard)
 export class OrganController {
