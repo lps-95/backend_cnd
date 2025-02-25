@@ -34,6 +34,10 @@ export class User {
     this.deletedAt = props.deletedAt;
   }
 
+  /**
+   * Método de fábrica para criar uma instância de User.
+   * Propriedades não fornecidas serão definidas com valores default.
+   */
   static create(props: {
     id?: string;
     name: string;

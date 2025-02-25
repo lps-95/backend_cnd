@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 // src/tests/use-case-tests/login-user.use-case.spec.ts
 import { InvalidCredentialsException } from '@/application/exceptions/auth/invalid-credentials.exception';
-import { LoginUserUseCase } from '@/application/use-cases';
+import { LoginUserUseCase } from '@/application/use-cases/auth/login-user.use-case';
 import { UserDomainService } from '@/domain/services/user-domain.service';
 import { UsersService } from '@/infrastructure/services/user.service';
 import { JwtService } from '@nestjs/jwt';
@@ -13,26 +13,28 @@ import { InMemoryUserRepository } from '../repositories/in-memory/in-memory-user
 describe('LoginUserUseCase', () => {
   let loginUserUseCase: LoginUserUseCase;
   let jwtService: JwtService;
-  let moduleRef: TestingModule;
-
-  // Mock mínimo para UserDomainService (não usado no fluxo de login)
-  const userDomainServiceMock = {
-    createUser: jest.fn(),
-    validatePassword: jest.fn(),
-  } as unknown as UserDomainService;
+  let inMemoryUserRepository: InMemoryUserRepository;
+  let userDomainServiceMock: Partial<UserDomainService>;
 
   beforeEach(async () => {
-    moduleRef = await Test.createTestingModule({
+    // Cria um mock para o UserDomainService, ignorando parâmetros não usados
+    userDomainServiceMock = {
+      validatePassword: jest.fn(),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
       providers: [
         LoginUserUseCase,
         {
           provide: UsersService,
-          useFactory: (userRepository: InMemoryUserRepository) => {
-            return new UsersService(userRepository, userDomainServiceMock);
-          },
-          inject: ['USER_REPOSITORY'],
+          useFactory: (
+            userRepository: InMemoryUserRepository,
+            userDomainService: UserDomainService,
+          ) => new UsersService(userRepository, userDomainService),
+          inject: ['USER_REPOSITORY', UserDomainService],
         },
         { provide: 'USER_REPOSITORY', useClass: InMemoryUserRepository },
+        { provide: UserDomainService, useValue: userDomainServiceMock },
         {
           provide: JwtService,
           useValue: {
@@ -42,22 +44,28 @@ describe('LoginUserUseCase', () => {
       ],
     }).compile();
 
-    loginUserUseCase = moduleRef.get<LoginUserUseCase>(LoginUserUseCase);
-    jwtService = moduleRef.get<JwtService>(JwtService);
+    loginUserUseCase = module.get<LoginUserUseCase>(LoginUserUseCase);
+    jwtService = module.get<JwtService>(JwtService);
+    inMemoryUserRepository =
+      module.get<InMemoryUserRepository>('USER_REPOSITORY');
   });
 
   it('deve autenticar um usuário válido', async () => {
     const email = 'teste@teste.com';
     const password = '12345678';
 
+    // Cria um usuário com senha já hasheada
     const user = await UserFactory.createUserWithHash({ email, password });
-    const userRepository =
-      moduleRef.get<InMemoryUserRepository>('USER_REPOSITORY');
-    await userRepository.save(user);
+    await inMemoryUserRepository.save(user);
+
+    // Configura o mock para retornar true na validação da senha
+    (userDomainServiceMock.validatePassword as jest.Mock).mockResolvedValue(
+      true,
+    );
 
     const result = await loginUserUseCase.execute(email, password);
-    expect(result).toHaveProperty('access_token');
-    expect(result).toHaveProperty('refresh_token');
+    expect(result).toHaveProperty('accessToken');
+    expect(result).toHaveProperty('refreshToken');
   });
 
   it('deve gerar um token JWT após login', async () => {
@@ -65,15 +73,17 @@ describe('LoginUserUseCase', () => {
     const password = '123456';
 
     const user = await UserFactory.createUserWithHash({ email, password });
-    const userRepository =
-      moduleRef.get<InMemoryUserRepository>('USER_REPOSITORY');
-    await userRepository.save(user);
+    await inMemoryUserRepository.save(user);
 
-    // Apenas fazemos o spy sem reatribuir a implementação, pois o método sign já é uma arrow function.
     jest.spyOn(jwtService, 'sign');
 
+    // Configura o mock para retornar true na validação da senha
+    (userDomainServiceMock.validatePassword as jest.Mock).mockResolvedValue(
+      true,
+    );
+
     const result = await loginUserUseCase.execute(email, password);
-    expect(result).toHaveProperty('access_token');
+    expect(result).toHaveProperty('accessToken');
     expect(jwtService.sign).toHaveBeenCalledTimes(2);
   });
 
@@ -89,9 +99,12 @@ describe('LoginUserUseCase', () => {
     const wrongPassword = 'wrong_password';
 
     const user = await UserFactory.createUserWithHash({ email, password });
-    const userRepository =
-      moduleRef.get<InMemoryUserRepository>('USER_REPOSITORY');
-    await userRepository.save(user);
+    await inMemoryUserRepository.save(user);
+
+    // Configura o mock para retornar false na validação da senha
+    (userDomainServiceMock.validatePassword as jest.Mock).mockResolvedValue(
+      false,
+    );
 
     await expect(
       loginUserUseCase.execute(email, wrongPassword),

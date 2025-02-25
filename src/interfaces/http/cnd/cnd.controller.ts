@@ -1,12 +1,25 @@
-// src/interfaces/http/cnd/cnd.controller.ts
+import {
+  CndConsultationQueryDTO,
+  type CndConsultationDownloadQueryDTO,
+  type CndConsultationHistoryQueryDTO,
+} from '@/application/dtos/cnd-consultastion-query.dto';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
-import { Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Query,
+  UseGuards,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('CND')
 @Controller('cnd')
 @UseGuards(AuthGuard)
+@UsePipes(new ValidationPipe({ transform: true }))
 export class CndController {
   constructor(
     private readonly cndConsultationService: CndConsultationService,
@@ -18,22 +31,13 @@ export class CndController {
     description:
       'Enfileira uma consulta para verificar a certidão negativa de débitos de uma empresa em um determinado órgão público.',
   })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        companyId: { type: 'string', example: 'company-uuid' },
-        organId: { type: 'string', example: 'organ-uuid' },
-      },
-      required: ['companyId', 'organId'],
-    },
-  })
+  @ApiBody({ type: CndConsultationQueryDTO })
   @ApiResponse({
     status: 202,
     description:
       'Consulta iniciada com sucesso. Processamento assíncrono em andamento.',
   })
-  async consult(@Query() query: { companyId: string; organId: string }) {
+  async consult(@Query() query: CndConsultationQueryDTO) {
     const { companyId, organId } = query;
     await this.cndConsultationService.enqueueConsultation(companyId, organId);
     return { message: 'Consulta iniciada. Aguarde os resultados.' };
@@ -48,7 +52,8 @@ export class CndController {
     status: 200,
     description: 'Histórico retornado com sucesso.',
   })
-  async history(@Query('page') page: number) {
+  async history(@Query() query: CndConsultationHistoryQueryDTO) {
+    const page = query.page ?? 1;
     return this.cndConsultationService.getConsultationHistory(page);
   }
 
@@ -66,7 +71,7 @@ export class CndController {
     status: 400,
     description: 'Consulta não encontrada ou PDF indisponível.',
   })
-  async download(@Query('consultationId') consultationId: string) {
-    return this.cndConsultationService.generatePdf(consultationId);
+  async download(@Query() query: CndConsultationDownloadQueryDTO) {
+    return this.cndConsultationService.generatePdf(query.consultationId);
   }
 }

@@ -1,4 +1,3 @@
-// src/tests/use-case-tests/get-user-profile.use-case.spec.ts
 import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
 import { User } from '@/domain/entities/user.entity';
@@ -28,12 +27,11 @@ describe('GetUserProfileUseCase', () => {
 
   it('deve retornar um usuário existente', async () => {
     // Cria e salva um usuário no repositório in-memory
-    const user: User = User.create(
-      'Anderson Lopes',
-      'anderson@test.com',
-      '12345678',
-      'https://exemplo.com/avatar.jpg',
-    );
+    const user: User = User.create({
+      name: 'Test User',
+      email: 'test@example.com',
+      passwordHash: 'password123',
+    });
     await userRepository.save(user);
 
     const result = await getUserProfileUseCase.execute(user.id);
