@@ -19,10 +19,10 @@ import { TokenBlacklistService } from '@/infrastructure/services/token-blacklist
 import { TokenService } from '@/infrastructure/services/token.service';
 import { AuthController } from '@/interfaces/http/auth/auth.controller';
 
+import { PrismaRefreshTokenRepository } from '@/infrastructure/database/prisma/prisma-refresh-token.repository';
 import { JwtAuthGuard } from '@/infrastructure/guards/jwt-guard.auth';
 import { LocalStrategy } from '../../auth/strategies/local.strategy';
 import { AuthService } from '../../services/auth.service';
-import { PrismaRefreshTokenRepository } from '@/infrastructure/database/prisma/prisma-refresh-token.repository';
 
 @Global()
 @Module({
