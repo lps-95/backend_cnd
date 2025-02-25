@@ -1,6 +1,5 @@
 // src/common/logger.ts
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+
 import * as winston from 'winston';
 
 export const logger: winston.Logger = winston.createLogger({
