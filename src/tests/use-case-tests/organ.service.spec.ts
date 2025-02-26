@@ -1,52 +1,63 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 // src/tests/use-case-tests/organ.service.spec.ts
+import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { OrganService } from '@/infrastructure/services/organ.service';
 import { Test, TestingModule } from '@nestjs/testing';
 
+// Definimos uma interface mínima para os métodos que usaremos do delegate de órgão.
+interface MinimalOrganDelegate {
+  findMany: jest.Mock;
+}
+
+// Criamos um fake para o prisma.organ com os métodos necessários.
+const fakeOrganDelegate: MinimalOrganDelegate = {
+  findMany: jest.fn().mockResolvedValue([
+    {
+      id: 'organ-1',
+      name: 'Financeiro',
+      url: 'https://financeiro.example.com',
+      integrationType: 'API',
+      created_at: new Date(),
+      updated_at: new Date(),
+      CndConsultation: [],
+    },
+    {
+      id: 'organ-2',
+      name: 'Contábil',
+      url: 'https://contabil.example.com',
+      integrationType: 'SCRAPING',
+      created_at: new Date(),
+      updated_at: new Date(),
+      CndConsultation: [],
+    },
+  ]),
+};
+
 describe('OrganService', () => {
   let organService: OrganService;
-  let fakePrisma: { organ: { findMany: jest.Mock } };
+  let fakePrisma: Partial<PrismaService>;
 
   beforeEach(async () => {
-    // Setup a fake Prisma service with a stub for organ.findMany.
+    // Forçamos o cast para "any" para satisfazer a tipagem completa do Prisma.
+
     fakePrisma = {
-      organ: {
-        findMany: jest.fn().mockResolvedValue([
-          {
-            id: 'organ-1',
-            name: 'Financeiro',
-            url: 'https://financeiro.example.com',
-            integrationType: 'API',
-            created_at: new Date(),
-            updated_at: new Date(),
-            CndConsultation: [],
-          },
-          {
-            id: 'organ-2',
-            name: 'Contábil',
-            url: 'https://contabil.example.com',
-            integrationType: 'SCRAPING',
-            created_at: new Date(),
-            updated_at: new Date(),
-            CndConsultation: [],
-          },
-        ]),
-      },
+      organ: fakeOrganDelegate as any,
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrganService,
-        { provide: 'PRISMA_SERVICE', useValue: fakePrisma },
+        { provide: PrismaService, useValue: fakePrisma },
       ],
     }).compile();
 
-    // Retrieve the service from the testing module.
     organService = module.get<OrganService>(OrganService);
   });
 
   it('deve buscar órgãos filtrando pelo nome', async () => {
     const results = await organService.search({ name: 'Fin' });
-    expect(fakePrisma.organ.findMany).toHaveBeenCalled();
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    expect((fakePrisma.organ as any).findMany).toHaveBeenCalled();
     expect(results.length).toBeGreaterThan(0);
     expect(results[0].name).toContain('Fin');
   });
