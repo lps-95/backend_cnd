@@ -15,7 +15,7 @@ export const ORGANS: OrganData[] = [
   {
     name: '1º OFÍCIO DISTRIBUIDOR DE CURITIBA',
     url: 'https://example.com/oficio1',
-    integrationType: 'API',
+    integrationType: 'SCRAPING',
   },
   {
     name: 'TRIBUNAL DE JUSTIÇA DO PARANÁ',

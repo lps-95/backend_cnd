@@ -44,10 +44,6 @@ describe('CreateCompanyUseCase', () => {
     expect(company.name).toEqual(input.name);
     // Verifica que o slug foi gerado corretamente
     expect(company.slug).toEqual(input.name.toLowerCase().replace(/\s+/g, '-'));
-
-    // Verifica se o EmployeeService foi chamado para associar o criador como ADMIN.
-    // Você pode fazer um spy no método addUserToCompany para confirmar essa chamada:
-    // (Exemplo: expect(spy).toHaveBeenCalledWith(creatorUserId, company.id, UserRole.ADMIN))
   });
 
   it('deve lançar conflito se a empresa já existir', async () => {

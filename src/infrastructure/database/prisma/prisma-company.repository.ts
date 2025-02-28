@@ -16,7 +16,7 @@ type PrismaCompany = {
   created_at: Date;
   updated_at: Date;
   deleted_at: Date | null;
-  cpf_cnpj: string;
+  cnpj: string; // Alterado para 'cnpj'
 };
 
 @Injectable()
@@ -30,16 +30,15 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         name: data.name,
         address: data.address,
         slug,
-        cpf_cnpj: data.cpfCnpj,
+        cnpj: data.cpfCnpj, // Alterado para 'cnpj'
       },
     })) as PrismaCompany;
 
-    // Ordem: id, name, address, cpfCnpj, slug, createdAt, updatedAt, deletedAt
     return Company.create(
       createdCompany.id,
       createdCompany.name,
       createdCompany.address,
-      createdCompany.cpf_cnpj,
+      createdCompany.cnpj, // Alterado para 'cnpj'
       createdCompany.slug,
       createdCompany.created_at,
       createdCompany.updated_at,
@@ -56,7 +55,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       company.id,
       company.name,
       company.address,
-      company.cpf_cnpj,
+      company.cnpj, // Alterado para 'cnpj'
       company.slug,
       company.created_at,
       company.updated_at,
@@ -77,7 +76,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         company.id,
         company.name,
         company.address,
-        company.cpf_cnpj,
+        company.cnpj, // Alterado para 'cnpj'
         company.slug,
         company.created_at,
         company.updated_at,
@@ -95,7 +94,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       company.id,
       company.name,
       company.address,
-      company.cpf_cnpj,
+      company.cnpj, // Alterado para 'cnpj'
       company.slug,
       company.created_at,
       company.updated_at,
@@ -112,7 +111,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         company.id,
         company.name,
         company.address,
-        company.cpf_cnpj,
+        company.cnpj, // Alterado para 'cnpj'
         company.slug,
         company.created_at,
         company.updated_at,
@@ -127,14 +126,14 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       data: {
         name: data.name,
         address: data.address,
-        cpf_cnpj: data.cpfCnpj,
+        cnpj: data.cpfCnpj, // Alterado para 'cnpj'
       },
     })) as PrismaCompany;
     return Company.create(
       updatedCompany.id,
       updatedCompany.name,
       updatedCompany.address,
-      updatedCompany.cpf_cnpj,
+      updatedCompany.cnpj, // Alterado para 'cnpj'
       updatedCompany.slug,
       updatedCompany.created_at,
       updatedCompany.updated_at,
@@ -151,7 +150,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
       deletedCompany.id,
       deletedCompany.name,
       deletedCompany.address,
-      deletedCompany.cpf_cnpj,
+      deletedCompany.cnpj, // Alterado para 'cnpj'
       deletedCompany.slug,
       deletedCompany.created_at,
       deletedCompany.updated_at,

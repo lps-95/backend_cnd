@@ -13,7 +13,7 @@ export class GetCompanyUseCase {
   async execute(companyId: string): Promise<Company> {
     const company = await this.companyRepository.findById(companyId);
     if (!company) {
-      throw new NotFoundException('Empresa não encontrada.');
+      throw new NotFoundException('Empresa não encontrada');
     }
     return company;
   }

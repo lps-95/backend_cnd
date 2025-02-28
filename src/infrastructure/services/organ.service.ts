@@ -1,3 +1,4 @@
+// src/infrastructure/services/organ.service.ts
 import { Organ } from '@/domain/entities/organ.entity'; // Import necessário
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable } from '@nestjs/common';
@@ -16,7 +17,12 @@ export class OrganService {
         name: query.name
           ? { contains: query.name, mode: 'insensitive' }
           : undefined,
-        // Adicione outros filtros conforme necessário, ex.: state, city, se o seu schema tiver esses campos
+        state: query.state
+          ? { contains: query.state, mode: 'insensitive' }
+          : undefined,
+        city: query.city
+          ? { contains: query.city, mode: 'insensitive' }
+          : undefined,
       },
     });
 
@@ -28,6 +34,8 @@ export class OrganService {
         o.integrationType as 'API' | 'SCRAPING',
         o.created_at,
         o.updated_at,
+        o.state || undefined, // Garantir que 'null' seja tratado como 'undefined'
+        o.city || undefined, // Garantir que 'null' seja tratado como 'undefined'
       ),
     );
   }

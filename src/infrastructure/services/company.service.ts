@@ -2,7 +2,7 @@
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
+} from '@/application/dtos/company.dto'; // Adicionando o tipo correto
 import { Company } from '@/domain/entities/company.entity';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
@@ -16,8 +16,8 @@ export class CompanyService {
     private readonly employeeRepository: PrismaEmployeeRepository,
   ) {}
 
-  async createCompany(dto: CreateCompanyDTO): Promise<Company> {
-    return this.companyRepository.create(dto);
+  async createCompany(createData: CreateCompanyDTO): Promise<Company> {
+    return this.companyRepository.create(createData); // Passando diretamente como o esperado
   }
 
   async findCompanyById(id: string): Promise<Company> {

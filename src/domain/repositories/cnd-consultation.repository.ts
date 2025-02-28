@@ -1,32 +1,14 @@
-import { CndConsultationEntity } from '@/domain/entities/cnd-consultation.entity';
+// src/domain/repositories/cnd-consultation.repository.ts
+import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
 
 export interface ICndConsultationRepository {
-  create(data: {
-    companyId: string;
-    organId: string;
-    status: string;
-  }): Promise<CndConsultationEntity>;
+  create(data: CndConsultation): Promise<CndConsultation>;
+  findByCompanyId(companyId: string): Promise<CndConsultation[]>;
+  findById(id: string): Promise<CndConsultation | null>;
 
-  findMany(options: {
+  findMany(params: {
     skip: number;
     take: number;
-    orderBy: { requested_at: 'desc' };
-  }): Promise<CndConsultationEntity[]>;
-
-  findPendingByCompanyAndOrgan(
-    companyId: string,
-    organId: string,
-  ): Promise<CndConsultationEntity | null>;
-
-  update(
-    consultationId: string,
-    data: {
-      status: string;
-      result_url?: string;
-      completed_at?: Date;
-    },
-  ): Promise<CndConsultationEntity>;
-
-  // Adicione o método findById:
-  findById(consultationId: string): Promise<CndConsultationEntity | null>;
+    orderBy: { requestedAt: string };
+  }): Promise<CndConsultation[]>;
 }

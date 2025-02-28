@@ -1,53 +1,49 @@
 // src/domain/entities/cnd-consultation.entity.ts
+import { randomUUID } from 'node:crypto';
 
-export class CndConsultationEntity {
+export class CndConsultation {
   public readonly id: string;
   public readonly companyId: string;
   public readonly organId: string | null;
-  public readonly status: string;
+  public readonly status: 'PENDING' | 'COMPLETED' | 'FAILED';
   public readonly resultUrl: string | null;
   public readonly requestedAt: Date;
   public readonly completedAt: Date | null;
 
-  private constructor(
+  constructor(
     id: string,
     companyId: string,
     organId: string | null,
-    status: string,
+    status: 'PENDING' | 'COMPLETED' | 'FAILED',
+    resultUrl: string | null,
     requestedAt: Date,
-    resultUrl?: string | null,
-    completedAt?: Date | null,
+    completedAt: Date | null,
   ) {
-    this.id = id;
+    this.id = id || randomUUID();
     this.companyId = companyId;
     this.organId = organId;
     this.status = status;
+    this.resultUrl = resultUrl;
     this.requestedAt = requestedAt;
-    this.resultUrl = resultUrl ?? null;
-    this.completedAt = completedAt ?? null;
+    this.completedAt = completedAt;
   }
 
-  static create(props: {
-    id?: string;
-    companyId: string;
-    organId: string | null;
-    status: string;
-    requestedAt?: Date;
-    resultUrl?: string | null;
-    completedAt?: Date | null;
-  }): CndConsultationEntity {
-    return new CndConsultationEntity(
-      props.id ?? this.generateId(),
-      props.companyId,
-      props.organId,
-      props.status,
-      props.requestedAt ?? new Date(),
-      props.resultUrl,
-      props.completedAt,
+  static create(
+    companyId: string,
+    organId: string | null,
+    status: 'PENDING' | 'COMPLETED' | 'FAILED',
+    resultUrl: string | null,
+    requestedAt: Date,
+    completedAt: Date | null,
+  ): CndConsultation {
+    return new CndConsultation(
+      randomUUID(),
+      companyId,
+      organId,
+      status,
+      resultUrl,
+      requestedAt,
+      completedAt,
     );
-  }
-
-  private static generateId(): string {
-    return Math.random().toString(36).substring(2, 15);
   }
 }

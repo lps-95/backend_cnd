@@ -1,6 +1,5 @@
 // src/application/use-cases/company/update-company.use-case.ts
-
-import type { UpdateCompanyDTO } from '@/application/dtos/company.dto';
+import { UpdateCompanyDTO } from '@/application/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
@@ -15,8 +14,10 @@ export class UpdateCompanyUseCase {
   async execute(companyId: string, data: UpdateCompanyDTO): Promise<Company> {
     const company = await this.companyRepository.findById(companyId);
     if (!company) {
-      throw new NotFoundException('Empresa não encontrada.');
+      throw new NotFoundException('Empresa não encontrada');
     }
+
+    // Atualiza a empresa
     return this.companyRepository.update(companyId, data);
   }
 }

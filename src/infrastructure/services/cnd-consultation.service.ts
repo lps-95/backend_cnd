@@ -1,5 +1,4 @@
-// src/infrastructure/services/cnd-consultation.service.ts
-import { CndConsultationEntity } from '@/domain/entities/cnd-consultation.entity';
+import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
 import { ICndConsultationRepository } from '@/domain/repositories/cnd-consultation.repository';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -13,27 +12,62 @@ export class CndConsultationService {
   async enqueueConsultation(
     companyId: string,
     organId: string,
-  ): Promise<CndConsultationEntity> {
-    return this.cndConsultationRepository.create({
-      companyId,
-      organId,
-      status: 'PENDING',
-    });
+  ): Promise<CndConsultation> {
+    try {
+      const status = 'PENDING';
+      const resultUrl = 'http://example.com/result'; // URL fictícia
+      const requestedAt = new Date();
+      const completedAt = null;
+
+      const id = `cnd-${Math.random().toString(36).substring(2)}`;
+
+      const consultation = new CndConsultation(
+        id,
+        companyId,
+        organId,
+        status,
+        resultUrl,
+        requestedAt,
+        completedAt,
+      );
+
+      return await this.cndConsultationRepository.create(consultation);
+    } catch (error) {
+      // Logando o erro, se necessário
+      console.error('Erro ao enfileirar consulta de CND:', error);
+      throw new Error('Erro ao enfileirar consulta de CND.');
+    }
   }
 
-  async getConsultationHistory(page: number): Promise<CndConsultationEntity[]> {
-    const pageSize = 20;
-    return this.cndConsultationRepository.findMany({
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      orderBy: { requested_at: 'desc' },
-    });
+  async getConsultationHistory(page: number): Promise<CndConsultation[]> {
+    try {
+      const pageSize = 20;
+      const consultations = await this.cndConsultationRepository.findMany({
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        orderBy: { requestedAt: 'desc' },
+      });
+      return consultations;
+    } catch (error) {
+      console.error('Erro ao obter histórico de consultas:', error);
+      throw new Error('Erro ao obter histórico de consultas.');
+    }
   }
 
   async generatePdf(consultationId: string): Promise<Buffer> {
-    const consultation =
-      await this.cndConsultationRepository.findById(consultationId);
-    if (!consultation) throw new NotFoundException('Consulta não encontrada');
-    return Buffer.from('PDF gerado com sucesso');
+    try {
+      const consultation =
+        await this.cndConsultationRepository.findById(consultationId);
+      if (!consultation) throw new NotFoundException('Consulta não encontrada');
+
+      return Buffer.from('PDF gerado com sucesso');
+    } catch (error) {
+      console.error('Erro ao gerar PDF para a consulta:', error);
+      if (error instanceof NotFoundException) {
+        throw error;
+      } else {
+        throw new Error('Erro ao gerar PDF para a consulta.');
+      }
+    }
   }
 }

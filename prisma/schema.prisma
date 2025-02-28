@@ -15,7 +15,7 @@ model User {
   avatar_url    String?
   password_hash String    @db.Text
   created_at    DateTime  @default(now())
-  updated_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
   deleted_at    DateTime? // Permite null, indicando que o usuário está ativo
 
   // Relações, se houver
@@ -33,14 +33,21 @@ enum UserRole {
 
 /// 🟢 Empresas registradas no sistema
 model Company {
-  id         String    @id @default(uuid())
-  name       String
-  address    String
-  cpf_cnpj   String
-  slug       String    @unique
-  created_at DateTime  @default(now())
-  updated_at DateTime  @updatedAt
-  deleted_at DateTime?
+  id             String    @id @default(uuid())
+  name           String
+  cnpj           String    @unique
+  slug           String    @unique
+  address        String
+  phone          String?
+  email          String?
+  website        String?
+  main_activity  String?
+  founded_at     DateTime?
+  representative String?
+  status         String    @default("ACTIVE") // Pode ser "ACTIVE", "INACTIVE", etc.
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  deleted_at     DateTime?
 
   employees       Employee[] // Relação com funcionários
   CndConsultation CndConsultation[]
@@ -55,7 +62,7 @@ model Employee {
   company_id String
   role       UserRole  @default(EMPLOYEE)
   start_date DateTime  @default(now())
-  updated_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
   end_date   DateTime?
 
   user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -76,25 +83,39 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+enum IntegrationType {
+  API
+  SCRAPING
+}
+
 model Organ {
-  id              String            @id @default(uuid())
+  id              String   @id @default(uuid())
   name            String
   url             String
   integrationType String // "API" ou "SCRAPING"
-  created_at      DateTime          @default(now())
-  updated_at      DateTime          @default(now())
+  state           String? // Adicionando campo opcional para estado
+  city            String? // Adicionando campo opcional para cidade
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
   CndConsultation CndConsultation[]
 
   @@map("organs")
 }
 
+enum ConsultationStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
 model CndConsultation {
-  id           String    @id @default(uuid())
+  id           String             @id @default(uuid())
   company_id   String
   organ_id     String?
-  status       String // Por exemplo: "PENDING", "COMPLETED", "FAILED"
-  result_url   String? // URL para o PDF ou resultado da consulta
-  requested_at DateTime  @default(now())
+  status       ConsultationStatus // Alterar para enum
+  result_url   String?
+  requested_at DateTime           @default(now())
   completed_at DateTime?
 
   company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)

@@ -5,6 +5,13 @@ import axios, { AxiosResponse } from 'axios';
 import { Job, Worker } from 'bullmq';
 import * as cheerio from 'cheerio';
 
+// Enum para os status da consulta
+enum ConsultationStatus {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+}
+
 @Injectable()
 export class CndWorker {
   private readonly logger = new Logger(CndWorker.name);
@@ -16,13 +23,13 @@ export class CndWorker {
    */
   async updateConsultationStatus(
     consultationId: string,
-    status: string,
+    status: ConsultationStatus, // Aqui usamos o enum diretamente
     resultUrl?: string,
   ): Promise<void> {
     await this.prisma.cndConsultation.update({
       where: { id: consultationId },
       data: {
-        status,
+        status, // Usando o enum diretamente
         result_url: resultUrl,
         completed_at: new Date(),
       },
@@ -59,12 +66,18 @@ export class CndWorker {
       organ = await this.prisma.organ.findFirst({ where: { id: organId } });
     } catch (error) {
       this.logger.error('Error fetching organ:', error);
-      await this.updateConsultationStatus(consultationId, 'FAILED');
+      await this.updateConsultationStatus(
+        consultationId,
+        ConsultationStatus.FAILED,
+      );
       return;
     }
 
     if (!organ) {
-      await this.updateConsultationStatus(consultationId, 'FAILED');
+      await this.updateConsultationStatus(
+        consultationId,
+        ConsultationStatus.FAILED,
+      );
       return;
     }
 
@@ -81,19 +94,20 @@ export class CndWorker {
       } else if (typedOrgan.integrationType === 'SCRAPING') {
         result = await this.fetchScrapingResult(typedOrgan.url);
       } else {
-        // Essa ramificação é tecnicamente inatingível se o tipo estiver corretamente definido,
-        // mas é mantida por segurança.
         throw new Error('Invalid integration type');
       }
     } catch (error) {
       this.logger.error('Error fetching result:', error);
-      await this.updateConsultationStatus(consultationId, 'FAILED');
+      await this.updateConsultationStatus(
+        consultationId,
+        ConsultationStatus.FAILED,
+      );
       return;
     }
 
     await this.updateConsultationStatus(
       consultationId,
-      result ? 'COMPLETED' : 'FAILED',
+      result ? ConsultationStatus.COMPLETED : ConsultationStatus.FAILED, // Usando o enum
       result ?? undefined,
     );
   }
@@ -110,7 +124,7 @@ export class CndWorker {
         if (job.data?.consultationId) {
           await this.updateConsultationStatus(
             job.data.consultationId,
-            'FAILED',
+            ConsultationStatus.FAILED,
           );
         }
         // Se error for do tipo Error, rethrow; caso contrário, converta para Error.
