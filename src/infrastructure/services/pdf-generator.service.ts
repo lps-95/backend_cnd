@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import PDFKit from 'pdfkit'; // Importação correta do PDFKit

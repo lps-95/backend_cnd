@@ -55,6 +55,12 @@ model Company {
   @@map("companies")
 }
 
+enum CompanyStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
 /// 🟢 Relação entre Usuários e Empresas (RBAC Multi-Tenant)
 model Employee {
   id         String    @id @default(uuid())
@@ -107,6 +113,8 @@ enum ConsultationStatus {
   PENDING
   COMPLETED
   FAILED
+  IN_PROGRESS
+  CANCELLED
 }
 
 model CndConsultation {
