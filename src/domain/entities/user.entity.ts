@@ -1,7 +1,11 @@
+import { validateEmail } from '@/domain/value-objects/email.vo';
+import { Logger } from '@nestjs/common';
+import { hashSync } from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
-import type { Employee } from './employee.entity';
 
 export class User {
+  private static readonly logger = new Logger(User.name);
+
   public readonly id: string;
   public readonly name: string;
   public readonly email: string;
@@ -9,7 +13,6 @@ export class User {
   public readonly avatarUrl?: string | null;
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
-  public readonly employees: Employee[];
   public readonly deletedAt?: Date | null;
 
   private constructor(props: {
@@ -20,7 +23,6 @@ export class User {
     avatarUrl?: string | null;
     createdAt: Date;
     updatedAt: Date;
-    employees: Employee[];
     deletedAt?: Date | null;
   }) {
     this.id = props.id;
@@ -30,14 +32,9 @@ export class User {
     this.avatarUrl = props.avatarUrl;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
-    this.employees = props.employees;
     this.deletedAt = props.deletedAt;
   }
 
-  /**
-   * Método de fábrica para criar uma instância de User.
-   * Propriedades não fornecidas serão definidas com valores default.
-   */
   static create(props: {
     id?: string;
     name: string;
@@ -46,19 +43,44 @@ export class User {
     avatarUrl?: string | null;
     createdAt?: Date;
     updatedAt?: Date;
-    employees?: Employee[];
     deletedAt?: Date | null;
   }): User {
+    if (!props.name.trim()) {
+      throw new Error('O nome do usuário não pode estar vazio.');
+    }
+    if (!validateEmail(props.email)) {
+      throw new Error('E-mail inválido.');
+    }
+
+    User.logger.log(`Criando usuário: ${props.email}`);
+
     return new User({
       id: props.id ?? randomUUID(),
       name: props.name,
-      email: props.email,
-      passwordHash: props.passwordHash,
+      email: props.email.toLowerCase(),
+      passwordHash: User.hashPassword(props.passwordHash),
       avatarUrl: props.avatarUrl ?? null,
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),
-      employees: props.employees ?? [],
       deletedAt: props.deletedAt ?? null,
     });
+  }
+
+  updateEmail(newEmail: string): User {
+    if (!validateEmail(newEmail)) {
+      throw new Error('E-mail inválido.');
+    }
+    User.logger.log(
+      `Atualizando e-mail de ${this.email} para ${newEmail.toLowerCase()}`,
+    );
+    return new User({
+      ...this,
+      email: newEmail.toLowerCase(),
+      updatedAt: new Date(),
+    });
+  }
+
+  static hashPassword(password: string): string {
+    return hashSync(password, 10);
   }
 }

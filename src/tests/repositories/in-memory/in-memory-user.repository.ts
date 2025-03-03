@@ -1,80 +1,70 @@
-/* eslint-disable @typescript-eslint/require-await */
-// src/tests/repositories/in-memory/in-memory-user.repository.ts
 import { CreateUserDTO } from '@/application/dtos/user.dto';
-import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';
 import { User } from '@/domain/entities/user.entity';
 import { IUserRepository } from '@/domain/repositories/user.repository';
+import { hash } from 'bcryptjs';
 
 export class InMemoryUserRepository implements IUserRepository {
   private users: User[] = [];
 
-  async findAll(): Promise<User[]> {
-    // Embora não haja chamadas assíncronas reais, mantemos o async para a compatibilidade com a interface
-    return this.users;
+  findByEmail(email: string): Promise<User | null> {
+    return Promise.resolve(
+      this.users.find((user) => user.email === email) ?? null,
+    );
   }
 
-  async create(data: CreateUserDTO): Promise<User> {
-    // Mapeamento: O DTO possui "password" em texto puro e a entidade espera "passwordHash".
-    const newUser = User.create({
-      name: data.name,
-      email: data.email,
-      passwordHash: data.password, // Aqui você pode aplicar o hash se ainda não foi feito anteriormente
-      employees: [],
-      deletedAt: null,
-    });
-    this.users.push(newUser);
-    return newUser;
+  findById(id: string): Promise<User | null> {
+    return Promise.resolve(this.users.find((user) => user.id === id) ?? null);
   }
 
-  async save(user: User): Promise<User> {
+  findAll(): Promise<User[]> {
+    return Promise.resolve(this.users);
+  }
+
+  save(user: User): Promise<User> {
     const index = this.users.findIndex((u) => u.id === user.id);
     if (index !== -1) {
       this.users[index] = user;
     } else {
       this.users.push(user);
     }
-    return user;
+    return Promise.resolve(user);
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    const user = this.users.find((u) => u.email === email.toLowerCase());
-    return user ?? null;
-  }
-
-  async findById(id: string): Promise<User | null> {
-    const user = this.users.find((u) => u.id === id);
-    return user ?? null;
+  async create(data: CreateUserDTO): Promise<User> {
+    const user = User.create({
+      ...data,
+      passwordHash: await hash(data.password, 10), // assuming you have a hash function
+    });
+    this.users.push(user);
+    return Promise.resolve(user);
   }
 
   async update(userId: string, data: Partial<User>): Promise<User> {
-    const index = this.users.findIndex((u) => u.id === userId);
-    if (index === -1) {
-      throw new UserNotFoundException();
-    }
-    const currentUser = this.users[index];
+    const user = await this.findById(userId);
+    if (!user) throw new Error('Usuário não encontrado.');
+
     const updatedUser = User.create({
-      name: data.name ?? currentUser.name,
-      email: data.email ?? currentUser.email,
-      passwordHash: currentUser.passwordHash, // mantém a senha original
-      avatarUrl: data.avatarUrl ?? currentUser.avatarUrl,
-      id: currentUser.id,
-      createdAt: currentUser.createdAt,
-      updatedAt: new Date(), // atualiza o timestamp
-      employees: currentUser.employees,
-      deletedAt: currentUser.deletedAt,
+      ...user,
+      ...data,
+      passwordHash: user.passwordHash, // Garantir compatibilidade
+      updatedAt: new Date(),
     });
-    this.users[index] = updatedUser;
+
+    await this.save(updatedUser);
     return updatedUser;
   }
 
   async delete(userId: string): Promise<User> {
-    const index = this.users.findIndex((u) => u.id === userId);
-    if (index === -1) {
-      throw new UserNotFoundException();
-    }
-    const deletedUser = this.users[index];
-    // Neste repositório in-memory, removemos o usuário do array
-    this.users.splice(index, 1);
+    const user = await this.findById(userId);
+    if (!user) throw new Error('Usuário não encontrado.');
+
+    const deletedUser = User.create({
+      ...user,
+      deletedAt: new Date(),
+      passwordHash: user.passwordHash, // Garantir compatibilidade
+    });
+
+    await this.save(deletedUser);
     return deletedUser;
   }
 }

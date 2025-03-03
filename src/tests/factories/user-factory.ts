@@ -16,7 +16,6 @@ export class UserFactory {
       avatarUrl: 'https://example.com/avatar.jpg',
       createdAt: new Date(),
       updatedAt: new Date(),
-      employees: [],
       deletedAt: null,
     });
   }
@@ -39,7 +38,6 @@ export class UserFactory {
       avatarUrl: data?.avatarUrl ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
-      employees: [],
       deletedAt: null,
     });
   }

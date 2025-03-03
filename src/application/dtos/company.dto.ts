@@ -1,14 +1,23 @@
-// src/application/dtos/company.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, MinLength } from 'class-validator';
-
-// src/application/dtos/company.dto.ts
-import { IsDateString, IsOptional, IsPhoneNumber } from 'class-validator';
+import {
+  IsDateString,
+  IsOptional,
+  IsPhoneNumber,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class CreateCompanyDTO {
   @ApiProperty({ example: 'Empresa Exemplo', description: 'Nome da empresa' })
   @IsString()
   name!: string;
+
+  @ApiProperty({
+    example: 'Empresa Exemplo Ltda',
+    description: 'Nome fantasia da empresa',
+  })
+  @IsString()
+  fantasyName!: string;
 
   @ApiProperty({
     example: 'Rua Exemplo, 123',
@@ -19,10 +28,18 @@ export class CreateCompanyDTO {
 
   @ApiProperty({
     example: '12345678901234',
-    description: 'CPF ou CNPJ da empresa',
+    description: 'CNPJ da empresa',
   })
   @IsString()
-  cpfCnpj!: string;
+  cnpj!: string;
+
+  @ApiPropertyOptional({
+    example: 'empresa-exemplo',
+    description: 'Slug da empresa',
+  })
+  @IsOptional()
+  @IsString()
+  slug?: string;
 
   @ApiPropertyOptional({
     example: '123456789',
@@ -50,7 +67,7 @@ export class CreateCompanyDTO {
 
   @ApiPropertyOptional({
     example: 'Tecnologia',
-    description: 'Atividade principal',
+    description: 'Atividade principal da empresa',
   })
   @IsOptional()
   @IsString()
@@ -76,6 +93,22 @@ export class CreateCompanyDTO {
   @IsOptional()
   @IsString()
   status?: string;
+
+  @ApiPropertyOptional({
+    example: '2024-03-03T12:00:00Z',
+    description: 'Data de criação',
+  })
+  @IsOptional()
+  @IsDateString()
+  created_at?: Date;
+
+  @ApiPropertyOptional({
+    example: '2024-03-03T12:00:00Z',
+    description: 'Data de atualização',
+  })
+  @IsOptional()
+  @IsDateString()
+  updated_at?: Date;
 }
 
 export class UpdateCompanyDTO {
@@ -83,21 +116,72 @@ export class UpdateCompanyDTO {
     example: 'Empresa Atualizada',
     description: 'Nome atualizado da empresa',
   })
+  @IsOptional()
   @IsString()
   @MinLength(3)
   name?: string;
 
   @ApiPropertyOptional({
+    example: 'Empresa Atualizada Ltda',
+    description: 'Nome fantasia atualizado',
+  })
+  @IsOptional()
+  @IsString()
+  fantasyName?: string;
+
+  @ApiPropertyOptional({
     example: 'Av. Atualizada, 456',
     description: 'Endereço atualizado da empresa',
   })
+  @IsOptional()
   @IsString()
   address?: string;
 
   @ApiPropertyOptional({
     example: '12345678901234',
-    description: 'CPF ou CNPJ atualizado da empresa',
+    description: 'CNPJ atualizado da empresa',
   })
+  @IsOptional()
   @IsString()
-  cpfCnpj?: string;
+  cnpj?: string; // <- Corrigido
+
+  @ApiPropertyOptional({
+    example: 'empresa-atualizada',
+    description: 'Slug atualizado da empresa',
+  })
+  @IsOptional()
+  @IsString()
+  slug?: string;
+
+  @ApiPropertyOptional({
+    example: '123456789',
+    description: 'Telefone atualizado da empresa',
+  })
+  @IsOptional()
+  @IsPhoneNumber('BR')
+  phone?: string;
+
+  @ApiPropertyOptional({
+    example: 'contato@empresa-atualizada.com',
+    description: 'E-mail atualizado da empresa',
+  })
+  @IsOptional()
+  @IsString()
+  email?: string;
+
+  @ApiPropertyOptional({
+    example: 'www.empresa-atualizada.com',
+    description: 'Website atualizado da empresa',
+  })
+  @IsOptional()
+  @IsString()
+  website?: string;
+
+  @ApiPropertyOptional({
+    example: '2024-03-03T12:00:00Z',
+    description: 'Data de atualização',
+  })
+  @IsOptional()
+  @IsDateString()
+  updated_at?: Date;
 }

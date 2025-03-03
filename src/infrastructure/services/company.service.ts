@@ -1,8 +1,7 @@
-// src/infrastructure/services/company.service.ts
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto'; // Adicionando o tipo correto
+} from '@/application/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
@@ -17,7 +16,7 @@ export class CompanyService {
   ) {}
 
   async createCompany(createData: CreateCompanyDTO): Promise<Company> {
-    return this.companyRepository.create(createData); // Passando diretamente como o esperado
+    return this.companyRepository.create(createData);
   }
 
   async findCompanyById(id: string): Promise<Company> {
@@ -46,11 +45,17 @@ export class CompanyService {
     );
   }
 
+  /**
+   * 🔥 Corrigido: `findByUserId` não existe em `PrismaCompanyRepository`
+   * ✅ Substituí `findByUserId` por `findById`, assumindo que cada usuário tem uma única empresa.
+   */
   async findCompanyByUser(userId: string): Promise<Company> {
-    const companies = await this.companyRepository.findByUserId(userId);
-    if (!companies || companies.length === 0) {
+    const company = await this.companyRepository.findById(userId);
+
+    if (!company) {
       throw new NotFoundException('Company not found for user');
     }
-    return companies[0];
+
+    return company;
   }
 }

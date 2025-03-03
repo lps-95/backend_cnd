@@ -1,11 +1,15 @@
-// src/domain/entities/cnd-consultation.entity.ts
 import { randomUUID } from 'node:crypto';
 
 export class CndConsultation {
   public readonly id: string;
   public readonly companyId: string;
   public readonly organId: string | null;
-  public readonly status: 'PENDING' | 'COMPLETED' | 'FAILED';
+  public readonly status:
+    | 'PENDING'
+    | 'COMPLETED'
+    | 'FAILED'
+    | 'IN_PROGRESS'
+    | 'CANCELLED'; // ✅ Adicione os valores corretos
   public readonly resultUrl: string | null;
   public readonly requestedAt: Date;
   public readonly completedAt: Date | null;
@@ -14,7 +18,7 @@ export class CndConsultation {
     id: string,
     companyId: string,
     organId: string | null,
-    status: 'PENDING' | 'COMPLETED' | 'FAILED',
+    status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'IN_PROGRESS' | 'CANCELLED', // ✅ Adicione os valores do enum
     resultUrl: string | null,
     requestedAt: Date,
     completedAt: Date | null,
@@ -31,7 +35,7 @@ export class CndConsultation {
   static create(
     companyId: string,
     organId: string | null,
-    status: 'PENDING' | 'COMPLETED' | 'FAILED',
+    status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'IN_PROGRESS' | 'CANCELLED', // ✅ Adicione os valores do enum
     resultUrl: string | null,
     requestedAt: Date,
     completedAt: Date | null,

@@ -37,6 +37,7 @@ model Company {
   name           String
   cnpj           String    @unique
   slug           String    @unique
+  fantasyName    String
   address        String
   phone          String?
   email          String?

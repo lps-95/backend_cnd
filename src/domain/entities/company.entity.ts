@@ -1,56 +1,70 @@
-// src/domain/entities/company.entity.ts
-import { randomUUID } from 'node:crypto';
+import { CNPJ } from '../value-objects/cnpj.vo';
 
 export class Company {
   public readonly id: string;
   public readonly name: string;
+  public readonly fantasyName: string;
+  public readonly cnpj: CNPJ;
   public readonly address: string;
-  public readonly cpfCnpj: string;
-  public readonly slug: string;
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
-  public readonly deletedAt: Date | null;
+  public readonly deletedAt?: Date | null;
 
-  private constructor(
-    id: string,
-    name: string,
-    address: string,
-    cpfCnpj: string,
-    slug: string,
-    createdAt: Date,
-    updatedAt: Date,
-    deletedAt: Date | null,
-  ) {
-    this.id = id || randomUUID();
-    this.name = name;
-    this.address = address;
-    this.cpfCnpj = cpfCnpj;
-    this.slug = slug;
-    this.createdAt = createdAt;
-    this.updatedAt = updatedAt;
-    this.deletedAt = deletedAt;
+  private constructor(props: {
+    id: string;
+    name: string;
+    fantasyName: string;
+    cnpj: CNPJ;
+    address: string;
+    createdAt: Date;
+    updatedAt: Date;
+    deletedAt?: Date | null;
+  }) {
+    this.id = props.id;
+    this.name = props.name;
+    this.fantasyName = props.fantasyName;
+    this.cnpj = props.cnpj;
+    this.address = props.address;
+    this.createdAt = props.createdAt;
+    this.updatedAt = props.updatedAt;
+    this.deletedAt = props.deletedAt ?? null;
   }
 
-  static create(
-    id: string,
-    name: string,
-    address: string,
-    cpfCnpj: string,
-    slug: string,
-    createdAt: Date,
-    updatedAt: Date,
-    deletedAt: Date | null,
-  ): Company {
-    // Validações (por exemplo, nome mínimo, CPF/CNPJ válido, etc.)
-    return new Company(
-      id,
-      name,
-      address,
-      cpfCnpj,
-      slug,
-      createdAt,
-      updatedAt,
-      deletedAt,
-    );
+  static create(data: {
+    id: string;
+    name: string;
+    fantasyName: string;
+    cnpj: CNPJ | string; // Aceitar tanto um objeto CNPJ quanto uma string
+    address: string;
+    createdAt: Date;
+    updatedAt: Date;
+    deletedAt?: Date | null;
+  }): Company {
+    return new Company({
+      id: data.id,
+      name: data.name,
+      fantasyName: data.fantasyName,
+      cnpj: typeof data.cnpj === 'string' ? CNPJ.create(data.cnpj) : data.cnpj, // Corrigido
+      address: data.address,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
+      deletedAt: data.deletedAt ?? null,
+    });
+  }
+
+  updateName(newName: string): Company {
+    return new Company({
+      ...this,
+      name: newName,
+      updatedAt: new Date(),
+    });
+  }
+
+  updateFantasyName(newFantasyName: string): Company {
+    return new Company({
+      ...this,
+      fantasyName: newFantasyName,
+      updatedAt: new Date(),
+    });
   }
 }

@@ -11,9 +11,9 @@ import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { PrismaUserRepository } from '@/infrastructure/database/prisma/prisma-user.repository';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import { AuthModule } from '@/infrastructure/modules/auth/auth.module';
+import { UsersService } from '@/infrastructure/services/user.service';
 import { UsersController } from '@/interfaces/http/user/user.controller';
 import { Module, forwardRef } from '@nestjs/common';
-import { UsersService } from '../../services/user.service';
 
 @Module({
   imports: [InfraModule, forwardRef(() => AuthModule)],
@@ -21,31 +21,29 @@ import { UsersService } from '../../services/user.service';
   providers: [
     UsersService,
     AuthGuard,
+    PrismaService,
+    {
+      provide: 'USER_REPOSITORY',
+      useClass: PrismaUserRepository,
+    },
     GetUserProfileUseCase,
     CreateUserUseCase,
     UpdateUserProfileUseCase,
-    UserDomainService,
     DeleteUserUseCase,
+    ListUsersUseCase,
+    UserDomainService,
     UserCreationService,
     PasswordService,
-    PrismaService,
-    ListUsersUseCase,
-
-    {
-      provide: 'USER_REPOSITORY',
-      useClass: PrismaUserRepository, // Fornece PrismaUserRepository como IUserRepository
-    },
   ],
-
   exports: [
     UsersService,
     GetUserProfileUseCase,
     CreateUserUseCase,
     UpdateUserProfileUseCase,
-    UserDomainService,
     DeleteUserUseCase,
-    UserCreationService,
     ListUsersUseCase,
+    UserDomainService,
+    UserCreationService,
     PasswordService,
     'USER_REPOSITORY',
   ],
