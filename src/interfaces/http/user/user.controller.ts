@@ -4,7 +4,6 @@ import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
 import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
 import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
-import { UserAlreadyExistsExceptionsFilter } from '@/application/exceptions/filters/user-already-exists-exceptions.filter';
 import type { UserRole } from '@/domain/entities/employee.entity';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
@@ -23,6 +22,7 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
+import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -46,7 +46,7 @@ export class UsersController {
   @Post()
   @ApiOperation({ summary: 'Cria um novo usuário' })
   @ApiBody({ type: CreateUserDTO })
-  @UseFilters(UserAlreadyExistsExceptionsFilter)
+  @UseFilters(UserAlreadyExistsException)
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @UsePipes(new ValidationPipe({ transform: true }))
