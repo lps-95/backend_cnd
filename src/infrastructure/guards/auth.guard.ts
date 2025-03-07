@@ -1,4 +1,4 @@
-import { JwtPayload } from '@/application/dtos/user.interface'; // ajuste o caminho conforme necessário
+import { JwtPayload } from '@/domain/interfaces/user.interface'; // ajuste o caminho conforme necessário
 import {
   CanActivate,
   ExecutionContext,

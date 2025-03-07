@@ -1,4 +1,4 @@
-import { CreateUserDTO } from '@/application/dtos/user.interface';
+import { CreateUserDTO } from '@/domain/interfaces/user.interface';
 import { User } from '@/domain/entities/user.entity';
 import { faker } from '@faker-js/faker';
 import { hash } from 'bcryptjs';

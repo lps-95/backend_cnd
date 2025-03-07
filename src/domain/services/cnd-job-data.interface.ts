@@ -1,4 +1,4 @@
-// src/domain/interfaces/cnd-job-data.interface.ts
+// src/domain/interfaces/cnd-job-data.interfaces.ts
 
 export interface CndJobData {
   consultationId: string;

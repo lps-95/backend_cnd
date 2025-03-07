@@ -1,6 +1,7 @@
 import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
 import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
 import { InMemoryCndConsultationRepository } from '@/tests/repositories/in-memory/in-memory-cnd-consultation.repository';
+import { randomUUID } from 'crypto'; // Para gerar UUID
 
 describe('CndConsultationService', () => {
   let cndService: CndConsultationService;
@@ -15,16 +16,18 @@ describe('CndConsultationService', () => {
     const companyId = 'company-123';
     const organId = 'organ-123';
 
-    // Aqui, além do status "PENDING", precisamos de "resultUrl" e "requestedAt"
-    const resultUrl = `http://example.com/result/${companyId}/${organId}`; // URL fictícia de exemplo
+    // URL fictícia de exemplo
+    const resultUrl = `http://example.com/result/${companyId}/${organId}`;
+
     const consultation = new CndConsultation(
-      'random-uuid', // Gerando um ID fictício (normalmente seria randomUUID())
+      randomUUID(), // Gerando um ID único
       companyId,
       organId,
       'PENDING',
       resultUrl,
       new Date(), // requestedAt
       null, // completedAt (ainda não completada)
+      null, // Passando null para pdf
     );
 
     await inMemoryRepository.create(consultation);
@@ -40,13 +43,14 @@ describe('CndConsultationService', () => {
     // Cria 25 consultas (pageSize é 20, por exemplo)
     for (let i = 0; i < 25; i++) {
       const consultation = new CndConsultation(
-        'random-uuid', // Gerando um ID fictício
+        randomUUID(), // Gerando um ID único
         'company-123',
         'organ-123',
         'COMPLETED',
         `http://example.com/result/company-123/organ-123`, // URL fictícia
         new Date(), // requestedAt
         new Date(), // completedAt
+        null, // Passando null para pdf
       );
       await inMemoryRepository.create(consultation);
     }
@@ -59,18 +63,19 @@ describe('CndConsultationService', () => {
   it('deve gerar um PDF (exemplo com Buffer) se a consulta existir', async () => {
     // Cria uma consulta
     const consultation = new CndConsultation(
-      'random-uuid', // Gerando um ID fictício
+      randomUUID(), // Gerando um ID único
       'company-123',
       'organ-123',
       'COMPLETED',
       `http://example.com/result/company-123/organ-123`, // URL fictícia
       new Date(), // requestedAt
       new Date(), // completedAt
+      null, // Passando null para pdf
     );
 
     const createdConsultation = await inMemoryRepository.create(consultation);
 
     const pdfBuffer = await cndService.generatePdf(createdConsultation.id);
-    expect(pdfBuffer).toBeInstanceOf(Buffer);
+    expect(pdfBuffer).toBeInstanceOf(Buffer); // Espera que o retorno seja do tipo Buffer
   });
 });

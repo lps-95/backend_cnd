@@ -1,4 +1,4 @@
-// src/common/filter/all-exceptions.filter.ts
+// src/application/exceptions/filter/all-exceptions.filter.ts
 import {
   ArgumentsHost,
   Catch,
@@ -6,7 +6,7 @@ import {
   HttpException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { logger } from '../logger';
+import { logger } from '@/common/logger';
 
 const typedLogger = logger;
 
@@ -27,12 +27,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.message
         : 'Internal server error';
 
-    // Loga o erro usando o Winston (ou outro logger)
+    // Loga o erro de forma mais detalhada
     typedLogger.error('Erro capturado pelo AllExceptionsFilter', {
       timestamp: new Date().toISOString(),
       path: request.url,
       status,
       error: errorMessage,
+      exceptionStack: exception instanceof Error ? exception.stack : undefined,
     });
 
     // Retorna a resposta para o cliente

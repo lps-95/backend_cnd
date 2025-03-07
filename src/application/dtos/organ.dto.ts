@@ -1,27 +1,43 @@
-// src/application/dtos/employee.dto.ts
-import { UserRole } from '@/domain/entities/employee.entity'; // ou de '@prisma/client'
+// src/application/dtos/organ.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { CreateOrganSchema, UpdateOrganSchema } from '../schemas/organ.schema';
 
-export class CreateEmployeeDTO {
+export class CreateOrganDTO implements CreateOrganSchema {
   @ApiProperty({
-    example: 'user-uuid',
-    description: 'ID do usuário a ser associado',
+    example: 'Órgão Exemplo',
+    description: 'Nome do órgão público',
   })
-  @IsString()
-  userId!: string;
+  name!: string;
 
-  @ApiProperty({ example: 'ADMIN', description: 'Papel do usuário na empresa' })
-  @IsEnum(UserRole)
-  role!: UserRole;
+  @ApiProperty({
+    example: 'SCRAPING',
+    description: 'Tipo de integração do órgão',
+  })
+  integrationType!: 'SCRAPING' | 'API';
+
+  @ApiProperty({
+    example: 'http://link-do-orgao.com',
+    description: 'URL do órgão',
+  })
+  url!: string;
 }
 
-export class UpdateEmployeeDTO {
+export class UpdateOrganDTO implements UpdateOrganSchema {
   @ApiPropertyOptional({
-    example: 'EMPLOYEE',
-    description: 'Novo papel do funcionário',
+    example: 'Órgão Atualizado',
+    description: 'Nome atualizado do órgão',
   })
-  @IsOptional()
-  @IsEnum(UserRole)
-  role?: UserRole;
+  name?: string;
+
+  @ApiPropertyOptional({
+    example: 'API',
+    description: 'Tipo de integração atualizado do órgão',
+  })
+  integrationType?: 'SCRAPING' | 'API';
+
+  @ApiPropertyOptional({
+    example: 'http://novo-link-do-orgao.com',
+    description: 'Nova URL do órgão',
+  })
+  url?: string;
 }

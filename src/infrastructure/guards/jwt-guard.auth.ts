@@ -1,5 +1,5 @@
 // src/infrastructure/guards/jwt-auth.guard.ts
-import { JwtPayload } from '@/application/dtos/user.interface';
+import { JwtPayload } from '@/domain/interfaces/user.interface';
 import { env } from '@/config/env';
 import {
   CanActivate,

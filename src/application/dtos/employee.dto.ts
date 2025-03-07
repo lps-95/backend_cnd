@@ -1,27 +1,29 @@
 // src/application/dtos/employee.dto.ts
-import { UserRole } from '@/domain/entities/employee.entity'; // ou de '@prisma/client'
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import {
+  CreateEmployeeSchema,
+  UpdateEmployeeSchema,
+} from '../schemas/employee.schema';
+import { UserRole } from '@/domain/entities/employee.entity';
 
-export class CreateEmployeeDTO {
+export class CreateEmployeeDTO implements CreateEmployeeSchema {
   @ApiProperty({
     example: 'user-uuid',
     description: 'ID do usuário a ser associado',
   })
-  @IsString()
   userId!: string;
 
-  @ApiProperty({ example: 'ADMIN', description: 'Papel do usuário na empresa' })
-  @IsEnum(UserRole)
+  @ApiProperty({
+    example: 'ADMIN',
+    description: 'Papel do usuário na empresa',
+  })
   role!: UserRole;
 }
 
-export class UpdateEmployeeDTO {
+export class UpdateEmployeeDTO implements UpdateEmployeeSchema {
   @ApiPropertyOptional({
     example: 'EMPLOYEE',
     description: 'Novo papel do funcionário',
   })
-  @IsOptional()
-  @IsEnum(UserRole)
   role?: UserRole;
 }

@@ -4,7 +4,7 @@ import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
 import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
 import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
-import { UserAlreadyExistsFilter } from '@/common/filter/user-already-exists.filter';
+import { UserAlreadyExistsExceptionsFilter } from '@/application/exceptions/filters/user-already-exists-exceptions.filter';
 import type { UserRole } from '@/domain/entities/employee.entity';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import {
@@ -46,7 +46,7 @@ export class UsersController {
   @Post()
   @ApiOperation({ summary: 'Cria um novo usuário' })
   @ApiBody({ type: CreateUserDTO })
-  @UseFilters(UserAlreadyExistsFilter)
+  @UseFilters(UserAlreadyExistsExceptionsFilter)
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @UsePipes(new ValidationPipe({ transform: true }))

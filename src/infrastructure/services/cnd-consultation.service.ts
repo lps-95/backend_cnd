@@ -21,6 +21,8 @@ export class CndConsultationService {
 
       const id = `cnd-${Math.random().toString(36).substring(2)}`;
 
+      const pdfBuffer = await this.generatePdf(status); // Gere o PDF antes de passar para a consulta
+
       const consultation = new CndConsultation(
         id,
         companyId,
@@ -29,11 +31,11 @@ export class CndConsultationService {
         resultUrl,
         requestedAt,
         completedAt,
+        pdfBuffer, // Agora passando o pdfBuffer correto
       );
 
       return await this.cndConsultationRepository.create(consultation);
     } catch (error) {
-      // Logando o erro, se necessário
       console.error('Erro ao enfileirar consulta de CND:', error);
       throw new Error('Erro ao enfileirar consulta de CND.');
     }

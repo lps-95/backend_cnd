@@ -1,8 +1,8 @@
 import {
-  CndConsultationQueryDTO,
   type CndConsultationDownloadQueryDTO,
   type CndConsultationHistoryQueryDTO,
-} from '@/application/dtos/cnd-consultastion-query.dto';
+  CndConsultationQueryDTO,
+} from '@/application/dtos/cnd-consultation-query.dto';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
 import {

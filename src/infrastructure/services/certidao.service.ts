@@ -1,12 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import {
   Injectable,
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import axios from 'axios';
-import cheerio from 'cheerio';
 import PDFKit from 'pdfkit';
+import puppeteer, { Browser, Page } from 'puppeteer'; // Importando as tipagens corretas
 
 @Injectable()
 export class CertidaoService {
@@ -19,14 +17,25 @@ export class CertidaoService {
     consultationId: string,
     organUrl: string,
   ): Promise<Buffer> {
+    let browser: Browser | null = null; // Inicializando a variável com null
+    let page: Page | null = null; // Inicializando a variável com null
     try {
-      // Passo 1: Acessar o site e fazer o scraping para coletar dados da certidão
-      const response = await axios.get(organUrl); // Correct destructuring here
-      const $ = cheerio.load(response.data); // Use response.data directly
+      // Passo 1: Inicializa o Puppeteer
+      browser = await puppeteer.launch({ headless: true });
+      page = await browser.newPage(); // Garantindo que a variável page seja do tipo Page
 
-      // Extração de dados da página, como o status da certidão e outros dados
-      const status = $('span.status-certidao').text(); // Example selector
-      const documentLink = $('a.certidao-link').attr('href'); // Link to the document
+      // Passo 2: Acessar a URL do órgão
+      await page.goto(organUrl, { waitUntil: 'domcontentloaded' });
+
+      // Passo 3: Realiza o scraping da página
+      const status = await page.$eval(
+        'span.status-certidao',
+        (el) => el.textContent || '',
+      ); // Garantindo que o retorno seja string
+      const documentLink = await page.$eval(
+        'a.certidao-link',
+        (el) => el.href || '',
+      ); // Garantindo que o retorno seja string
 
       if (!status || !documentLink) {
         throw new InternalServerErrorException(
@@ -34,11 +43,11 @@ export class CertidaoService {
         );
       }
 
-      // Passo 2: Criar o conteúdo do PDF com os dados coletados
+      // Passo 4: Criar o conteúdo do PDF com os dados coletados
       const doc = new PDFKit();
-      const buffers: Buffer[] = []; // Explicitly type as Buffer[]
+      const buffers: Buffer[] = [];
 
-      doc.on('data', (chunk: Buffer) => buffers.push(chunk)); // Ensure chunk is typed as Buffer
+      doc.on('data', (chunk: Buffer) => buffers.push(chunk));
 
       doc
         .fontSize(20)
@@ -54,13 +63,11 @@ export class CertidaoService {
         .moveDown()
         .text(`Data: ${new Date().toLocaleString()}`);
 
-      // Finalizar o PDF
       doc.end();
 
       // Retornar o buffer concatenado com o PDF gerado
-      return Buffer.concat(buffers); // Properly handle buffers array
+      return Buffer.concat(buffers);
     } catch (error: unknown) {
-      // Caso ocorra algum erro no processo de scraping ou geração do PDF
       if (error instanceof Error) {
         this.logger.error(`Erro ao processar a certidão: ${error.message}`);
         throw new InternalServerErrorException(
@@ -69,6 +76,10 @@ export class CertidaoService {
         );
       }
       throw new InternalServerErrorException('Erro desconhecido ao gerar PDF.');
+    } finally {
+      if (browser) {
+        await browser.close(); // Garantindo que o navegador será fechado
+      }
     }
   }
 }

@@ -13,19 +13,20 @@ export class CreateConsultationUseCase {
   ) {}
 
   async execute(companyId: string, organId: string) {
-    // Verificar se a empresa existe
     const company = await this.companyRepository.findById(companyId);
     if (!company) throw new NotFoundException('Empresa não encontrada');
 
-    // Buscar o órgão pelo ID
-    const organ = await this.organService.search({ name: organId });
-    if (!organ || organ.length === 0) {
+    const organ = await this.organService.processCndConsultation(
+      organId,
+      company.cnpj.value,
+    );
+    if (!organ) {
       throw new NotFoundException('Órgão não encontrado');
     }
 
     // Criar a consulta de CND com status "PENDING"
     const status = 'PENDING';
-    const resultUrl = `http://example.com/result/${companyId}/${organId}`; // Gerar a URL do resultado
+    const resultUrl = `https://example.com/result/${companyId}/${organId}`; // Gerar a URL do resultado
 
     // Usar o método estático `create` para garantir que o ID seja gerado corretamente
     const consultation = CndConsultation.create(
@@ -35,6 +36,7 @@ export class CreateConsultationUseCase {
       resultUrl, // resultUrl
       new Date(), // requestedAt
       null, // completedAt (ainda não completada)
+      null, // Passando null para pdf (caso não tenha PDF no momento)
     );
 
     // Salvar a consulta no repositório

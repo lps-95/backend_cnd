@@ -33,10 +33,10 @@ enum UserRole {
 
 /// 🟢 Empresas registradas no sistema
 model Company {
-  id             String    @id @default(uuid())
+  id             String        @id @default(uuid())
   name           String
-  cnpj           String    @unique
-  slug           String    @unique
+  cnpj           String        @unique
+  slug           String        @unique
   fantasyName    String
   address        String
   phone          String?
@@ -45,9 +45,9 @@ model Company {
   main_activity  String?
   founded_at     DateTime?
   representative String?
-  status         String    @default("ACTIVE") // Pode ser "ACTIVE", "INACTIVE", etc.
-  created_at     DateTime  @default(now())
-  updated_at     DateTime  @updatedAt
+  status         CompanyStatus @default(ACTIVE) // Alterando para usar o enum CompanyStatus
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
   deleted_at     DateTime?
 
   employees       Employee[] // Relação com funcionários
@@ -126,6 +126,7 @@ model CndConsultation {
   result_url   String?
   requested_at DateTime           @default(now())
   completed_at DateTime?
+  pdf          Bytes?
 
   company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
   organ   Organ?  @relation(fields: [organ_id], references: [id], onDelete: SetNull)

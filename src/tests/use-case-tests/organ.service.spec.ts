@@ -4,7 +4,7 @@ import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { OrganService } from '@/infrastructure/services/organ.service';
 import { Test, TestingModule } from '@nestjs/testing';
 
-// Definimos uma interface mínima para os métodos que usaremos do delegate de órgão.
+// Definimos uma interfaces mínima para os métodos que usaremos do delegate de órgão.
 interface MinimalOrganDelegate {
   findMany: jest.Mock;
 }

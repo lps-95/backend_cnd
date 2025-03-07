@@ -1,5 +1,5 @@
 import { UpdateUserDTO } from '@/application/dtos/user.dto';
-import { CreateUserDTO } from '@/application/dtos/user.interface';
+import { CreateUserDTO } from '@/domain/interfaces/user.interface';
 import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
 
 import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';

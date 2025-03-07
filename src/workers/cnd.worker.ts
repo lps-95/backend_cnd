@@ -1,4 +1,4 @@
-import type { CndJobData } from '@/application/dtos/cnd-job-data.interface';
+import type { CndJobData } from '@/domain/services/cnd-job-data.interface';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosResponse } from 'axios';
@@ -61,54 +61,82 @@ export class CndWorker {
    */
   async processJob(job: Job<CndJobData>): Promise<void> {
     const { consultationId, organId } = job.data;
-    let organ;
+
     try {
-      organ = await this.prisma.organ.findFirst({ where: { id: organId } });
+      const organData = await this.fetchOrgan(organId, consultationId);
+      if (!organData) return; // O Status foi tratado no método fetchOrgan
+
+      const result = await this.getIntegrationResult(organData);
+      await this.updateConsultationStatus(
+        consultationId,
+        result ? ConsultationStatus.COMPLETED : ConsultationStatus.FAILED,
+        result ?? undefined,
+      );
+    } catch (error) {
+      this.logger.error('Unexpected error during job processing:', error);
+      await this.updateConsultationStatus(
+        consultationId,
+        ConsultationStatus.FAILED,
+      );
+    }
+  }
+
+  /**
+   * Busca o órgão pelo ID no banco de dados e retorna os dados esperados,
+   * ou atualiza o status caso haja falha na busca.
+   */
+  private async fetchOrgan(
+    organId: string,
+    consultationId: string,
+  ): Promise<{ integrationType: 'API' | 'SCRAPING'; url: string } | null> {
+    try {
+      const organ = await this.prisma.organ.findFirst({
+        where: { id: organId },
+      });
+      if (!organ) {
+        await this.handleFailure(consultationId, 'Organ not found');
+        return null;
+      }
+      return organ as { integrationType: 'API' | 'SCRAPING'; url: string };
     } catch (error) {
       this.logger.error('Error fetching organ:', error);
-      await this.updateConsultationStatus(
-        consultationId,
-        ConsultationStatus.FAILED,
-      );
-      return;
+      await this.handleFailure(consultationId, 'Error fetching organ');
+      return null;
     }
+  }
 
-    if (!organ) {
-      await this.updateConsultationStatus(
-        consultationId,
-        ConsultationStatus.FAILED,
-      );
-      return;
-    }
-
-    // Converte para o tipo esperado
-    const typedOrgan = organ as {
-      integrationType: 'API' | 'SCRAPING';
-      url: string;
-    };
-
-    let result: string | null = null;
+  /**
+   * Retorna o resultado da integração com base no tipo.
+   */
+  private async getIntegrationResult(organData: {
+    integrationType: 'API' | 'SCRAPING';
+    url: string;
+  }): Promise<string | null> {
     try {
-      if (typedOrgan.integrationType === 'API') {
-        result = await this.fetchApiResult(typedOrgan.url);
-      } else if (typedOrgan.integrationType === 'SCRAPING') {
-        result = await this.fetchScrapingResult(typedOrgan.url);
+      if (organData.integrationType === 'API') {
+        return await this.fetchApiResult(organData.url);
+      } else if (organData.integrationType === 'SCRAPING') {
+        return await this.fetchScrapingResult(organData.url);
       } else {
         throw new Error('Invalid integration type');
       }
     } catch (error) {
-      this.logger.error('Error fetching result:', error);
-      await this.updateConsultationStatus(
-        consultationId,
-        ConsultationStatus.FAILED,
-      );
-      return;
+      this.logger.error('Error fetching integration result:', error);
+      throw error;
     }
+  }
 
+  /**
+   * Lida com falhas e atualiza o status de consulta.
+   */
+  private async handleFailure(
+    consultationId: string,
+    message: string,
+  ): Promise<void> {
+    this.logger.error(message);
     await this.updateConsultationStatus(
       consultationId,
-      result ? ConsultationStatus.COMPLETED : ConsultationStatus.FAILED, // Usando o enum
-      result ?? undefined,
+      ConsultationStatus.FAILED,
     );
   }
 

@@ -1,4 +1,3 @@
-// src/infrastructure/database/prisma/prisma-cnd-consultation.repository.ts
 import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
 import type { ICndConsultationRepository } from '@/domain/repositories/cnd-consultation.repository';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
@@ -11,6 +10,10 @@ export class PrismaCndConsultationRepository
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CndConsultation): Promise<CndConsultation> {
+    // Verifica se o pdf é de fato um Uint8Array e o converte para Buffer
+    const pdfBuffer =
+      data.pdf instanceof Uint8Array ? Buffer.from(data.pdf) : null;
+
     const created = await this.prisma.cndConsultation.create({
       data: {
         company_id: data.companyId,
@@ -19,6 +22,7 @@ export class PrismaCndConsultationRepository
         result_url: data.resultUrl,
         requested_at: data.requestedAt,
         completed_at: data.completedAt,
+        pdf: pdfBuffer, // Passando o Buffer
       },
     });
 
@@ -29,6 +33,7 @@ export class PrismaCndConsultationRepository
       created.result_url,
       created.requested_at,
       created.completed_at,
+      created.pdf ? Buffer.from(created.pdf) : null,
     );
   }
 
@@ -36,6 +41,7 @@ export class PrismaCndConsultationRepository
     const consultations = await this.prisma.cndConsultation.findMany({
       where: { company_id: companyId },
     });
+
     return consultations.map((consultation) =>
       CndConsultation.create(
         consultation.company_id,
@@ -44,6 +50,7 @@ export class PrismaCndConsultationRepository
         consultation.result_url,
         consultation.requested_at,
         consultation.completed_at,
+        consultation.pdf ? Buffer.from(consultation.pdf) : null,
       ),
     );
   }
@@ -60,11 +67,11 @@ export class PrismaCndConsultationRepository
           consultation.result_url,
           consultation.requested_at,
           consultation.completed_at,
+          consultation.pdf ? Buffer.from(consultation.pdf) : null,
         )
       : null;
   }
 
-  // Implementação do método findMany
   async findMany({
     skip,
     take,
@@ -72,15 +79,16 @@ export class PrismaCndConsultationRepository
   }: {
     skip: number;
     take: number;
-    orderBy: { requestedAt: 'asc' | 'desc' }; // Alterado para 'asc' ou 'desc'
+    orderBy: { requestedAt: 'asc' | 'desc' };
   }): Promise<CndConsultation[]> {
     const consultations = await this.prisma.cndConsultation.findMany({
       skip,
       take,
       orderBy: {
-        requested_at: orderBy.requestedAt, // A propriedade requested_at deve ser 'asc' ou 'desc'
+        requested_at: orderBy.requestedAt,
       },
     });
+
     return consultations.map((consultation) =>
       CndConsultation.create(
         consultation.company_id,
@@ -89,6 +97,7 @@ export class PrismaCndConsultationRepository
         consultation.result_url,
         consultation.requested_at,
         consultation.completed_at,
+        consultation.pdf ? Buffer.from(consultation.pdf) : null,
       ),
     );
   }
