@@ -1,13 +1,38 @@
-import { CreateUserDTO } from '@/application/dtos/user.dto';
+import { Test, TestingModule } from '@nestjs/testing';
 import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
-import { User } from '@/domain/entities/user.entity';
 import { UserCreationService } from '@/domain/services/user-creation.service';
 import { InMemoryUserRepository } from '@/tests/repositories/in-memory/in-memory-user.repository';
-import { Test, TestingModule } from '@nestjs/testing';
+import { CreateUserDTO } from '@/application/dtos/user.dto';
+import { User } from '@/domain/entities/user.entity';
+import { UserDomainService } from '@/domain/services/user-domain.service';
 
 describe('CreateUserUseCase', () => {
   let createUserUseCase: CreateUserUseCase;
   let userRepository: InMemoryUserRepository;
+
+  // Stub para UserDomainService – usando a factory para simular a criação do usuário
+  const userDomainServiceStub = {
+    createUser: jest
+      .fn()
+      .mockImplementation(
+        async (name: string, email: string, _password: string) => {
+          if (!email.includes('@')) {
+            throw new Error('E-mail inválido.');
+          }
+          // Retorna um usuário dummy; em produção, a lógica de duplicidade é feita no use case ou no repositório
+          return User.create({
+            id: 'generated-uuid',
+            name,
+            email: email.toLowerCase(),
+            passwordHash: 'hashed-password',
+            avatarUrl: 'https://example.com/avatar.jpg',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+          });
+        },
+      ),
+  };
 
   beforeEach(async () => {
     userRepository = new InMemoryUserRepository();
@@ -16,6 +41,7 @@ describe('CreateUserUseCase', () => {
         CreateUserUseCase,
         UserCreationService,
         { provide: 'USER_REPOSITORY', useValue: userRepository },
+        { provide: UserDomainService, useValue: userDomainServiceStub },
       ],
     }).compile();
 
@@ -23,6 +49,7 @@ describe('CreateUserUseCase', () => {
   });
 
   it('deve criar um usuário com sucesso', async () => {
+    // Você pode definir os dados manualmente ou até usar a factory para comparar
     const input: CreateUserDTO = {
       name: 'Anderson Lopes',
       email: 'anderson@test.com',
@@ -41,6 +68,7 @@ describe('CreateUserUseCase', () => {
       email: 'invalid-email',
       password: '12345678',
     };
+
     await expect(createUserUseCase.execute(input)).rejects.toThrow(
       'E-mail inválido.',
     );
@@ -52,9 +80,12 @@ describe('CreateUserUseCase', () => {
       email: 'duplicate@test.com',
       password: '12345678',
     };
+
+    // Primeira criação: sucesso
     await createUserUseCase.execute(input);
+    // Segunda criação: a lógica de duplicidade deve lançar o erro
     await expect(createUserUseCase.execute(input)).rejects.toThrow(
-      'Usuário já existe.',
+      'Usuário já cadastrado.',
     );
   });
 });

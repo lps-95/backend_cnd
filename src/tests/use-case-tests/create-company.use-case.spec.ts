@@ -1,12 +1,18 @@
-import { CreateCompanyDTO } from '@/application/dtos/company.dto';
-import { CreateCompanyUseCase } from '@/application/use-cases/company/create-company.use-case';
-import { Company } from '@/domain/entities/company.entity';
-import { InMemoryCompanyRepository } from '@/tests/repositories/in-memory/in-memory-company.repository';
 import { Test, TestingModule } from '@nestjs/testing';
+import { CreateCompanyUseCase } from '@/application/use-cases/company/create-company.use-case';
+import { InMemoryCompanyRepository } from '@/tests/repositories/in-memory/in-memory-company.repository';
+import { CreateCompanyDTO } from '@/application/dtos/company.dto';
+import { Company } from '@/domain/entities/company.entity';
+import { EmployeeService } from '@/infrastructure/services/employee.service';
 
 describe('CreateCompanyUseCase', () => {
   let createCompanyUseCase: CreateCompanyUseCase;
   let companyRepository: InMemoryCompanyRepository;
+
+  // Stub para EmployeeService, com o método addUserToCompany implementado
+  const employeeServiceStub = {
+    addUserToCompany: jest.fn().mockResolvedValue(true),
+  };
 
   beforeEach(async () => {
     companyRepository = new InMemoryCompanyRepository();
@@ -14,6 +20,7 @@ describe('CreateCompanyUseCase', () => {
       providers: [
         CreateCompanyUseCase,
         { provide: 'COMPANY_REPOSITORY', useValue: companyRepository },
+        { provide: EmployeeService, useValue: employeeServiceStub },
       ],
     }).compile();
 
@@ -22,15 +29,15 @@ describe('CreateCompanyUseCase', () => {
   });
 
   it('deve criar uma empresa com sucesso', async () => {
+    // Aqui os dados podem vir de uma factory ou serem definidos diretamente
     const input: CreateCompanyDTO = {
       name: 'Tech Corp',
       fantasyName: 'Tech Solutions',
-      cnpj: '12.345.678/0001-95',
-      address: 'Rua Exemplo, 123', // Adicionando o endereço
+      cnpj: '12345678000195',
+      address: 'Rua Exemplo, 123',
     };
 
-    const creatorUserId = 'user-123'; // ID do criador da empresa
-
+    const creatorUserId = 'user-123';
     const result = await createCompanyUseCase.execute(input, creatorUserId);
     expect(result).toBeInstanceOf(Company);
     expect(result.name).toEqual(input.name);
@@ -43,11 +50,10 @@ describe('CreateCompanyUseCase', () => {
       name: 'Invalid Corp',
       fantasyName: 'Fake Solutions',
       cnpj: '123456789',
-      address: 'Rua Sem Nome, 456', // Adicionando o endereço
+      address: 'Rua Sem Nome, 456',
     };
 
     const creatorUserId = 'user-123';
-
     await expect(
       createCompanyUseCase.execute(input, creatorUserId),
     ).rejects.toThrow('CNPJ inválido.');
@@ -58,12 +64,13 @@ describe('CreateCompanyUseCase', () => {
       name: 'Duplicate Corp',
       fantasyName: 'Duplicate Solutions',
       cnpj: '12.345.678/0001-95',
-      address: 'Av. Principal, 789', // Adicionando o endereço
+      address: 'Av. Principal, 789',
     };
 
     const creatorUserId = 'user-123';
-
+    // Primeira criação: sucesso
     await createCompanyUseCase.execute(input, creatorUserId);
+    // Segunda criação: a lógica de duplicidade deve lançar o erro
     await expect(
       createCompanyUseCase.execute(input, creatorUserId),
     ).rejects.toThrow('Empresa já cadastrada.');
@@ -74,11 +81,10 @@ describe('CreateCompanyUseCase', () => {
       name: '',
       fantasyName: 'No Name Solutions',
       cnpj: '12.345.678/0001-95',
-      address: 'Rua Qualquer, 987', // Adicionando o endereço
+      address: 'Rua Qualquer, 987',
     };
 
     const creatorUserId = 'user-123';
-
     await expect(
       createCompanyUseCase.execute(input, creatorUserId),
     ).rejects.toThrow('Nome da empresa é obrigatório.');
@@ -89,11 +95,10 @@ describe('CreateCompanyUseCase', () => {
       name: 'Valid Corp',
       fantasyName: '',
       cnpj: '12.345.678/0001-95',
-      address: 'Av. Central, 654', // Adicionando o endereço
+      address: 'Av. Central, 654',
     };
 
     const creatorUserId = 'user-123';
-
     await expect(
       createCompanyUseCase.execute(input, creatorUserId),
     ).rejects.toThrow('Nome fantasia é obrigatório.');

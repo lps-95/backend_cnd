@@ -4,7 +4,6 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './application/exceptions/filters/all-exceptions.filter';
 import { env } from './config/env';
 
 dotenv.config();
@@ -27,7 +26,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  app.useGlobalFilters(new AllExceptionsFilter());
+
+  // Filtro global de exceções
+  // app.useGlobalFilters(new AllExceptionsFilter()); // Filtro de exceções global
 
   // Configuração do Swagger
   const swaggerConfig = new DocumentBuilder()

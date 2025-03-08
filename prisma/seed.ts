@@ -1,40 +1,42 @@
-// prisma/seed.ts
 import { PrismaClient } from '@prisma/client';
-import { ORGANS, type OrganData } from '../src/config/organs-list';
+
 import { verifyApi } from '../src/scripts/verify-api';
+import { SCRAPER_CONFIGS } from '@/application/scraping/configs/config';
+
+// Definindo a interface para os órgãos que serão inseridos no banco
+interface OrganData {
+  name: string;
+  url: string;
+  integrationType: 'API' | 'SCRAPING';
+}
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('Iniciando verificação e seed de órgãos...');
 
-  // Define explicitamente o tipo da lista de dados para criação dos órgãos
   const updatedList: OrganData[] = [];
 
-  for (const organ of ORGANS) {
-    // Inicialmente, utiliza o integrationType informado na lista
-    let integrationType: 'API' | 'SCRAPING' = organ.integrationType;
-
-    // Se o tipo for 'API' e a URL estiver definida, verifica se a API responde corretamente
-    if (integrationType === 'API' && organ.url) {
-      const isOk = await verifyApi(organ.url);
+  // Itera sobre cada configuração de órgão
+  for (const config of SCRAPER_CONFIGS) {
+    // Define o integrationType padrão como "API"
+    let integrationType: 'API' | 'SCRAPING' = 'API';
+    // Se houver URL definida e o tipo for "API", verifica a API
+    if (integrationType === 'API' && config.url) {
+      const isOk = await verifyApi(config.url);
       if (!isOk) {
-        // Caso não responda, muda para 'SCRAPING'
         integrationType = 'SCRAPING';
       }
     }
-
-    // Adiciona os dados na lista a ser inserida
+    // Adiciona o órgão com os dados atualizados
     updatedList.push({
-      name: organ.name,
-      url: organ.url,
-      integrationType: integrationType,
-      // Se o seu modelo requer timestamps (created_at, updated_at), considere
-      // adicioná-los aqui, ou deixe que o Prisma use os defaults.
+      name: config.name,
+      url: config.url,
+      integrationType,
     });
   }
 
-  // Insere os órgãos no banco de dados, ignorando duplicatas (baseado em constraints do banco)
+  // Insere os órgãos no banco, ignorando duplicatas (baseado nas constraints do DB)
   await prisma.organ.createMany({
     data: updatedList,
     skipDuplicates: true,

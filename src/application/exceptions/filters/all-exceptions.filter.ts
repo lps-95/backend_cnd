@@ -8,8 +8,6 @@ import {
 import { Request, Response } from 'express';
 import { logger } from '@/common/logger';
 
-const typedLogger = logger;
-
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
@@ -27,13 +25,17 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.message
         : 'Internal server error';
 
-    // Loga o erro de forma mais detalhada
-    typedLogger.error('Erro capturado pelo AllExceptionsFilter', {
-      timestamp: new Date().toISOString(),
-      path: request.url,
-      status,
-      error: errorMessage,
-      exceptionStack: exception instanceof Error ? exception.stack : undefined,
+    // Se a exceção for um objeto de erro, pega o stack
+    const stack = exception instanceof Error ? exception.stack : null;
+
+    // Loga o erro de forma detalhada
+    logger.error('Erro capturado pelo AllExceptionsFilter', {
+      exception, // Exceção completa
+      path: request.url, // URL que causou o erro
+      timestamp: new Date().toISOString(), // Timestamp do erro
+      status, // Status HTTP do erro
+      error: errorMessage, // Mensagem de erro
+      stack, // Stack trace, se disponível
     });
 
     // Retorna a resposta para o cliente

@@ -4,11 +4,14 @@ import { UserRole } from '@/domain/entities/employee.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
 import { EmployeeService } from '@/infrastructure/services/employee.service';
 import {
-  ConflictException,
   Inject,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { CompanyAlreadyExistsException } from '@/application/exceptions/company/company-already-exists.exception';
+import { CompanyNameRequiredException } from '@/application/exceptions/company/company-name-required.exception';
+import { CompanyFantasyNameRequiredException } from '@/application/exceptions/company/company-fantasy-name-required.exception';
+import { InvalidCNPJException } from '@/application/exceptions/company/invalid-cnpj.exception';
 
 @Injectable()
 export class CreateCompanyUseCase {
@@ -22,27 +25,35 @@ export class CreateCompanyUseCase {
     data: CreateCompanyDTO,
     creatorUserId: string,
   ): Promise<Company> {
-    // Verifica se já existe empresa com o mesmo nome ou slug
-    const existingCompany = await this.companyRepository.findBySlug(
-      data.name.toLowerCase().replace(/\s+/g, '-'),
-    );
+    // Validação dos campos obrigatórios usando exceptions customizadas
+    if (!data.name || data.name.trim() === '') {
+      throw new CompanyNameRequiredException();
+    }
+    if (!data.fantasyName || data.fantasyName.trim() === '') {
+      throw new CompanyFantasyNameRequiredException();
+    }
+    if (!this.validateCNPJ(data.cnpj)) {
+      throw new InvalidCNPJException();
+    }
+
+    // Verifica duplicidade com base no slug (nome formatado)
+    const slug = data.name.toLowerCase().replace(/\s+/g, '-');
+    const existingCompany = await this.companyRepository.findBySlug(slug);
     if (existingCompany) {
-      throw new ConflictException('Empresa com esse nome já existe.');
+      throw new CompanyAlreadyExistsException();
     }
 
     // Cria a empresa
     const company = await this.companyRepository.create(data);
 
     try {
-      // Associa o usuário criador à empresa como ADMIN
+      // Associa o usuário criador à empresa com papel ADMIN
       await this.employeeService.addUserToCompany(
         creatorUserId,
         company.id,
         UserRole.ADMIN,
       );
     } catch (error) {
-      // Caso a associação falhe, você pode optar por desfazer a criação da empresa
-      // ou lançar um erro para o cliente, conforme sua estratégia de rollback.
       console.error('Erro ao associar usuário à empresa:', error);
       throw new InternalServerErrorException(
         'Erro ao associar usuário à empresa.',
@@ -50,5 +61,11 @@ export class CreateCompanyUseCase {
     }
 
     return company;
+  }
+
+  private validateCNPJ(cnpj: string): boolean {
+    // Remove caracteres não numéricos e verifica se tem 14 dígitos
+    const numericCNPJ = cnpj.replace(/\D/g, '');
+    return numericCNPJ.length === 14;
   }
 }

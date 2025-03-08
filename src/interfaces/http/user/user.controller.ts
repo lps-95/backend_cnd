@@ -22,7 +22,7 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
-import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
+import { UserAlreadyExistsFilter } from '@/application/exceptions/filters/user-already-exists-exceptions.filter';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -46,7 +46,7 @@ export class UsersController {
   @Post()
   @ApiOperation({ summary: 'Cria um novo usuário' })
   @ApiBody({ type: CreateUserDTO })
-  @UseFilters(UserAlreadyExistsException)
+  @UseFilters(UserAlreadyExistsFilter)
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
   @UsePipes(new ValidationPipe({ transform: true }))
