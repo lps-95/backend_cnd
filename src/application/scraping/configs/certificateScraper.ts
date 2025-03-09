@@ -1,4 +1,4 @@
-// src/scraping/certificateScraper.ts
+import { Certificate } from '@/domain/interfaces/scraping-result.interface';
 import puppeteer, { Browser, Page } from 'puppeteer';
 import { DEFAULT_PUPPETEER_OPTIONS } from './config';
 import { Logger } from './logger';
@@ -14,82 +14,63 @@ export interface CertificateScraperConfig {
 }
 
 export class CertificateScraper {
-  private browser: Browser | null = null;
-  private page: Page | null = null;
+  private browser?: Browser;
+  private page?: Page;
   private config: CertificateScraperConfig;
 
   constructor(config: CertificateScraperConfig) {
     this.config = config;
   }
 
-  async init(): Promise<void> {
-    try {
-      this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
-      this.page = await this.browser.newPage();
-      Logger.log('Browser inicializado.');
-    } catch (error) {
-      Logger.error('Erro ao inicializar o browser:', error);
-      throw error;
-    }
+  private async init(): Promise<void> {
+    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
+    this.page = await this.browser.newPage();
+    Logger.log('Browser iniciado com sucesso.');
   }
 
-  async navigate(): Promise<void> {
+  private async navigate(): Promise<void> {
+    if (!this.page) throw new Error('Page não inicializada!');
+    await this.page.goto(this.config.url, { waitUntil: 'networkidle2' });
+    Logger.log(`Navegação concluída até ${this.config.url}`);
+  }
+
+  private async extract(): Promise<Certificate[]> {
     if (!this.page) throw new Error('Página não inicializada.');
-    try {
-      await this.page.goto(this.config.url, { waitUntil: 'networkidle2' });
-      Logger.log(`Navegou até ${this.config.url}`);
-    } catch (error) {
-      Logger.error('Erro na navegação:', error);
-      throw error;
+
+    const certificates = await this.page.evaluate((selectors) => {
+      return Array.from(document.querySelectorAll(selectors.tableRows)).map(
+        (row) => ({
+          certificateNumber:
+            row
+              .querySelector(selectors.certificateNumber)
+              ?.textContent?.trim() || '',
+          issuedDate:
+            row.querySelector(selectors.issuedDate)?.textContent?.trim() || '',
+          validUntil:
+            row.querySelector(selectors.validUntil)?.textContent?.trim() || '',
+        }),
+      );
+    }, this.config.selectors);
+
+    Logger.log(`Extraídos ${certificates.length} certificados.`);
+    return certificates;
+  }
+
+  private async close(): Promise<void> {
+    if (this.browser) {
+      await this.browser.close();
+      Logger.log('Browser fechado.');
     }
   }
 
-  async extractCertificates(): Promise<any[]> {
-    if (!this.page) throw new Error('Página não inicializada.');
-    try {
-      const certificates = await this.page.evaluate((selectors) => {
-        const rows = Array.from(document.querySelectorAll(selectors.tableRows));
-        return rows.map((row) => {
-          const certificateNumber = row
-            .querySelector(selectors.certificateNumber)
-            ?.textContent?.trim();
-          const issuedDate = row
-            .querySelector(selectors.issuedDate)
-            ?.textContent?.trim();
-          const validUntil = row
-            .querySelector(selectors.validUntil)
-            ?.textContent?.trim();
-          return { certificateNumber, issuedDate, validUntil };
-        });
-      }, this.config.selectors);
-      Logger.log('Certidões extraídas.');
-      return certificates;
-    } catch (error) {
-      Logger.error('Erro na extração:', error);
-      throw error;
-    }
-  }
-
-  async close(): Promise<void> {
-    try {
-      if (this.browser) {
-        await this.browser.close();
-        Logger.log('Browser fechado.');
-      }
-    } catch (error) {
-      Logger.error('Erro ao fechar o browser:', error);
-      throw error;
-    }
-  }
-
-  async scrapeCertificates(): Promise<any[]> {
+  async scrapeCertificates(): Promise<Certificate[]> {
     try {
       await this.init();
-      await this.navigate();
-      const certificates = await this.extractCertificates();
-      return certificates;
+      await this.page!.goto(this.config.url, { waitUntil: 'networkidle2' });
+      Logger.log(`Acesso bem-sucedido a ${this.config.url}`);
+      return await this.extract();
     } catch (error) {
-      Logger.error('Erro durante o scraping:', error);
+      Logger.error('Falha ao realizar scraping:', error);
       throw error;
     } finally {
       await this.close();

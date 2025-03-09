@@ -1,6 +1,14 @@
-// src/interfaces/scraping-result.interface.ts
-export interface ScrapingResult {
-  agency: string;
-  certificates?: any[];
-  error?: string;
+export interface Orgao {
+  name: string;
+  city: string;
+  state: string;
+  certificate: string;
+  type: 'MANUAL' | 'ROBÔ' | 'BPO';
+  robot: 'SIM' | 'NÃO';
+}
+
+export interface Certificate {
+  certificateNumber: string;
+  issuedDate: string;
+  validUntil: string;
 }

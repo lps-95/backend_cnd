@@ -5,14 +5,16 @@ import {
 import { Company } from '@/domain/entities/company.entity';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import axios from 'axios';
 
 @Injectable()
 export class CompanyService {
   constructor(
+    @Inject('COMPANY_REPOSITORY')
     private readonly companyRepository: PrismaCompanyRepository,
+    @Inject('EMPLOYEE_REPOSITORY')
     private readonly employeeRepository: PrismaEmployeeRepository,
   ) {}
 
