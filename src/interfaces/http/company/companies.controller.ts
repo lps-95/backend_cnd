@@ -9,6 +9,7 @@ import { GetCompanyUseCase } from '@/application/use-cases/company/get-company.u
 import { ListCompaniesUseCase } from '@/application/use-cases/company/list-companies.use-case';
 import { UpdateCompanyUseCase } from '@/application/use-cases/company/update-company.use-case';
 import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+import { CompanyService } from '@/infrastructure/services/company.service';
 import {
   Body,
   Controller,
@@ -22,7 +23,7 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -42,6 +43,7 @@ export class CompanyController {
     private readonly updateCompanyUseCase: UpdateCompanyUseCase,
     private readonly deleteCompanyUseCase: DeleteCompanyUseCase,
     private readonly listCompaniesUseCase: ListCompaniesUseCase,
+    private readonly service: CompanyService,
   ) {}
 
   @Post()
@@ -95,5 +97,16 @@ export class CompanyController {
   @ApiResponse({ status: 200, description: 'Empresa removida com sucesso.' })
   async delete(@Param('id') id: string) {
     return this.deleteCompanyUseCase.execute(id);
+  }
+
+  @Get()
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Lista todas as empresas' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de empresas retornada com sucesso.',
+  })
+  async list2(@Param('cnpj') cnpj: string) {
+    return this.service.getDataCnpj(cnpj);
   }
 }

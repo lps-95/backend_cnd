@@ -6,8 +6,8 @@ import { ScrapingResult } from '@/domain/interfaces/scraping-result.interface';
 export class ScrapingController {
   constructor(private readonly scrapingService: ScrapingService) {}
 
-  @Get('organs')
-  async getOrganCertificates(): Promise<ScrapingResult[]> {
-    return await this.scrapingService.scrapeOrgans();
-  }
+  // @Get('organs')
+  // async getOrganCertificates(): Promise<ScrapingResult[]> {
+  // return await this.scrapingService.scrapeOrgans();
 }
+// }

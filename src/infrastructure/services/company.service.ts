@@ -7,6 +7,7 @@ import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
+import axios from 'axios';
 
 @Injectable()
 export class CompanyService {
@@ -57,5 +58,14 @@ export class CompanyService {
     }
 
     return company;
+  }
+  async getDataCnpj(cnpj: string) {
+    const resp = await axios.get(
+      `https://www.receitaws.com.br/v1/cnpj/${cnpj}`,
+    );
+
+    console.log('🚀 ~ resp:', resp);
+
+    return resp;
   }
 }
