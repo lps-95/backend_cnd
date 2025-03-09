@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import orgaosList from 'src/application/scraping/organs.json';
-import { filterOrgaos } from '@/application/scraping/filterOrgaos';
 import { CertificateScraper } from '@/application/scraping/configs/certificateScraper';
 import { Logger } from '@/application/scraping/configs/logger';
+import { filterOrgaos } from '@/application/scraping/filterOrgaos';
+import { Injectable } from '@nestjs/common';
+import orgaosList from 'src/application/scraping/organs.json';
 
 @Injectable()
 export class ScrapingService {

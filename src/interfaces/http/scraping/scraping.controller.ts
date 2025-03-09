@@ -1,6 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
-import { ScrapingService } from '@/infrastructure/services/scraping.service';
 import { ScrapingResult } from '@/domain/interfaces/scraping-result.interface';
+import { ScrapingService } from '@/infrastructure/services/scraping.service';
+import { Controller, Get } from '@nestjs/common';
 
 @Controller('scraping')
 export class ScrapingController {
@@ -8,6 +8,6 @@ export class ScrapingController {
 
   @Get('organs')
   async getOrganCertificates(): Promise<ScrapingResult[]> {
-    return await this.scrapingService.scrapeOrgans();
+    return await this.scrapingService.getFilteredOrgaos();
   }
 }
