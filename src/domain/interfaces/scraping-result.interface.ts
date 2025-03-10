@@ -12,3 +12,4 @@ export interface Certificate {
   issuedDate: string;
   validUntil: string;
 }
+
