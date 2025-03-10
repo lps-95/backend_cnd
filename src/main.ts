@@ -5,6 +5,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 import { AppModule } from './app.module';
 import { env } from './config/env';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 dotenv.config();
 
@@ -23,12 +24,13 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
-      transform: true,
+      transform: true, // Converte o payload para o DTO automaticamente
+      transformOptions: { enableImplicitConversion: true }, // Converte implicitamente os valores recebidos
+      validateCustomDecorators: true,
     }),
   );
 
-  // Filtro global de exceções
-  // app.useGlobalFilters(new AllExceptionsFilter()); // Filtro de exceções global
+  app.useGlobalFilters(new AllExceptionsFilter()); // Filtro de exceções global
 
   // Configuração do Swagger
   const swaggerConfig = new DocumentBuilder()

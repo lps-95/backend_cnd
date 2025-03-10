@@ -1,10 +1,11 @@
-import { UpdateUserDTO } from '@/application/dtos/user.dto';
+import { UpdateUserDTO } from '@/application/user/dtos/user.dto';
+import { UserAlreadyExistsException } from '@/application/user/exceptions/user-already-exists-exception';
 import { CreateUserDTO } from '@/domain/interfaces/user.interface';
-import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
 
-import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';
+import { UserNotFoundException } from '@/application/user/exceptions/user-not-found.exception';
 import { User } from '@/domain/entities/user.entity';
-import { IUserRepository } from '@/domain/repositories/user.repository';
+
+import type { IUserRepository } from '@/domain/repositories/user.repository';
 import { UserDomainService } from '@/domain/services/user-domain.service';
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -13,7 +14,8 @@ export class UsersService {
   constructor(
     @Inject('USER_REPOSITORY')
     private readonly userRepository: IUserRepository,
-    private readonly userDomainService: UserDomainService,
+
+    private readonly userDomainService: UserDomainService, // ✅ Corrigido: Garantindo que o serviço esteja sendo injetado corretamente
   ) {}
 
   async createUser(data: CreateUserDTO): Promise<User> {
@@ -21,11 +23,7 @@ export class UsersService {
     if (existingUser) {
       throw new UserAlreadyExistsException();
     }
-    return this.userDomainService.createUser(
-      data.name,
-      data.email,
-      data.password,
-    );
+    return this.userDomainService.createUser(data);
   }
 
   async findByEmail(email: string): Promise<User | null> {

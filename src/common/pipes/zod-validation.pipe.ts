@@ -1,27 +1,26 @@
-// src/common/pipes/zod-validation.pipe.ts
 import {
   ArgumentMetadata,
   BadRequestException,
   Injectable,
+  PipeTransform,
 } from '@nestjs/common';
-import { ZodError } from 'zod';
+import { ZodSchema } from 'zod';
 
 @Injectable()
-export class ZodValidationPipe {
+export class ZodValidationPipe implements PipeTransform {
+  constructor(private schema: ZodSchema<any>) {}
+
   transform(value: any, metadata: ArgumentMetadata) {
-    const { metatype } = metadata;
-    if (metatype && metatype.prototype) {
-      try {
-        const schema = Reflect.getMetadata('zod-schema', metatype);
-        schema.parse(value); // Valida usando o Zod
-        return value;
-      } catch (error) {
-        if (error instanceof ZodError) {
-          throw new BadRequestException(error.errors); // Retorna os erros de validação
-        }
-        throw error;
-      }
+    const result = this.schema.safeParse(value);
+    if (!result.success) {
+      throw new BadRequestException({
+        message: 'Erro de validação',
+        errors: result.error.errors.map((err) => ({
+          path: err.path.join('.'),
+          message: err.message,
+        })),
+      });
     }
-    return value;
+    return result.data;
   }
 }

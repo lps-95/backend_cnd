@@ -1,7 +1,8 @@
 // src/infrastructure/services/auth.service.ts
-import { LoginUserUseCase } from '@/application/use-cases/auth/login-user.use-case';
-import { LogoutUserUseCase } from '@/application/use-cases/auth/logout-user.use-case';
-import { RefreshTokenUseCase } from '@/application/use-cases/auth/refresh-token.use-case';
+import { LoginUserUseCase } from '@/application/auth/use-cases/login-user.use-case';
+import { LogoutUserUseCase } from '@/application/auth/use-cases/logout-user.use-case';
+import { RefreshTokenUseCase } from '@/application/auth/use-cases/refresh-token.use-case';
+
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 

@@ -1,7 +1,7 @@
 // tests/scraping/certificateScraper.spec.ts
 
+import { CertificateScraper } from '@/infrastructure/scraping/configs/certificateScraper';
 import puppeteer from 'puppeteer';
-import { CertificateScraper } from '@/application/scraping/configs/certificateScraper';
 
 jest.mock('puppeteer', () => ({
   launch: jest.fn(),

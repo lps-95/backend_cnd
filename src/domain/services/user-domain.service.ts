@@ -1,7 +1,8 @@
-import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
-import { User } from '@/domain/entities/user.entity';
+import { CreateUserDTO } from '@/application/user/dtos/user.dto';
+import { UserAlreadyExistsException } from '@/application/user/exceptions/user-already-exists-exception';
 import { IUserRepository } from '@/domain/repositories/user.repository';
 import { Inject, Injectable } from '@nestjs/common';
+import type { User } from '../entities/user.entity';
 import { PasswordService } from './password.service';
 
 @Injectable()
@@ -12,23 +13,15 @@ export class UserDomainService {
     private readonly passwordService: PasswordService,
   ) {}
 
-  async createUser(
-    name: string,
-    email: string,
-    password: string,
-  ): Promise<User> {
-    const normalizedEmail = email.toLowerCase();
+  async createUser(data: CreateUserDTO): Promise<User> {
+    const normalizedEmail = data.email.toLowerCase();
     const existingUser = await this.userRepository.findByEmail(normalizedEmail);
     if (existingUser) {
       throw new UserAlreadyExistsException();
     }
 
-    const hashedPassword = await this.passwordService.hashPassword(password);
-    return User.create({
-      name,
-      email: normalizedEmail,
-      passwordHash: hashedPassword,
-    });
+    // Em vez de apenas criar a entidade, chame o repositório para persistir o usuário.
+    return this.userRepository.create(data);
   }
 
   async validatePassword(user: User, password: string): Promise<boolean> {

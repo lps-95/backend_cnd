@@ -1,4 +1,4 @@
-import { CreateUserDTO } from '@/application/dtos/user.dto';
+import { CreateUserDTO } from '@/application/user/dtos/user.dto';
 import { User } from '@/domain/entities/user.entity';
 
 export interface IUserReadRepository {

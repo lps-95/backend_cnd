@@ -1,9 +1,9 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { CreateCompanyUseCase } from '@/application/use-cases/company/create-company.use-case';
-import { InMemoryCompanyRepository } from '@/tests/repositories/in-memory/in-memory-company.repository';
-import { CreateCompanyDTO } from '@/application/dtos/company.dto';
+import { CreateCompanyDTO } from '@/application/company/dtos/company.dto';
+import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
 import { Company } from '@/domain/entities/company.entity';
+import { InMemoryCompanyRepository } from '@/infrastructure/database/in-memory/in-memory-company.repository';
 import { EmployeeService } from '@/infrastructure/services/employee.service';
+import { Test, TestingModule } from '@nestjs/testing';
 
 describe('CreateCompanyUseCase', () => {
   let createCompanyUseCase: CreateCompanyUseCase;

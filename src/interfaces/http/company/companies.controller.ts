@@ -2,13 +2,13 @@
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
-import { CreateCompanyUseCase } from '@/application/use-cases/company/create-company.use-case';
-import { DeleteCompanyUseCase } from '@/application/use-cases/company/delete-company.use-case';
-import { GetCompanyUseCase } from '@/application/use-cases/company/get-company.use-case';
-import { ListCompaniesUseCase } from '@/application/use-cases/company/list-companies.use-case';
-import { UpdateCompanyUseCase } from '@/application/use-cases/company/update-company.use-case';
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+} from '@/application/company/dtos/company.dto';
+import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
+import { DeleteCompanyUseCase } from '@/application/company/use-cases/delete-company.use-case';
+import { GetCompanyUseCase } from '@/application/company/use-cases/get-company.use-case';
+import { ListCompaniesUseCase } from '@/application/company/use-cases/list-companies.use-case';
+import { UpdateCompanyUseCase } from '@/application/company/use-cases/update-company.use-case';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 import { CompanyService } from '@/infrastructure/services/company.service';
 import {
   Body,
@@ -23,7 +23,7 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 interface AuthenticatedRequest extends Request {
   user: {

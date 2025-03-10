@@ -1,6 +1,6 @@
 import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
+import { InMemoryCndConsultationRepository } from '@/infrastructure/database/in-memory/in-memory-cnd-consultation.repository';
 import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
-import { InMemoryCndConsultationRepository } from '@/tests/repositories/in-memory/in-memory-cnd-consultation.repository';
 import { randomUUID } from 'crypto'; // Para gerar UUID
 
 describe('CndConsultationService', () => {

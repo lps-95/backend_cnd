@@ -1,12 +1,12 @@
-import { CertificateScraper } from '@/application/scraping/configs/certificateScraper';
-import { Logger } from '@/application/scraping/configs/logger';
-import { filterOrgaos } from '@/application/scraping/filterOrgaos';
 import {
   Certificate,
   Orgao,
 } from '@/domain/interfaces/scraping-result.interface';
+import { CertificateScraper } from '@/infrastructure/scraping/configs/certificateScraper';
+import { Logger } from '@/infrastructure/scraping/configs/logger';
+import { filterOrgaos } from '@/infrastructure/scraping/filterOrgaos';
 import { Injectable } from '@nestjs/common';
-import orgaosList from 'src/application/scraping/organs.json';
+import orgaosList from '../../../prisma/organs.json';
 
 @Injectable()
 export class ScrapingService {

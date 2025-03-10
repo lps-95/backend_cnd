@@ -76,12 +76,15 @@ model RefreshToken {
 model Organ {
   id              String            @id @default(uuid())
   name            String
-  url             String
+  url             String?
   created_at      DateTime          @default(now())
   updated_at      DateTime          @updatedAt
   city            String?
   state           String?
-  integrationType String
+  certificate     String
+  robot           Boolean
+  type            String
+  integrationType IntegrationType   @default(API)
   CndConsultation CndConsultation[]
 
   @@map("organs")

@@ -1,7 +1,7 @@
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
+} from '@/application/company/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';

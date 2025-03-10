@@ -1,5 +1,5 @@
 // src/interfaces/http/organ/organ.controller.ts
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 
 import { OrganService } from '@/infrastructure/services/organ.service';
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';

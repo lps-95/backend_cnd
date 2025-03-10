@@ -1,9 +1,9 @@
 // src/modules/company/company.module.ts
-import { CreateCompanyUseCase } from '@/application/use-cases/company/create-company.use-case';
-import { DeleteCompanyUseCase } from '@/application/use-cases/company/delete-company.use-case';
-import { GetCompanyUseCase } from '@/application/use-cases/company/get-company.use-case';
-import { ListCompaniesUseCase } from '@/application/use-cases/company/list-companies.use-case';
-import { UpdateCompanyUseCase } from '@/application/use-cases/company/update-company.use-case';
+import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
+import { DeleteCompanyUseCase } from '@/application/company/use-cases/delete-company.use-case';
+import { GetCompanyUseCase } from '@/application/company/use-cases/get-company.use-case';
+import { ListCompaniesUseCase } from '@/application/company/use-cases/list-companies.use-case';
+import { UpdateCompanyUseCase } from '@/application/company/use-cases/update-company.use-case';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
 import { EmployeeService } from '@/infrastructure/services/employee.service';
 import { CompanyController } from '@/interfaces/http/company/companies.controller';

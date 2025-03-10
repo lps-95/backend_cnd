@@ -1,11 +1,18 @@
-import { CreateUserDTO, UpdateUserDTO } from '@/application/dtos/user.dto';
-import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
-import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-case';
-import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
-import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
-import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
-import type { UserRole } from '@/domain/entities/employee.entity';
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+import { CreateUserDTO, UpdateUserDTO } from '@/application/user/dtos/user.dto';
+import {
+  createUserSchema,
+  updateUserSchema,
+} from '@/application/user/schemas/user.schema';
+import { CreateUserUseCase } from '@/application/user/use-cases/create-user.use-case';
+import { DeleteUserUseCase } from '@/application/user/use-cases/delete-user.use-case';
+import { GetUserProfileUseCase } from '@/application/user/use-cases/get-user-profile.use-case';
+import { ListUsersUseCase } from '@/application/user/use-cases/list-users.use-case';
+import { UpdateUserProfileUseCase } from '@/application/user/use-cases/update-user-profile.use-case';
+import { UserAlreadyExistsFilter } from '@/common/filters/user-already-exists-exceptions.filter';
+import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
+
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+
 import {
   Body,
   Controller,
@@ -18,19 +25,8 @@ import {
   UseFilters,
   UseGuards,
   UsePipes,
-  ValidationPipe,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Request } from 'express';
-import { UserAlreadyExistsFilter } from '@/application/exceptions/filters/user-already-exists-exceptions.filter';
-
-interface AuthenticatedRequest extends Request {
-  user: {
-    id: string;
-    email: string;
-    employees: { companyId: string; role: UserRole }[];
-  };
-}
 
 @ApiTags('Users')
 @Controller('users')
@@ -49,8 +45,9 @@ export class UsersController {
   @UseFilters(UserAlreadyExistsFilter)
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ZodValidationPipe(createUserSchema)) // Certifique-se de que está sendo aplicado corretamente
   async createUser(@Body() data: CreateUserDTO) {
+    console.log('Dados Recebidos:', data); // Debug
     return this.createUserUseCase.execute(data);
   }
 
@@ -74,22 +71,19 @@ export class UsersController {
     description: 'Perfil do usuário retornado com sucesso.',
   })
   @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
-  async getProfile(@Req() request: AuthenticatedRequest) {
-    return this.getUserProfileUseCase.execute(request.user.id);
+  async getProfile(@Req() req) {
+    return this.getUserProfileUseCase.execute(req.user.id);
   }
 
   @Patch('profile')
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ZodValidationPipe(updateUserSchema))
   @ApiOperation({ summary: 'Atualiza o perfil do usuário (exceto o e-mail)' })
   @ApiBody({ type: UpdateUserDTO })
   @ApiResponse({ status: 200, description: 'Perfil atualizado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
-  async updateProfile(
-    @Req() request: AuthenticatedRequest,
-    @Body() data: UpdateUserDTO,
-  ) {
-    return this.updateUserProfileUseCase.execute(request.user.id, data);
+  async updateProfile(@Req() req, @Body() data: UpdateUserDTO) {
+    return this.updateUserProfileUseCase.execute(req.user.id, data);
   }
 
   @Delete(':id')

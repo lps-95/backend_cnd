@@ -1,4 +1,4 @@
-import type { CndJobData } from '@/domain/services/cnd-job-data.interface';
+import type { CndJobData } from '@/domain/interfaces/cnd-job-data.interface';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosResponse } from 'axios';

@@ -4,7 +4,7 @@
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
+} from '@/application/company/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
 import { CNPJ } from '@/domain/value-objects/cnpj.vo';

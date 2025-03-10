@@ -1,7 +1,7 @@
 // src/tests/use-case-tests/create-employee.use-case.spec.ts
-import { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
+import { CreateEmployeeUseCase } from '@/application/employee/use-cases/create-employee.use-case';
 import { UserRole } from '@/domain/entities/employee.entity';
-import { InMemoryEmployeeRepository } from '@/tests/repositories/in-memory/in-memory-employee.repository';
+import { InMemoryEmployeeRepository } from '@/infrastructure/database/in-memory/in-memory-employee.repository';
 import { ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 

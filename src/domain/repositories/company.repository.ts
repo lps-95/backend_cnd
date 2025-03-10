@@ -2,7 +2,7 @@
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
+} from '@/application/company/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 
 export interface ICompanyRepository {

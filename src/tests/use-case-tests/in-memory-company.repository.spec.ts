@@ -1,6 +1,6 @@
 // src/tests/repositories/in-memory/in-memory-company.repository.spec.ts
-import { CreateCompanyDTO } from '@/application/dtos/company.dto';
-import { InMemoryCompanyRepository } from '@/tests/repositories/in-memory/in-memory-company.repository';
+import { CreateCompanyDTO } from '@/application/company/dtos/company.dto';
+import { InMemoryCompanyRepository } from '@/infrastructure/database/in-memory/in-memory-company.repository';
 
 describe('InMemoryCompanyRepository', () => {
   let repository: InMemoryCompanyRepository;

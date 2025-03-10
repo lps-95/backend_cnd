@@ -8,9 +8,11 @@ export class PrismaService
 {
   async onModuleInit() {
     await this.$connect();
+    console.log('🚀 Prisma conectado ao banco de dados.');
   }
 
   async onModuleDestroy() {
     await this.$disconnect();
+    console.log('🛑 Prisma desconectado.');
   }
 }

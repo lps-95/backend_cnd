@@ -1,12 +1,10 @@
-import {
-  CreateEmployeeDTO,
-  UpdateEmployeeDTO,
-} from '@/application/dtos/employee.dto';
-import { CreateEmployeeUseCase } from '@/application/use-cases/employee/create-employee.use-case';
-import { ListEmployeesUseCase } from '@/application/use-cases/employee/list-employees.use-case';
-import { DeleteEmployeeUseCase } from '@/application/use-cases/employee/remove-employee.use-case';
-import { UpdateEmployeeRoleUseCase } from '@/application/use-cases/employee/update-employee-role.use-case';
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+
+import type { CreateEmployeeDTO, UpdateEmployeeDTO } from '@/application/employee/dtos/employee.dto';
+import { CreateEmployeeUseCase } from '@/application/employee/use-cases/create-employee.use-case';
+import { ListEmployeesUseCase } from '@/application/employee/use-cases/list-employees.use-case';
+import { DeleteEmployeeUseCase } from '@/application/employee/use-cases/remove-employee.use-case';
+import { UpdateEmployeeRoleUseCase } from '@/application/employee/use-cases/update-employee-role.use-case';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 import {
   Body,
   Controller,

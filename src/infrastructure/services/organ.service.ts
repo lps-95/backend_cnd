@@ -5,15 +5,15 @@ import {
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import axios from 'axios';
-import puppeteer, { Browser, Page } from 'puppeteer';
 import PDFKit from 'pdfkit';
+import puppeteer, { Browser, Page } from 'puppeteer';
 
 @Injectable()
 export class OrganService {
   constructor(private readonly prisma: PrismaService) {}
 
   async search(filter: { name?: string }) {
-    return  this.prisma.organ.findMany({
+    return this.prisma.organ.findMany({
       where: {
         name: {
           contains: filter.name,
@@ -36,9 +36,9 @@ export class OrganService {
     }
 
     if (organ.integrationType === 'SCRAPING') {
-      return this.scrapeAndGeneratePdf(organ.url, cnpj);
+      return this.scrapeAndGeneratePdf(organ.url ?? '', cnpj);
     } else if (organ.integrationType === 'API') {
-      return this.callApi(organ.url, cnpj);
+      return this.callApi(organ.url ?? '', cnpj);
     } else {
       throw new InternalServerErrorException(
         'Tipo de integração desconhecido.',

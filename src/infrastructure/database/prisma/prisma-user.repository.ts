@@ -1,4 +1,4 @@
-import { CreateUserDTO } from '@/application/dtos/user.dto';
+import { CreateUserDTO } from '@/application/user/dtos/user.dto';
 import { User } from '@/domain/entities/user.entity';
 import { IUserRepository } from '@/domain/repositories/user.repository';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
@@ -9,75 +9,92 @@ import { hash } from 'bcryptjs';
 export class PrismaUserRepository implements IUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Função que converte o objeto retornado pelo Prisma para a entidade User
+  private mapPrismaUserToEntity(prismaUser: any): User {
+    return User.create({
+      id: prismaUser.id,
+      name: prismaUser.name,
+      email: prismaUser.email,
+      passwordHash: prismaUser.password_hash, // Mapeamento para camelCase
+      avatarUrl: prismaUser.avatar_url,
+      createdAt: prismaUser.created_at,
+      updatedAt: prismaUser.updated_at,
+      deletedAt: prismaUser.deleted_at,
+    });
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     const user = await this.prisma.user.findFirst({
       where: { email, deleted_at: null },
     });
-    return user
-      ? User.create({ ...user, passwordHash: user.password_hash })
-      : null;
+    return user ? this.mapPrismaUserToEntity(user) : null;
   }
 
   async findById(id: string): Promise<User | null> {
     const user = await this.prisma.user.findUnique({
       where: { id, deleted_at: null },
     });
-    return user
-      ? User.create({ ...user, passwordHash: user.password_hash })
-      : null;
+    return user ? this.mapPrismaUserToEntity(user) : null;
   }
 
   async findAll(): Promise<User[]> {
     const users = await this.prisma.user.findMany({
       where: { deleted_at: null },
     });
-    return users.map((user) =>
-      User.create({ ...user, passwordHash: user.password_hash }),
-    );
+    return users.map((user) => this.mapPrismaUserToEntity(user));
   }
 
   async save(user: User): Promise<User> {
-    await this.prisma.user.update({
+    const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
-      data: { ...user, password_hash: user.passwordHash },
+      data: {
+        name: user.name,
+        avatar_url: user.avatarUrl,
+        updated_at: new Date(),
+      },
     });
-    return user;
+    return this.mapPrismaUserToEntity(updatedUser);
   }
 
   async create(data: CreateUserDTO): Promise<User> {
+    console.log('🔍 Recebendo dados para criar usuário:', data);
+
+    // Gera o hash da senha
     const hashedPassword = await hash(data.password, 10);
-    const user = User.create({ ...data, passwordHash: hashedPassword });
+
+    // Cria o usuário no banco usando o Prisma
     const createdUser = await this.prisma.user.create({
-      data: { ...user, password_hash: user.passwordHash },
+      data: {
+        name: data.name,
+        email: data.email,
+        password_hash: hashedPassword,
+      },
     });
-    return User.create({
-      ...createdUser,
-      passwordHash: createdUser.password_hash,
-    });
+
+    console.log('✅ Usuário salvo no banco:', createdUser);
+
+    return this.mapPrismaUserToEntity(createdUser);
   }
 
   async update(userId: string, data: Partial<User>): Promise<User> {
     const updatedUser = await this.prisma.user.update({
       where: { id: userId },
-      data,
+      data: {
+        name: data.name,
+        avatar_url: data.avatarUrl,
+        updated_at: new Date(),
+      },
     });
-    return User.create({
-      ...updatedUser,
-      passwordHash: updatedUser.password_hash,
-    });
+    return this.mapPrismaUserToEntity(updatedUser);
   }
 
   async delete(userId: string): Promise<User> {
     const user = await this.findById(userId);
     if (!user) throw new Error('Usuário não encontrado.');
-    await this.prisma.user.update({
+    const deletedUser = await this.prisma.user.update({
       where: { id: userId },
       data: { deleted_at: new Date() },
     });
-    return User.create({
-      ...user,
-      deletedAt: new Date(),
-      passwordHash: user.passwordHash,
-    });
+    return this.mapPrismaUserToEntity(deletedUser);
   }
 }

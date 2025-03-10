@@ -1,9 +1,9 @@
-import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';
-import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
+import { UserNotFoundException } from '@/application/user/exceptions/user-not-found.exception';
+import { GetUserProfileUseCase } from '@/application/user/use-cases/get-user-profile.use-case';
 import { User } from '@/domain/entities/user.entity';
 import { IUserRepository } from '@/domain/repositories/user.repository';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InMemoryUserRepository } from '../repositories/in-memory/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../infrastructure/database/in-memory/in-memory-user.repository';
 
 describe('GetUserProfileUseCase', () => {
   let getUserProfileUseCase: GetUserProfileUseCase;

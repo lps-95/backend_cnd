@@ -7,10 +7,7 @@ export class PasswordService {
     return hash(password, 10);
   }
 
-  async comparePassword(
-    password: string,
-    hashedPassword: string,
-  ): Promise<boolean> {
-    return compare(password, hashedPassword);
+  async comparePassword(password: string, hash: string): Promise<boolean> {
+    return compare(password, hash);
   }
 }

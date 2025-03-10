@@ -1,5 +1,5 @@
-import { CreateUserDTO } from '@/domain/interfaces/user.interface';
 import { User } from '@/domain/entities/user.entity';
+import { CreateUserDTO } from '@/domain/interfaces/user.interface';
 import { faker } from '@faker-js/faker';
 import { hash } from 'bcryptjs';
 
@@ -12,7 +12,7 @@ export class UserFactory {
       id: faker.string.uuid(),
       name: 'John Doe',
       email: 'john.doe@example.com',
-      passwordHash: 'password123', // Exemplo; o hash normalmente é gerado pelo domínio
+      passwordHash: 'password123', // Exemplo; em produção, esse valor deve ser gerado pelo PasswordService
       avatarUrl: 'https://example.com/avatar.jpg',
       createdAt: new Date(),
       updatedAt: new Date(),

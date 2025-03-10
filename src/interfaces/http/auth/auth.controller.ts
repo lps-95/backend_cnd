@@ -1,7 +1,7 @@
 // src/interfaces/http/auth/auth.controller.ts
-import { LoginUserDTO } from '@/application/dtos/login-user.dto';
-import { RefreshTokenDTO } from '@/application/dtos/refresh-token.dto';
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+import { LoginUserDTO } from '@/application/auth/dtos/login-user.dto';
+import { RefreshTokenDTO } from '@/application/auth/dtos/refresh-token.dto';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 import { AuthService } from '@/infrastructure/services/auth.service';
 import {
   Body,
@@ -20,7 +20,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('login')
-  @ApiOperation({ summary: 'Realiza o login do usuário' })
+  @ApiOperation({ summary: 'Autentica um usuário e retorna um token JWT' })
   @ApiResponse({ status: 200, description: 'Usuário autenticado com sucesso.' })
   @ApiResponse({ status: 401, description: 'Credenciais inválidas.' })
   @ApiBody({ type: LoginUserDTO })

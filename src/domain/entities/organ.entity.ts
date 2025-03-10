@@ -1,4 +1,3 @@
-// src/domain/entities/organ.entity.ts
 export class Organ {
   constructor(
     public readonly id: string,
@@ -7,8 +6,11 @@ export class Organ {
     public readonly integrationType: 'API' | 'SCRAPING',
     public readonly createdAt: Date,
     public readonly updatedAt: Date,
-    public readonly state?: string, // Novo campo
-    public readonly city?: string, // Novo campo
+    public readonly city?: string | null,
+    public readonly state?: string | null,
+    public readonly certificate?: string | null,
+    public readonly type?: string | null,
+    public readonly robot?: boolean | null,
   ) {}
 
   static create(
@@ -18,8 +20,11 @@ export class Organ {
     integrationType: 'API' | 'SCRAPING',
     createdAt: Date,
     updatedAt: Date,
-    state?: string,
-    city?: string,
+    city?: string | null,
+    state?: string | null,
+    certificate?: string | null,
+    type?: string | null,
+    robot?: boolean | null,
   ): Organ {
     return new Organ(
       id,
@@ -28,8 +33,11 @@ export class Organ {
       integrationType,
       createdAt,
       updatedAt,
-      state,
       city,
+      state,
+      certificate,
+      type,
+      robot,
     );
   }
 }

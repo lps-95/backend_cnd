@@ -1,7 +1,7 @@
-import {
+import type {
   CreateEmployeeDTO,
   UpdateEmployeeDTO,
-} from '@/application/dtos/employee.dto';
+} from '@/application/employee/dtos/employee.dto';
 import { Employee, type UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';

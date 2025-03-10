@@ -1,6 +1,6 @@
 // src/tests/repositories/in-memory/in-memory-employee.repository.spec.ts
 import { Employee, UserRole } from '@/domain/entities/employee.entity';
-import { InMemoryEmployeeRepository } from '@/tests/repositories/in-memory/in-memory-employee.repository';
+import { InMemoryEmployeeRepository } from '@/infrastructure/database/in-memory/in-memory-employee.repository';
 
 describe('InMemoryEmployeeRepository', () => {
   let repository: InMemoryEmployeeRepository;

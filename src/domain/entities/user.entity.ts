@@ -58,7 +58,7 @@ export class User {
       id: props.id ?? randomUUID(),
       name: props.name,
       email: props.email.toLowerCase(),
-      passwordHash: User.hashPassword(props.passwordHash),
+      passwordHash: props.passwordHash,
       avatarUrl: props.avatarUrl ?? null,
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),

@@ -1,14 +1,15 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/unbound-method */
 // src/tests/use-case-tests/login-user.use-case.spec.ts
-import { InvalidCredentialsException } from '@/application/exceptions/auth/invalid-credentials.exception';
-import { LoginUserUseCase } from '@/application/use-cases/auth/login-user.use-case';
+import { LoginUserUseCase } from '@/application/auth/use-cases/login-user.use-case';
+
+import { InvalidCredentialsException } from '@/application/auth/exceptions/invalid-credentials.exception';
 import { UserDomainService } from '@/domain/services/user-domain.service';
 import { UsersService } from '@/infrastructure/services/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
+import { InMemoryUserRepository } from '../../infrastructure/database/in-memory/in-memory-user.repository';
 import { UserFactory } from '../factories/user-factory';
-import { InMemoryUserRepository } from '../repositories/in-memory/in-memory-user.repository';
 
 describe('LoginUserUseCase', () => {
   let loginUserUseCase: LoginUserUseCase;
