@@ -1,3 +1,4 @@
+/* eslint-disable linebreak-style */
 import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
 import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-case';
 import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';

@@ -8,6 +8,7 @@ import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma
 import { EmployeeService } from '@/infrastructure/services/employee.service';
 import { CompanyController } from '@/interfaces/http/company/companies.controller';
 
+import { CompanyService } from '@/infrastructure/services/company.service';
 import { Module } from '@nestjs/common';
 import { EmployeeModule } from '../employee/employee.module';
 
@@ -21,6 +22,7 @@ import { EmployeeModule } from '../employee/employee.module';
     DeleteCompanyUseCase,
     ListCompaniesUseCase,
     EmployeeService,
+    CompanyService,
     {
       provide: 'COMPANY_REPOSITORY',
       useClass: PrismaCompanyRepository, // ou useInMemoryCompanyRepository em testes
@@ -33,6 +35,8 @@ import { EmployeeModule } from '../employee/employee.module';
     UpdateCompanyUseCase,
     DeleteCompanyUseCase,
     ListCompaniesUseCase,
+    CompanyService,
+    EmployeeService,
     { provide: 'COMPANY_REPOSITORY', useClass: PrismaCompanyRepository },
   ],
 })

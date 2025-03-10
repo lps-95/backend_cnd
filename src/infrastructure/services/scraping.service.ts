@@ -1,26 +1,30 @@
 import { CertificateScraper } from '@/application/scraping/configs/certificateScraper';
 import { Logger } from '@/application/scraping/configs/logger';
 import { filterOrgaos } from '@/application/scraping/filterOrgaos';
+import {
+  Certificate,
+  Orgao,
+} from '@/domain/interfaces/scraping-result.interface';
 import { Injectable } from '@nestjs/common';
 import orgaosList from 'src/application/scraping/organs.json';
 
 @Injectable()
 export class ScrapingService {
-  getFilteredOrgaos(): any[] {
-    return filterOrgaos(orgaosList);
+  getFilteredOrgaos(): Orgao[] {
+    return filterOrgaos(orgaosList) as Orgao[];
   }
 
-  async scrapeCertificates(organName: string): Promise<any[]> {
-    // Encontre o órgão com base no nome
+  async scrapeCertificates(organName: string): Promise<Certificate[]> {
     const orgao = orgaosList.find(
       (o) => o.name.toLowerCase() === organName.toLowerCase(),
-    );
+    ) as Orgao;
+
     if (!orgao) {
-      throw new Error('Órgão não encontrado');
+      throw new Error(`Órgão "${organName}" não encontrado`);
     }
 
-    // Configure a URL e os seletores; se tiver dados específicos, você pode usá-los aqui.
-    const url = 'https://exemplo.com/' + encodeURIComponent(orgao.name);
+    const url = `https://exemplo.com/${encodeURIComponent(orgao.name)}`;
+
     const selectors = {
       tableRows: '.certificates-table tbody tr',
       certificateNumber: 'td:nth-child(1)',
@@ -29,8 +33,9 @@ export class ScrapingService {
     };
 
     const scraper = new CertificateScraper({ url, selectors });
+
     try {
-      const certificates = await scraper.scrapeCertificates();
+      const certificates: Certificate[] = await scraper.scrapeCertificates();
       Logger.log(`Certidões para ${orgao.name}:`, certificates);
       return certificates;
     } catch (error) {

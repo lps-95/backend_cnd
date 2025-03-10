@@ -1,7 +1,6 @@
 # trhee
 
 src/
-├─ app.module.ts
 ├─ application/
 │  ├─ @types/
 │  │  ├─ express.d.ts
@@ -22,7 +21,6 @@ src/
 │  │  │  ├─ authentication-failed.exception.ts
 │  │  │  ├─ invalid-credentials.exception.ts
 │  │  │  └─ invalid-token.exception.ts
-│  │  ├─ base.exception.ts
 │  │  ├─ cnd-consultation/
 │  │  │  ├─ cnd-consultation-already-processed.exception.ts
 │  │  │  └─ cnd-consultation-not-found.exception.ts
@@ -42,11 +40,12 @@ src/
 │  │  │  ├─ company-not-found.filter.ts
 │  │  │  ├─ employee-not-found.filter.ts
 │  │  │  └─ user-already-exists-exceptions.filter.ts
-│  │  ├─ prisma-error.exception.ts
-│  │  └─ user/
-│  │     ├─ email-conflict.exception.ts
-│  │     ├─ user-already-exists-exception.ts
-│  │     └─ user-not-found.exception.ts
+│  │  ├─ user/
+│  │  │  ├─ email-conflict.exception.ts
+│  │  │  ├─ user-already-exists-exception.ts
+│  │  │  └─ user-not-found.exception.ts
+│  │  ├─ base.exception.ts
+│  │  └─ prisma-error.exception.ts
 │  ├─ schemas/
 │  │  ├─ cnd-consultation.schema.ts
 │  │  ├─ company.schema.ts
@@ -84,18 +83,18 @@ src/
 │     │  ├─ list-employees.use-case.ts
 │     │  ├─ remove-employee.use-case.ts
 │     │  └─ update-employee-role.use-case.ts
-│     ├─ index.ts
-│     └─ user/
-│        ├─ create-user.use-case.ts
-│        ├─ delete-user.use-case.ts
-│        ├─ get-user-profile.use-case.ts
-│        ├─ list-users.use-case.ts
-│        └─ update-user-profile.use-case.ts
+│     ├─ user/
+│     │  ├─ create-user.use-case.ts
+│     │  ├─ delete-user.use-case.ts
+│     │  ├─ get-user-profile.use-case.ts
+│     │  ├─ list-users.use-case.ts
+│     │  └─ update-user-profile.use-case.ts
+│     └─ index.ts
 ├─ common/
-│  ├─ logger.ts
-│  └─ pipes/
-│     ├─ parse-int.pipe.ts
-│     └─ zod-validation.pipe.ts
+│  ├─ pipes/
+│  │  ├─ parse-int.pipe.ts
+│  │  └─ zod-validation.pipe.ts
+│  └─ logger.ts
 ├─ config/
 │  ├─ env.ts
 │  └─ jwt.config.ts
@@ -135,12 +134,11 @@ src/
 │  │  ├─ decorators/
 │  │  │  ├─ permissions.decorator.ts
 │  │  │  └─ role.decorator.ts
-│  │  ├─ permissions.ts
-│  │  └─ strategies/
-│  │     ├─ google.strategy.ts
-│  │     └─ local.strategy.ts
+│  │  ├─ strategies/
+│  │  │  ├─ google.strategy.ts
+│  │  │  └─ local.strategy.ts
+│  │  └─ permissions.ts
 │  ├─ database/
-│  │  ├─ infra.modules.ts
 │  │  ├─ prisma/
 │  │  │  ├─ prisma-cnd-consultation.repository.ts
 │  │  │  ├─ prisma-company.repository.ts
@@ -148,6 +146,7 @@ src/
 │  │  │  ├─ prisma-organ.repository.ts
 │  │  │  ├─ prisma-refresh-token.repository.ts
 │  │  │  └─ prisma-user.repository.ts
+│  │  ├─ infra.modules.ts
 │  │  ├─ prisma.module.ts
 │  │  └─ prisma.service.ts
 │  ├─ guards/
@@ -186,7 +185,6 @@ src/
 │     ├─ user.service.ts
 │     └─ web-scraper.service.ts
 ├─ interfaces/
-│  ├─ graphql/
 │  └─ http/
 │     ├─ auth/
 │     │  ├─ auth.controller.ts
@@ -203,7 +201,6 @@ src/
 │     │  └─ scraping.controller.ts
 │     └─ user/
 │        └─ user.controller.ts
-├─ main.ts
 ├─ queues/
 │  └─ cnd.queue.ts
 ├─ scripts/
@@ -222,19 +219,21 @@ src/
 │  │     ├─ in-memory-employee.repository.ts
 │  │     ├─ in-memory-organ.repository.ts
 │  │     └─ in-memory-user.repository.ts
-│  ├─ setup.ts
-│  └─ use-case-tests/
-│     ├─ certificateScraper.spec.ts
-│     ├─ cnd-consultation.use-case.spec.ts
-│     ├─ create-company.use-case.spec.ts
-│     ├─ create-employee.use-case.spec.ts
-│     ├─ create-user.use-case.spec.ts
-│     ├─ get-user-profile.use-case.spec.ts
-│     ├─ in-memory-company.repository.spec.ts
-│     ├─ in-memory-employee.repository.spec.ts
-│     ├─ login-user.use-case.spec.ts
-│     ├─ logout-user.use-case.spec.ts
-│     ├─ organ.service.spec.ts
-│     └─ update-user.use-case.spec.ts
-└─ workers/
-   └─ cnd.worker.ts
+│  ├─ use-case-tests/
+│  │  ├─ certificateScraper.spec.ts
+│  │  ├─ cnd-consultation.use-case.spec.ts
+│  │  ├─ create-company.use-case.spec.ts
+│  │  ├─ create-employee.use-case.spec.ts
+│  │  ├─ create-user.use-case.spec.ts
+│  │  ├─ get-user-profile.use-case.spec.ts
+│  │  ├─ in-memory-company.repository.spec.ts
+│  │  ├─ in-memory-employee.repository.spec.ts
+│  │  ├─ login-user.use-case.spec.ts
+│  │  ├─ logout-user.use-case.spec.ts
+│  │  ├─ organ.service.spec.ts
+│  │  └─ update-user.use-case.spec.ts
+│  └─ setup.ts
+├─ workers/
+│  └─ cnd.worker.ts
+├─ app.module.ts
+└─ main.ts

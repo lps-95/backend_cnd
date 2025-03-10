@@ -13,7 +13,7 @@ export class OrganService {
   constructor(private readonly prisma: PrismaService) {}
 
   async search(filter: { name?: string }) {
-    return this.prisma.organ.findMany({
+    return  this.prisma.organ.findMany({
       where: {
         name: {
           contains: filter.name,
