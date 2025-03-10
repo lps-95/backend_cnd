@@ -1,15 +1,3 @@
-// src/interfaces/http/company/company.controller.ts
-import {
-  CreateCompanyDTO,
-  UpdateCompanyDTO,
-} from '@/application/company/dtos/company.dto';
-import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
-import { DeleteCompanyUseCase } from '@/application/company/use-cases/delete-company.use-case';
-import { GetCompanyUseCase } from '@/application/company/use-cases/get-company.use-case';
-import { ListCompaniesUseCase } from '@/application/company/use-cases/list-companies.use-case';
-import { UpdateCompanyUseCase } from '@/application/company/use-cases/update-company.use-case';
-import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
-import { CompanyService } from '@/infrastructure/services/company.service';
 import {
   Body,
   Controller,
@@ -24,12 +12,27 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
+
+import {
+  CreateCompanyDTO,
+  UpdateCompanyDTO,
+} from '@/application/company/dtos/company.dto';
+
+import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
+import { DeleteCompanyUseCase } from '@/application/company/use-cases/delete-company.use-case';
+import { GetCompanyUseCase } from '@/application/company/use-cases/get-company.use-case';
+import { ListCompaniesUseCase } from '@/application/company/use-cases/list-companies.use-case';
+import { UpdateCompanyUseCase } from '@/application/company/use-cases/update-company.use-case';
+import type { UserRole } from '@/domain/entities/employee.entity';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+import { CompanyService } from '@/infrastructure/services/company.service';
 
 interface AuthenticatedRequest extends Request {
   user: {
     id: string;
     email: string;
-    // outros campos, se necessário
+    employees: { companyId: string; role: UserRole }[];
   };
 }
 
@@ -58,6 +61,18 @@ export class CompanyController {
   ) {
     const creatorUserId = req.user.id;
     return this.createCompanyUseCase.execute(data, creatorUserId);
+  }
+
+  // Colocamos essa rota antes para evitar conflitos com @Get(':id')
+  @Get('cnpj/:cnpj')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Busca dados de um CNPJ' })
+  @ApiResponse({
+    status: 200,
+    description: 'Dados do CNPJ retornados com sucesso.',
+  })
+  async getDataByCnpj(@Param('cnpj') cnpj: string) {
+    return this.service.getDataCnpj(cnpj);
   }
 
   @Get()
@@ -97,16 +112,5 @@ export class CompanyController {
   @ApiResponse({ status: 200, description: 'Empresa removida com sucesso.' })
   async delete(@Param('id') id: string) {
     return this.deleteCompanyUseCase.execute(id);
-  }
-
-  @Get()
-  @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Lista todas as empresas' })
-  @ApiResponse({
-    status: 200,
-    description: 'Lista de empresas retornada com sucesso.',
-  })
-  async list2(@Param('cnpj') cnpj: string) {
-    return this.service.getDataCnpj(cnpj);
   }
 }

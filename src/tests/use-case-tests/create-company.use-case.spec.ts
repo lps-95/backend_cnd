@@ -2,7 +2,6 @@ import { CreateCompanyDTO } from '@/application/company/dtos/company.dto';
 import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
 import { Company } from '@/domain/entities/company.entity';
 import { InMemoryCompanyRepository } from '@/infrastructure/database/in-memory/in-memory-company.repository';
-import { EmployeeService } from '@/infrastructure/services/employee.service';
 import { Test, TestingModule } from '@nestjs/testing';
 
 describe('CreateCompanyUseCase', () => {
@@ -20,7 +19,7 @@ describe('CreateCompanyUseCase', () => {
       providers: [
         CreateCompanyUseCase,
         { provide: 'COMPANY_REPOSITORY', useValue: companyRepository },
-        { provide: EmployeeService, useValue: employeeServiceStub },
+        { provide: 'EMPLOYEE_REPOSITORY', useValue: employeeServiceStub },
       ],
     }).compile();
 

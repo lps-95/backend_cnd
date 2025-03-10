@@ -19,6 +19,7 @@ export class CreateCompanyUseCase {
   constructor(
     @Inject('COMPANY_REPOSITORY')
     private readonly companyRepository: ICompanyRepository,
+    @Inject('EMPLOYEE_REPOSITORY')
     private readonly employeeService: EmployeeService,
   ) {}
 
