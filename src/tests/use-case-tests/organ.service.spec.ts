@@ -2,14 +2,15 @@
 // src/tests/use-case-tests/organ.service.spec.ts
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { OrganService } from '@/infrastructure/services/organ.service';
+import { RedisService } from '@/infrastructure/services/redis.service';
 import { Test, TestingModule } from '@nestjs/testing';
 
-// Definimos uma interfaces mínima para os métodos que usaremos do delegate de órgão.
+// Define uma interface mínima para os métodos que usaremos do delegate de órgão.
 interface MinimalOrganDelegate {
   findMany: jest.Mock;
 }
 
-// Criamos um fake para o prisma.organ com os métodos necessários.
+// Crie um fake para o prisma.organ com os métodos necessários.
 const fakeOrganDelegate: MinimalOrganDelegate = {
   findMany: jest.fn().mockResolvedValue([
     {
@@ -33,21 +34,36 @@ const fakeOrganDelegate: MinimalOrganDelegate = {
   ]),
 };
 
+// Em vez de extender Partial<PrismaService>, criamos um tipo com apenas os métodos que usaremos.
+type FakePrismaService = {
+  organ: MinimalOrganDelegate;
+  onModuleInit: () => Promise<void>;
+  onModuleDestroy: () => Promise<void>;
+};
+
+// Criamos o fake completo para o PrismaService
+const fakePrisma: FakePrismaService = {
+  organ: fakeOrganDelegate,
+  onModuleInit: async () => {},
+  onModuleDestroy: async () => {},
+};
+
+// Fake simples para o RedisService com os métodos necessários
+const fakeRedisService: Partial<RedisService> = {
+  get: jest.fn().mockResolvedValue(null), // Simula cache vazio
+  set: jest.fn().mockResolvedValue(undefined),
+};
+
 describe('OrganService', () => {
   let organService: OrganService;
-  let fakePrisma: Partial<PrismaService>;
+  let module: TestingModule;
 
   beforeEach(async () => {
-    // Forçamos o cast para "any" para satisfazer a tipagem completa do Prisma.
-
-    fakePrisma = {
-      organ: fakeOrganDelegate as any,
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
+    module = await Test.createTestingModule({
       providers: [
         OrganService,
         { provide: PrismaService, useValue: fakePrisma },
+        { provide: RedisService, useValue: fakeRedisService },
       ],
     }).compile();
 
@@ -56,8 +72,7 @@ describe('OrganService', () => {
 
   it('deve buscar órgãos filtrando pelo nome', async () => {
     const results = await organService.search({ name: 'Fin' });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    expect((fakePrisma.organ as any).findMany).toHaveBeenCalled();
+    expect(fakePrisma.organ.findMany).toHaveBeenCalled();
     expect(results.length).toBeGreaterThan(0);
     expect(results[0].name).toContain('Fin');
   });

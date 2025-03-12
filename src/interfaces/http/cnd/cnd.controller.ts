@@ -1,48 +1,56 @@
 import {
-  type CndConsultationDownloadQueryDTO,
-  type CndConsultationHistoryQueryDTO,
+  CndConsultationDownloadQueryDTO,
+  CndConsultationHistoryQueryDTO,
   CndConsultationQueryDTO,
 } from '@/application/cnd/dtos/cnd-consultation-query.dto';
-import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+import { JwtAuthGuard } from '@/infrastructure/auth/guards/jwt-guard.auth';
 import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
 import {
+  Body,
   Controller,
   Get,
   Post,
   Query,
   UseGuards,
-  UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 @ApiTags('CND')
+@ApiBearerAuth()
 @Controller('cnd')
-@UseGuards(AuthGuard)
-@UsePipes(new ValidationPipe({ transform: true }))
 export class CndController {
   constructor(
     private readonly cndConsultationService: CndConsultationService,
   ) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post('consult')
   @ApiOperation({
     summary: 'Inicia uma consulta de CND',
     description:
       'Enfileira uma consulta para verificar a certidão negativa de débitos de uma empresa em um determinado órgão público.',
   })
-  @ApiBody({ type: CndConsultationQueryDTO })
   @ApiResponse({
     status: 202,
     description:
       'Consulta iniciada com sucesso. Processamento assíncrono em andamento.',
   })
-  async consult(@Query() query: CndConsultationQueryDTO) {
+  async consult(
+    @Body(new ValidationPipe({ transform: true }))
+    query: CndConsultationQueryDTO,
+  ) {
     const { companyId, organId } = query;
     await this.cndConsultationService.enqueueConsultation(companyId, organId);
     return { message: 'Consulta iniciada. Aguarde os resultados.' };
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('history')
   @ApiOperation({
     summary: 'Consulta o histórico de consultas de CND',
@@ -57,6 +65,7 @@ export class CndController {
     return this.cndConsultationService.getConsultationHistory(page);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('download')
   @ApiOperation({
     summary: 'Faz o download do PDF da CND',

@@ -18,6 +18,9 @@ export interface ScraperConfig {
     captchaInput?: string;
     certidaoLink?: string;
     ufInput?: string;
+    cpfInput?: string;
+    nameInput?: string;
+    checkBoxSelector?: string; // Adicionando para checkboxes necessários
   };
 }
 
@@ -31,12 +34,16 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     type: 'MANUAL',
     robot: 'NÃO',
     selectors: {
-      cnpjInput: 'input[name="cnpj"]',
-      submitButton: '#submit',
-      tableRows: '.certificates-table tbody tr',
-      certificateNumber: 'td:nth-child(1)',
-      issuedDate: 'td:nth-child(2)',
-      validUntil: 'td:nth-child(3)',
+      cnpjInput: '#campoCnpj',
+      nameInput: '#campoNome',
+      submitButton: '#btnEnviar',
+      certidaoLink: 'a[href*="certidao"]',
+      captcha: '#captchaImg',
+      captchaInput: '#campoCaptcha',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
     },
   },
   {
@@ -69,31 +76,33 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
-      cnpjInput: 'input[name="cnpj"]',
+      cnpjInput: '#cpfCnpj',
       submitButton: '#consultar',
-      tableRows: '.certs tbody tr',
+      checkBoxSelector: 'td[role="cell"] input[type="checkbox"][value="8"]', // 🔹 Confirme no DevTools se é o correto!
+      tableRows: '.b-table tbody tr',
       certificateNumber: 'td:nth-child(1)',
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
-      certidaoLink: 'a[href*="certidao"]', // 🔹 **Usando um seletor mais genérico**
+      certidaoLink: 'a[href*="certidao"]',
     },
   },
   {
-    name: 'FOMENTO PARANÁ',
+    name: 'SECRETARIA DA FAZENDA - PR',
     url: 'http://www.cdw.fazenda.pr.gov.br/cdw/emissao/certidaoAutomatica',
-    city: '',
-    state: '',
-    certificate: 'Certidão Negativa De Débito - Municipal',
+    city: 'Curitiba',
+    state: 'PR',
+    certificate: 'Certidão de Débitos Tributários e de Dívida Ativa Estadual',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
-      cnpjInput: '#cnpjInput',
-      submitButton: '#emitirCertidao',
-      tableRows: '.certs tbody tr',
-      certificateNumber: 'td:nth-child(1)',
-      issuedDate: 'td:nth-child(2)',
-      validUntil: 'td:nth-child(3)',
-      certidaoLink: 'a.download-certidao',
+      cnpjInput: '#EmissaoCnpj',
+      cpfInput: '#EmissaoCpf', // Caso precise preencher CPF também
+      submitButton: '#submitBtn',
+      certidaoLink: 'a[href*="download"]', // Se houver link de download
+      tableRows: '', // ✅ Adicionado para evitar erro
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
     },
   },
   {

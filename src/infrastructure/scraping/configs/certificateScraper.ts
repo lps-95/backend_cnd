@@ -1,96 +1,55 @@
-import { Certificate } from '@/domain/interfaces/scraping-result.interface';
-import puppeteer from 'puppeteer';
+import { PrismaService } from '@/infrastructure/database/prisma.service';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import puppeteer, { type Browser, type Page } from 'puppeteer';
 
-import { Logger } from './logger';
-import { DEFAULT_PUPPETEER_OPTIONS } from './orgaos.config';
+@Injectable()
+export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
+  private browser: Browser | null = null;
 
-export interface CertificateScraperConfig {
-  url: string;
-  selectors: {
-    cnpjInput?: string;
-    submitButton?: string;
-    resultArea?: string;
-    tableRows: string;
-    certificateNumber: string;
-    issuedDate: string;
-    validUntil: string;
-  };
-  cnpj?: string;
-}
+  constructor(private readonly prisma: PrismaService) {}
 
-export class CertificateScraper {
-  private browser?: puppeteer.Browser;
-  private page?: puppeteer.Page;
-  private config: CertificateScraperConfig;
-
-  constructor(config: CertificateScraperConfig) {
-    this.config = config;
+  async onModuleInit() {
+    this.browser = await puppeteer.launch({
+      headless: false,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-extensions',
+        '--disable-infobars',
+        '--disable-dev-shm-usage',
+        '--disable-blink-features=AutomationControlled',
+        '--disable-popup-blocking',
+        '--incognito',
+      ],
+    });
   }
 
-  private async init(): Promise<void> {
-    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
-    this.page = await this.browser.newPage();
-    Logger.log('Browser iniciado com sucesso.');
+  async onModuleDestroy() {
+    if (this.browser) await this.browser.close();
   }
 
-  private async navigate(): Promise<void> {
-    if (!this.page) throw new Error('Page não inicializada!');
-    await this.page.goto(this.config.url, { waitUntil: 'networkidle2' });
-    Logger.log(`Navegação concluída até ${this.config.url}`);
-  }
+  async scrapeCertificate(url: string): Promise<void> {
+    if (!this.browser) throw new Error('❌ Browser não inicializado.');
 
-  // Se o site utilizar formulário, preenche o CNPJ e submete
-  private async fillFormAndSubmit(): Promise<void> {
-    if (!this.page) throw new Error('Page não inicializada!');
-    const { cnpjInput, submitButton } = this.config.selectors;
-    if (cnpjInput && submitButton && this.config.cnpj) {
-      await this.page.type(cnpjInput, this.config.cnpj);
-      await Promise.all([
-        this.page.click(submitButton),
-        this.page.waitForNavigation({ waitUntil: 'networkidle2' }),
-      ]);
-      Logger.log(`Formulário preenchido com CNPJ: ${this.config.cnpj}`);
-    }
-  }
+    let page: Page | null = null;
 
-  private async extract(): Promise<Certificate[]> {
-    if (!this.page) throw new Error('Página não inicializada.');
-    const certificates = await this.page.evaluate((selectors) => {
-      return Array.from(document.querySelectorAll(selectors.tableRows)).map(
-        (row) => ({
-          certificateNumber:
-            row
-              .querySelector(selectors.certificateNumber)
-              ?.textContent?.trim() || '',
-          issuedDate:
-            row.querySelector(selectors.issuedDate)?.textContent?.trim() || '',
-          validUntil:
-            row.querySelector(selectors.validUntil)?.textContent?.trim() || '',
-        }),
-      );
-    }, this.config.selectors);
-    Logger.log(`Extraídos ${certificates.length} certificados.`);
-    return certificates;
-  }
-
-  private async close(): Promise<void> {
-    if (this.browser) {
-      await this.browser.close();
-      Logger.log('Browser fechado.');
-    }
-  }
-
-  async scrapeCertificates(): Promise<Certificate[]> {
     try {
-      await this.init();
-      await this.navigate();
-      await this.fillFormAndSubmit();
-      return await this.extract();
+      page = await this.browser.newPage();
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+      console.log('✅ Página carregada.');
+
+      // Exemplo de scraping de elementos
+      const elements = await page.$$eval('table tr', (rows) =>
+        rows.map((row) => row.textContent?.trim()),
+      );
+
+      console.log('📄 Certificados extraídos:', elements);
     } catch (error) {
-      Logger.error('Falha ao realizar scraping:', error);
-      throw error;
+      console.error('❌ Erro ao extrair certificado:', error);
+      throw new Error('Erro ao processar scraping.');
     } finally {
-      await this.close();
+      if (page) await page.close();
     }
   }
 }

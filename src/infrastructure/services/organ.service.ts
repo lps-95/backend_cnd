@@ -1,3 +1,4 @@
+// src/infrastructure/services/organ.service.ts
 import {
   CndConsultation,
   ConsultationStatus,
@@ -6,16 +7,23 @@ import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import axios from 'axios';
 import PDFKit from 'pdfkit';
-
-// Importa Puppeteer usando a sintaxe CommonJS para contornar erros de tipos
-const puppeteer = require('puppeteer');
+import puppeteer, { type Browser, type Page } from 'puppeteer';
+import { RedisService } from './redis.service';
 
 @Injectable()
 export class OrganService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redisService: RedisService,
+  ) {}
 
-  async search(filter: { name?: string }) {
-    return this.prisma.organ.findMany({
+  async search(filter: { name?: string }): Promise<any> {
+    const cacheKey = `organs:${filter.name || 'all'}`;
+    const cached = await this.redisService.get(cacheKey);
+    if (cached) {
+      return JSON.parse(cached);
+    }
+    const result = await this.prisma.organ.findMany({
       where: {
         name: {
           contains: filter.name,
@@ -23,6 +31,9 @@ export class OrganService {
         },
       },
     });
+    // Armazena em cache por 60 segundos (convertendo o resultado para string)
+    await this.redisService.set(cacheKey, JSON.stringify(result));
+    return result;
   }
 
   async processCndConsultation(
@@ -51,21 +62,20 @@ export class OrganService {
     organUrl: string,
     cnpj: string,
   ): Promise<CndConsultation> {
-    let browser: any = null;
-    let page: any;
+    let browser: Browser | null = null;
+    let page: Page | null = null;
     try {
       browser = await puppeteer.launch({ headless: true });
       page = await browser.newPage();
       await page.goto(organUrl, { waitUntil: 'domcontentloaded' });
 
-      // Extrai dados da página (ajuste os seletores conforme a estrutura real)
-      const status: string = await page.$eval(
-        'span.status-certidao',
-        (el: any) => el.textContent || '',
+      // Ajuste os seletores conforme a estrutura real da página do órgão
+      const status: string = await page.$eval('span.status-certidao', (el) =>
+        (el.textContent || '').trim(),
       );
       const documentLink: string = await page.$eval(
         'a.certidao-link',
-        (el: any) => el.href || '',
+        (el) => (el as HTMLAnchorElement).href,
       );
 
       if (!status || !documentLink) {
@@ -136,10 +146,13 @@ export class OrganService {
     const buffers: Buffer[] = [];
     doc.on('data', (chunk: Buffer) => buffers.push(chunk));
     doc.fontSize(20).text('Certidão Negativa de Débitos', { align: 'center' });
-    doc.fontSize(12).moveDown().text(`CNPJ: ${cnpj}`);
-    doc.text(`Status: ${status}`);
-    doc.text(`Documento: ${documentLink}`);
-    doc.text(`Data: ${new Date().toLocaleString()}`);
+    doc
+      .fontSize(12)
+      .moveDown()
+      .text(`CNPJ: ${cnpj}`)
+      .text(`Status: ${status}`)
+      .text(`Documento: ${documentLink}`)
+      .text(`Data: ${new Date().toLocaleString()}`);
     doc.end();
     return Buffer.concat(buffers);
   }
@@ -151,7 +164,7 @@ export class OrganService {
     organUrl: string,
     cnpj: string,
   ): Promise<CndConsultation> {
-    // Atenção: substitua os PLACEHOLDER pelos valores reais obtidos via JWT ou outro fluxo
+    // Substitua os PLACEHOLDER pelos valores reais obtidos via JWT ou outro fluxo de autenticação.
     const consultation = await this.prisma.cndConsultation.create({
       data: {
         company_id: 'PLACEHOLDER_COMPANY_ID',

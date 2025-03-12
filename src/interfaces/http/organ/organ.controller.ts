@@ -1,4 +1,5 @@
 // src/interfaces/http/organ/organ.controller.ts
+import { RolesGuard } from '@/infrastructure/auth/decorators/roles.guard';
 import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 
 import { OrganService } from '@/infrastructure/services/organ.service';
@@ -13,15 +14,14 @@ import {
 @ApiTags('Órgans')
 @ApiBearerAuth()
 @Controller('organs')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class OrganController {
   constructor(private readonly organService: OrganService) {}
 
   @Get()
   @ApiOperation({
     summary: 'Lista e busca órgãos públicos',
-    description:
-      'Permite filtrar órgãos por nome, estado ou cidade (se implementado)',
+    description: 'Permite filtrar órgãos por nome, estado ou cidade.',
   })
   @ApiResponse({
     status: 200,

@@ -4,8 +4,8 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 import { AppModule } from './app.module';
-import { env } from './config/env';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { env } from './config/env';
 
 dotenv.config();
 
