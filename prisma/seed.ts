@@ -1,3 +1,4 @@
+// seeds/organ.seed.ts
 import { PrismaClient, type IntegrationType } from '@prisma/client';
 import organsData from './organs.json';
 
@@ -11,12 +12,11 @@ async function main() {
     city: organ.city || null,
     state: organ.state || null,
     certificate: organ.certificate,
-    type: organ.type,
-    robot: organ.robot === 'SIM',
+    robot: organ.robot.trim().toUpperCase() === 'SIM',
+    type: organ.type, // Ex: "ROBÔ", "MANUAL" ou "BPO"
     integrationType: (organ.type === 'ROBÔ'
       ? 'SCRAPING'
       : 'API') as IntegrationType,
-
     url: null, // ou defina algum padrão aqui se precisar
   }));
 

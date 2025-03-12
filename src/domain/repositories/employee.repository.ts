@@ -1,7 +1,6 @@
 import type { Employee, UserRole } from '../entities/employee.entity';
 
 export interface IEmployeeRepository {
-  add(employee: Employee): Promise<Employee>;
   addUserToCompany(
     userId: string,
     companyId: string,

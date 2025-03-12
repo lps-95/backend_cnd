@@ -1,10 +1,3 @@
-
-import type { CreateEmployeeDTO, UpdateEmployeeDTO } from '@/application/employee/dtos/employee.dto';
-import { CreateEmployeeUseCase } from '@/application/employee/use-cases/create-employee.use-case';
-import { ListEmployeesUseCase } from '@/application/employee/use-cases/list-employees.use-case';
-import { DeleteEmployeeUseCase } from '@/application/employee/use-cases/remove-employee.use-case';
-import { UpdateEmployeeRoleUseCase } from '@/application/employee/use-cases/update-employee-role.use-case';
-import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 import {
   Body,
   Controller,
@@ -13,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UseGuards,
   UsePipes,
   ValidationPipe,
@@ -23,80 +17,101 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Request } from 'express';
+
+import {
+  CreateEmployeeDTO,
+  UpdateEmployeeDTO,
+} from '@/application/employee/dtos/employee.dto';
+import { UserRole } from '@/domain/entities/employee.entity';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+import { EmployeeService } from '@/infrastructure/services/employee.service';
+
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+    email: string;
+    // No token, vamos supor que o payload inclua um array de associações:
+    employees?: { companyId: string; role: UserRole }[];
+  };
+}
 
 @ApiTags('Employees')
 @ApiBearerAuth()
 @Controller('companies/:companyId/employees')
+@UseGuards(AuthGuard)
 @UsePipes(new ValidationPipe({ transform: true }))
 export class EmployeeController {
-  constructor(
-    private readonly createEmployeeUseCase: CreateEmployeeUseCase,
-    private readonly updateEmployeeUseCase: UpdateEmployeeRoleUseCase,
-    private readonly deleteEmployeeUseCase: DeleteEmployeeUseCase,
-    private readonly listEmployeesUseCase: ListEmployeesUseCase,
-  ) {}
+  constructor(private readonly employeeService: EmployeeService) {}
 
   @Post()
-  @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Associa um usuário à empresa como funcionário' })
+  @ApiOperation({ summary: 'Adiciona um novo empregado à empresa' })
   @ApiResponse({
     status: 201,
-    description: 'Funcionário adicionado com sucesso.',
+    description: 'Empregado adicionado com sucesso.',
   })
   async create(
     @Param('companyId') companyId: string,
-    @Body() data: CreateEmployeeDTO,
+    @Req() req: AuthenticatedRequest,
+    @Body() createEmployeeDto: CreateEmployeeDTO,
   ) {
-    // Agora passa os 3 argumentos: userId, companyId e role
-    return this.createEmployeeUseCase.execute(
-      data.userId,
-      companyId,
-      data.role,
+    // Verifica se o usuário autenticado é ADMIN na empresa
+    const currentEmployee = req.user.employees?.find(
+      (emp) => emp.companyId === companyId,
     );
+    if (!currentEmployee || currentEmployee.role !== UserRole.ADMIN) {
+      throw new Error('Você não tem permissão para adicionar empregados.');
+    }
+    return this.employeeService.addEmployee(companyId, createEmployeeDto);
   }
 
   @Get()
-  @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Lista todos os funcionários de uma empresa' })
+  @ApiOperation({ summary: 'Lista todos os empregados da empresa' })
   @ApiResponse({
     status: 200,
-    description: 'Lista de funcionários retornada com sucesso.',
+    description: 'Lista de empregados retornada com sucesso.',
   })
   async list(@Param('companyId') companyId: string) {
-    return this.listEmployeesUseCase.execute(companyId);
+    return this.employeeService.listEmployees(companyId);
   }
 
-  @Patch(':id')
-  @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Atualiza os dados de um funcionário' })
+  @Patch(':employeeId')
+  @ApiOperation({ summary: 'Atualiza os dados de um empregado' })
   @ApiResponse({
     status: 200,
-    description: 'Funcionário atualizado com sucesso.',
+    description: 'Empregado atualizado com sucesso.',
   })
   async update(
-    @Param('companyId') companyId: string, // Se necessário, pode ser usado para validações internas
-    @Param('id') employeeId: string,
-    @Body() data: UpdateEmployeeDTO,
+    @Param('companyId') companyId: string,
+    @Param('employeeId') employeeId: string,
+    @Body() updateEmployeeDto: UpdateEmployeeDTO,
+    @Req() req: AuthenticatedRequest,
   ) {
-    // Se o use-case de updateEmployeeRole espera apenas (employeeId, role), passe apenas esses:
-    if (!data.role) {
-      throw new Error('Role é obrigatório para atualização.');
+    // Verifica se o usuário autenticado é ADMIN na empresa
+    const currentEmployee = req.user.employees?.find(
+      (emp) => emp.companyId === companyId,
+    );
+    if (!currentEmployee || currentEmployee.role !== UserRole.ADMIN) {
+      throw new Error('Você não tem permissão para atualizar empregados.');
     }
-    return this.updateEmployeeUseCase.execute(employeeId, data.role);
+    return this.employeeService.updateEmployee(employeeId, updateEmployeeDto);
   }
 
-  @Delete(':id')
-  @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Remove um funcionário da empresa' })
-  @ApiResponse({
-    status: 200,
-    description: 'Funcionário removido com sucesso.',
-  })
+  @Delete(':employeeId')
+  @ApiOperation({ summary: 'Remove um empregado da empresa' })
+  @ApiResponse({ status: 200, description: 'Empregado removido com sucesso.' })
   async delete(
-    @Param('companyId') companyId: string, // Se o repositório não precisar, esse parâmetro pode ser ignorado
-    @Param('id') employeeId: string,
+    @Param('companyId') companyId: string,
+    @Param('employeeId') employeeId: string,
+    @Req() req: AuthenticatedRequest,
   ) {
-    // Se o use-case deleteEmployee espera somente employeeId:
-    return this.deleteEmployeeUseCase.execute(employeeId);
+    // Verifica se o usuário autenticado é ADMIN na empresa
+    const currentEmployee = req.user.employees?.find(
+      (emp) => emp.companyId === companyId,
+    );
+    if (!currentEmployee || currentEmployee.role !== UserRole.ADMIN) {
+      throw new Error('Você não tem permissão para remover empregados.');
+    }
+    return this.employeeService.deleteEmployee(employeeId);
   }
 }

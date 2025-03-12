@@ -1,44 +1,29 @@
 // src/infrastructure/database/prisma/prisma-employee.repository.ts
-import { Employee, UserRole } from '@/domain/entities/employee.entity';
+
+import { Employee, type UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 function convertUserRole(role: string): UserRole {
-  // Converte a string para o enum do domínio. Se os valores forem idênticos, basta fazer o cast.
+  // Se os valores do enum do Prisma e do domínio são idênticos, basta o cast.
   return role as unknown as UserRole;
 }
 
 @Injectable()
 export class PrismaEmployeeRepository implements IEmployeeRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(PrismaEmployeeRepository.name);
 
-  async add(employee: Employee): Promise<Employee> {
-    const created = await this.prisma.employee.create({
-      data: {
-        user_id: employee.userId,
-        company_id: employee.companyId,
-        role: convertUserRole(employee.role),
-        start_date: employee.startDate,
-        end_date: employee.endDate,
-      },
-    });
-    return Employee.create(
-      created.user_id,
-      created.company_id,
-      convertUserRole(created.role),
-      created.start_date,
-      created.id,
-      created.end_date,
-    );
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   async addUserToCompany(
     userId: string,
     companyId: string,
-    role: string,
+    role: UserRole,
   ): Promise<Employee> {
-    // Aqui você pode usar a mesma lógica do método add, mas criando o Employee internamente
+    console.log(
+      `Iniciando addUserToCompany para user ${userId} na empresa ${companyId} com role ${role}`,
+    );
     const created = await this.prisma.employee.create({
       data: {
         user_id: userId,
@@ -48,6 +33,7 @@ export class PrismaEmployeeRepository implements IEmployeeRepository {
         end_date: null,
       },
     });
+    console.log('Registro criado no banco:', created);
     return Employee.create(
       created.user_id,
       created.company_id,

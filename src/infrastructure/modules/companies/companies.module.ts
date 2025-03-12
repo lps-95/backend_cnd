@@ -5,10 +5,10 @@ import { GetCompanyUseCase } from '@/application/company/use-cases/get-company.u
 import { ListCompaniesUseCase } from '@/application/company/use-cases/list-companies.use-case';
 import { UpdateCompanyUseCase } from '@/application/company/use-cases/update-company.use-case';
 import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
+import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
+import { CompanyService } from '@/infrastructure/services/company.service';
 import { EmployeeService } from '@/infrastructure/services/employee.service';
 import { CompanyController } from '@/interfaces/http/company/companies.controller';
-
-import { CompanyService } from '@/infrastructure/services/company.service';
 import { Module } from '@nestjs/common';
 import { EmployeeModule } from '../employee/employee.module';
 
@@ -21,14 +21,11 @@ import { EmployeeModule } from '../employee/employee.module';
     UpdateCompanyUseCase,
     DeleteCompanyUseCase,
     ListCompaniesUseCase,
-    EmployeeService,
     CompanyService,
-    {
-      provide: 'COMPANY_REPOSITORY',
-      useClass: PrismaCompanyRepository, // ou useInMemoryCompanyRepository em testes
-    },
+    EmployeeService,
+    { provide: 'COMPANY_REPOSITORY', useClass: PrismaCompanyRepository },
+    { provide: 'EMPLOYEE_REPOSITORY', useClass: PrismaEmployeeRepository },
   ],
-  // Exporte apenas os providers que precisam ser compartilhados com outros módulos (não controllers)
   exports: [
     CreateCompanyUseCase,
     GetCompanyUseCase,
@@ -38,6 +35,7 @@ import { EmployeeModule } from '../employee/employee.module';
     CompanyService,
     EmployeeService,
     { provide: 'COMPANY_REPOSITORY', useClass: PrismaCompanyRepository },
+    { provide: 'EMPLOYEE_REPOSITORY', useClass: PrismaEmployeeRepository },
   ],
 })
 export class CompanyModule {}

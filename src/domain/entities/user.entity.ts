@@ -2,6 +2,7 @@ import { validateEmail } from '@/domain/value-objects/email.vo';
 import { Logger } from '@nestjs/common';
 import { hashSync } from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
+import type { UserRole } from './employee.entity';
 
 export class User {
   private static readonly logger = new Logger(User.name);
@@ -14,6 +15,7 @@ export class User {
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
   public readonly deletedAt?: Date | null;
+  public readonly employees?: { companyId: string; role: UserRole }[];
 
   private constructor(props: {
     id: string;
@@ -24,6 +26,7 @@ export class User {
     createdAt: Date;
     updatedAt: Date;
     deletedAt?: Date | null;
+    employees?: { companyId: string; role: UserRole }[];
   }) {
     this.id = props.id;
     this.name = props.name;
@@ -33,6 +36,7 @@ export class User {
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
     this.deletedAt = props.deletedAt;
+    this.employees = props.employees;
   }
 
   static create(props: {
@@ -44,6 +48,7 @@ export class User {
     createdAt?: Date;
     updatedAt?: Date;
     deletedAt?: Date | null;
+    employees?: { companyId: string; role: UserRole }[];
   }): User {
     if (!props.name.trim()) {
       throw new Error('O nome do usuário não pode estar vazio.');
@@ -63,6 +68,7 @@ export class User {
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),
       deletedAt: props.deletedAt ?? null,
+      employees: props.employees,
     });
   }
 

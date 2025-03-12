@@ -1,9 +1,9 @@
-// src/scraping/filterOrgaos.ts
+// src/infrastructure/scraping/filterOrgaos.ts
 
 import { Orgao } from '@/domain/interfaces/organ.interface';
 
 export function filterOrgaos(orgaos: Orgao[]): Orgao[] {
-  // Filtra os órgãos que sejam de Curitiba ou que contenham palavras-chave federais
+  // Filtra os órgãos que sejam de Curitiba ou que contenham palavras-chave federais (exemplo)
   const filtered = orgaos.filter((item) => {
     const isCuritiba = item.city.trim().toLowerCase() === 'curitiba';
     const isFederal =

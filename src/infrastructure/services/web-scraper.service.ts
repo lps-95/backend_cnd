@@ -1,32 +1,51 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import axios, { AxiosResponse } from 'axios';
-import * as cheerio from 'cheerio';
+// src/infrastructure/services/web-scraper.service.ts
+import { Injectable, Logger } from '@nestjs/common';
+import * as puppeteer from 'puppeteer';
 
 @Injectable()
 export class WebScraperService {
-  /**
-   * Busca a página HTML da URL informada e extrai o texto do elemento
-   * identificado pelo seletor CSS.
-   * @param url - URL da página a ser scrapeada.
-   * @param selector - Seletor CSS do elemento que contém os dados desejados.
-   * @returns O texto extraído ou null se nenhum dado for encontrado.
-   * @throws InternalServerErrorException se ocorrer algum erro na requisição ou no parsing.
-   */
-  async scrapeData(url: string, selector: string): Promise<string | null> {
-    try {
-      const response: AxiosResponse = await axios.get(url);
-      // Assegura que a resposta é uma string
-      const html = response.data as string;
-      const $ = cheerio.load(html);
-      const extractedData = $(selector).text().trim();
+  private readonly logger = new Logger(WebScraperService.name);
 
-      return extractedData || null;
-    } catch (error) {
-      // Loga o erro para diagnóstico, mas não expõe detalhes sensíveis
-      console.error('Error during web scraping:', error);
-      throw new InternalServerErrorException(
-        'Erro ao realizar scraping da página.',
+  async scrapeCertificate(url: string): Promise<string> {
+    this.logger.log(`Iniciando scraping na URL: ${url}`);
+    const browser = await puppeteer.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(url, { waitUntil: 'networkidle2' });
+
+      // Utiliza um fallback para garantir que o resultado seja uma string
+      const certificateText = await page.$eval(
+        'div.certificado',
+        (el) => el.textContent || '',
       );
+
+      this.logger.log(`Certificado extraído: ${certificateText}`);
+      return certificateText;
+    } catch (error) {
+      this.logger.error(`Erro ao fazer scraping na URL ${url}`, error);
+      throw error;
+    } finally {
+      await browser.close();
+    }
+  }
+
+  async scrapeCertificatesForOrgaos(
+    orgaos: Array<{ name: string; url?: string }>,
+  ): Promise<void> {
+    for (const orgao of orgaos) {
+      if (orgao.url) {
+        try {
+          const certificate = await this.scrapeCertificate(orgao.url);
+          // Aqui você pode salvar o resultado no banco ou processar conforme necessário
+          this.logger.log(`Certificado para ${orgao.name}: ${certificate}`);
+        } catch (error) {
+          this.logger.error(`Erro ao processar ${orgao.name}`, error);
+        }
+      } else {
+        this.logger.warn(
+          `Órgão ${orgao.name} não possui URL definida para scraping.`,
+        );
+      }
     }
   }
 }

@@ -1,18 +1,17 @@
+// src/application/use-cases/company/create-company.use-case.ts
 import { CreateCompanyDTO } from '@/application/company/dtos/company.dto';
-import { InvalidCNPJException } from '@/application/company/exceptions/invalid-cnpj.exception';
-
 import { Company } from '@/domain/entities/company.entity';
 import { UserRole } from '@/domain/entities/employee.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
-import { EmployeeService } from '@/infrastructure/services/employee.service';
+import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
+import { CNPJ } from '@/domain/value-objects/cnpj.vo';
 import {
+  BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { CompanyAlreadyExistsException } from '../exceptions/company-already-exists.exception';
-import { CompanyFantasyNameRequiredException } from '../exceptions/company-fantasy-name-required.exception';
-import { CompanyNameRequiredException } from '../exceptions/company-name-required.exception';
 
 @Injectable()
 export class CreateCompanyUseCase {
@@ -20,40 +19,51 @@ export class CreateCompanyUseCase {
     @Inject('COMPANY_REPOSITORY')
     private readonly companyRepository: ICompanyRepository,
     @Inject('EMPLOYEE_REPOSITORY')
-    private readonly employeeService: EmployeeService,
+    private readonly employeeRepository: IEmployeeRepository,
   ) {}
 
   async execute(
     data: CreateCompanyDTO,
     creatorUserId: string,
   ): Promise<Company> {
-    // Validação dos campos obrigatórios usando exceptions customizadas
-    if (!data.name || data.name.trim() === '') {
-      throw new CompanyNameRequiredException();
+    if (!data.name.trim()) {
+      throw new BadRequestException('Nome da empresa é obrigatório.');
     }
-    if (!data.fantasyName || data.fantasyName.trim() === '') {
-      throw new CompanyFantasyNameRequiredException();
+    if (!data.fantasyName.trim()) {
+      throw new BadRequestException('Nome fantasia é obrigatório.');
     }
-    if (!this.validateCNPJ(data.cnpj)) {
-      throw new InvalidCNPJException();
+    let cnpjValue: string;
+    try {
+      cnpjValue = CNPJ.create(data.cnpj).value;
+    } catch (error) {
+      throw new BadRequestException('CNPJ inválido.');
     }
 
-    // Verifica duplicidade com base no slug (nome formatado)
     const slug = data.name.toLowerCase().replace(/\s+/g, '-');
     const existingCompany = await this.companyRepository.findBySlug(slug);
     if (existingCompany) {
-      throw new CompanyAlreadyExistsException();
+      throw new ConflictException('Empresa já cadastrada.');
     }
 
-    // Cria a empresa
-    const company = await this.companyRepository.create(data);
+    // Cria a empresa com os dados e o CNPJ padronizado
+    const company = await this.companyRepository.create({
+      ...data,
+      cnpj: cnpjValue,
+      slug,
+    });
+
+    console.log(`Empresa criada com ID: ${company.id}`);
 
     try {
       // Associa o usuário criador à empresa com papel ADMIN
-      await this.employeeService.addUserToCompany(
+      const employee = await this.employeeRepository.addUserToCompany(
         creatorUserId,
         company.id,
         UserRole.ADMIN,
+      );
+      console.log(
+        `Usuário ${creatorUserId} associado à empresa ${company.id} como ADMIN.`,
+        employee,
       );
     } catch (error) {
       console.error('Erro ao associar usuário à empresa:', error);
@@ -63,11 +73,5 @@ export class CreateCompanyUseCase {
     }
 
     return company;
-  }
-
-  private validateCNPJ(cnpj: string): boolean {
-    // Remove caracteres não numéricos e verifica se tem 14 dígitos
-    const numericCNPJ = cnpj.replace(/\D/g, '');
-    return numericCNPJ.length === 14;
   }
 }

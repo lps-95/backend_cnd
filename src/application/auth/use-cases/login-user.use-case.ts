@@ -46,7 +46,11 @@ export class LoginUserUseCase {
     }
 
     // Gera o access token e refresh token
-    const payload = { sub: user.id, email: user.email };
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      employees: user.employees,
+    };
     const accessToken = this.jwtService.sign(payload, { expiresIn: '1h' });
     const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
 

@@ -1,7 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import {
+import type {
   CreateCompanyDTO,
   UpdateCompanyDTO,
 } from '@/application/company/dtos/company.dto';
@@ -19,7 +16,6 @@ export class PrismaCompanyRepository implements ICompanyRepository {
     const companyData = await this.prisma.company.findFirst({
       where: { cnpj, deleted_at: null },
     });
-
     return companyData ? this.fromPrisma(companyData) : null;
   }
 
@@ -27,7 +23,6 @@ export class PrismaCompanyRepository implements ICompanyRepository {
     const companyData = await this.prisma.company.findUnique({
       where: { id, deleted_at: null },
     });
-
     return companyData ? this.fromPrisma(companyData) : null;
   }
 
@@ -35,7 +30,6 @@ export class PrismaCompanyRepository implements ICompanyRepository {
     const companyData = await this.prisma.company.findFirst({
       where: { slug, deleted_at: null },
     });
-
     return companyData ? this.fromPrisma(companyData) : null;
   }
 
@@ -43,8 +37,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
     const companies = await this.prisma.company.findMany({
       where: { deleted_at: null },
     });
-
-    return companies.map((companyData) => this.fromPrisma(companyData));
+    return companies.map((data) => this.fromPrisma(data));
   }
 
   async save(company: Company): Promise<Company> {
@@ -58,7 +51,6 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         updated_at: new Date(),
       },
     });
-
     return this.fromPrisma(updatedCompany);
   }
 
@@ -74,7 +66,6 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         updated_at: new Date(),
       },
     });
-
     return this.fromPrisma(createdCompany);
   }
 
@@ -89,34 +80,27 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         updated_at: new Date(),
       },
     });
-
     return this.fromPrisma(updatedCompany);
   }
 
   async delete(companyId: string): Promise<Company> {
     const company = await this.findById(companyId);
     if (!company) throw new Error('Empresa não encontrada.');
-
     const deletedCompany = await this.prisma.company.update({
       where: { id: companyId },
       data: { deleted_at: new Date() },
     });
-
     return this.fromPrisma(deletedCompany);
   }
 
-  /**
-   * Converte os dados do Prisma para a entidade `Company`.
-   * Isso resolve os problemas de tipagem e nomes de campos.
-   */
   private fromPrisma(companyData: any): Company {
     return Company.create({
       id: companyData.id,
       name: companyData.name,
       fantasyName: companyData.fantasyName,
-      cnpj: CNPJ.create(companyData.cnpj), // Alterado para o método `create()`
+      cnpj: CNPJ.create(companyData.cnpj),
       address: companyData.address,
-      createdAt: companyData.created_at, // Ajuste para os nomes corretos
+      createdAt: companyData.created_at,
       updatedAt: companyData.updated_at,
       deletedAt: companyData.deleted_at,
     });

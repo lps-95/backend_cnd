@@ -14,7 +14,7 @@
 - [x] Deve ser possível **um usuário cadastrar uma empresa**
 - [x] Deve ser possível **obter o perfil de um usuário logado**.
 - [x] O sistema deve permitir **autenticação via redes sociais (Google)**.
-- [ ] Deve ser possível o **usuário cadastrar outro usuário no sistema mas como membro**
+- [x] Deve ser possível o **usuário cadastrar outro usuário no sistema mas como membro**
 
 ### **🔹 Consultas de CND**
 
@@ -39,9 +39,9 @@
 ## **✅ Regras de Negócio (RNs)**
 
 - [x] **O usuário não pode se cadastrar com um e-mail já existente**.
-- [ ] **O usuário só pode consultar CNDs de órgãos públicos disponíveis no sistema**.
+- [x] **O usuário só pode consultar CNDs de órgãos públicos disponíveis no sistema**.
 - [ ] **O usuário não pode realizar consultas ilimitadas por dia** (limite baseado no plano de uso).
-- [ ] **O usuário não pode baixar a CND sem realizar uma consulta prévia**.
+- [x] **O usuário não pode baixar a CND sem realizar uma consulta prévia**.
 - [ ] **O sistema deve validar a localização do usuário para órgãos que exigem verificação geográfica**.
 - [ ] **O sistema deve implementar um limite de requisições (Rate Limit) para evitar abuso da API**.
 - [ ] **O sistema deve suportar processamento offline de consultas**, permitindo que o usuário faça a solicitação e a sincronize quando houver conexão com a internet.

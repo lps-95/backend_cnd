@@ -1,7 +1,9 @@
-// src/application/dtos/cnd-consultation.dto.ts
+// src/application/dtos/company.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDateString,
+  IsEmail,
+  IsNotEmpty,
   IsOptional,
   IsPhoneNumber,
   IsString,
@@ -9,8 +11,12 @@ import {
 } from 'class-validator';
 
 export class CreateCompanyDTO {
-  @ApiProperty({ example: 'Empresa Exemplo', description: 'Nome da empresa' })
+  @ApiProperty({
+    example: 'Empresa Exemplo',
+    description: 'Nome da empresa (razão social)',
+  })
   @IsString()
+  @IsNotEmpty({ message: 'Nome da empresa é obrigatório.' })
   name!: string;
 
   @ApiProperty({
@@ -18,6 +24,7 @@ export class CreateCompanyDTO {
     description: 'Nome fantasia da empresa',
   })
   @IsString()
+  @IsNotEmpty({ message: 'Nome fantasia é obrigatório.' })
   fantasyName!: string;
 
   @ApiProperty({
@@ -25,14 +32,16 @@ export class CreateCompanyDTO {
     description: 'Endereço da empresa',
   })
   @IsString()
+  @IsNotEmpty({ message: 'Endereço é obrigatório.' })
   address!: string;
 
   @ApiProperty({
     example: '12345678901234',
-    description: 'CNPJ da empresa',
+    description: 'CNPJ da empresa (somente números)',
   })
   @IsString()
-  cnpj!: string; // Considerar validar o formato do CNPJ aqui
+  @MinLength(14, { message: 'CNPJ deve conter 14 dígitos numéricos.' })
+  cnpj!: string;
 
   @ApiPropertyOptional({
     example: 'empresa-exemplo',
@@ -47,7 +56,7 @@ export class CreateCompanyDTO {
     description: 'Telefone da empresa',
   })
   @IsOptional()
-  @IsPhoneNumber('BR')
+  @IsPhoneNumber('BR', { message: 'Telefone inválido.' })
   phone?: string;
 
   @ApiPropertyOptional({
@@ -55,7 +64,7 @@ export class CreateCompanyDTO {
     description: 'E-mail da empresa',
   })
   @IsOptional()
-  @IsString()
+  @IsEmail({}, { message: 'Formato de e-mail inválido.' })
   email?: string;
 
   @ApiPropertyOptional({
@@ -76,15 +85,15 @@ export class CreateCompanyDTO {
 
   @ApiPropertyOptional({
     example: '2020-01-01',
-    description: 'Data de fundação',
+    description: 'Data de fundação da empresa',
   })
   @IsOptional()
-  @IsDateString()
-  founded_at?: Date;
+  @IsDateString({}, { message: 'Data de fundação deve ser uma data válida.' })
+  founded_at?: string;
 
   @ApiPropertyOptional({
     example: 'João Silva',
-    description: 'Nome do representante',
+    description: 'Nome do representante da empresa',
   })
   @IsOptional()
   @IsString()
@@ -94,22 +103,6 @@ export class CreateCompanyDTO {
   @IsOptional()
   @IsString()
   status?: string;
-
-  @ApiPropertyOptional({
-    example: '2024-03-03T12:00:00Z',
-    description: 'Data de criação',
-  })
-  @IsOptional()
-  @IsDateString()
-  created_at?: Date;
-
-  @ApiPropertyOptional({
-    example: '2024-03-03T12:00:00Z',
-    description: 'Data de atualização',
-  })
-  @IsOptional()
-  @IsDateString()
-  updated_at?: Date;
 }
 
 export class UpdateCompanyDTO {
@@ -119,7 +112,7 @@ export class UpdateCompanyDTO {
   })
   @IsOptional()
   @IsString()
-  @MinLength(3)
+  @MinLength(3, { message: 'O nome deve ter pelo menos 3 caracteres.' })
   name?: string;
 
   @ApiPropertyOptional({
@@ -144,7 +137,7 @@ export class UpdateCompanyDTO {
   })
   @IsOptional()
   @IsString()
-  cnpj?: string; // Considerar validar o formato do CNPJ aqui
+  cnpj?: string;
 
   @ApiPropertyOptional({
     example: 'empresa-atualizada',
@@ -159,7 +152,7 @@ export class UpdateCompanyDTO {
     description: 'Telefone atualizado da empresa',
   })
   @IsOptional()
-  @IsPhoneNumber('BR')
+  @IsPhoneNumber('BR', { message: 'Telefone inválido.' })
   phone?: string;
 
   @ApiPropertyOptional({
@@ -167,7 +160,7 @@ export class UpdateCompanyDTO {
     description: 'E-mail atualizado da empresa',
   })
   @IsOptional()
-  @IsString()
+  @IsEmail({}, { message: 'Formato de e-mail inválido.' })
   email?: string;
 
   @ApiPropertyOptional({
@@ -177,12 +170,4 @@ export class UpdateCompanyDTO {
   @IsOptional()
   @IsString()
   website?: string;
-
-  @ApiPropertyOptional({
-    example: '2024-03-03T12:00:00Z',
-    description: 'Data de atualização',
-  })
-  @IsOptional()
-  @IsDateString()
-  updated_at?: Date;
 }

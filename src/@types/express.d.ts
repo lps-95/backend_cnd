@@ -5,7 +5,8 @@ declare module 'express' {
     user?: {
       id: string;
       email: string;
-      employees: { companyId: string; role: UserRole }[];
+      employees?: { companyId: string; role: UserRole }[];
     };
   }
 }
+

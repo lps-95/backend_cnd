@@ -1,12 +1,19 @@
+import { PrismaService } from '@/infrastructure/database/prisma.service';
+import { PrismaScrapingRepository } from '@/infrastructure/database/prisma/prisma-scraping.repository';
+import { ScrapingService } from '@/infrastructure/services/scraping.service';
+import { ScrapingController } from '@/interfaces/http/scraping/scraping.controller';
 import { Module } from '@nestjs/common';
 
-import { ScrapingController } from '@/interfaces/http/scraping/scraping.controller';
-import { ScrapingService } from '@/infrastructure/services/scraping.service';
-import { PrismaService } from '@/infrastructure/database/prisma.service';
-
 @Module({
+  providers: [
+    PrismaService,
+    ScrapingService,
+    {
+      provide: 'SCRAPING_REPOSITORY', // 🔹 Definindo um token de injeção correto
+      useClass: PrismaScrapingRepository,
+    },
+  ],
   controllers: [ScrapingController],
-  providers: [ScrapingService, PrismaService],
   exports: [ScrapingService],
 })
 export class ScrapingModule {}

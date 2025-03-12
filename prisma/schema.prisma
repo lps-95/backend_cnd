@@ -34,6 +34,7 @@ model Company {
   updated_at      DateTime          @updatedAt
   cnpj            String            @unique
   email           String?
+  state          String?
   founded_at      DateTime?
   main_activity   String?
   phone           String?
@@ -41,6 +42,7 @@ model Company {
   website         String?
   fantasyName     String
   status          CompanyStatus     @default(ACTIVE)
+  creatorId       String? // <-- Novo campo
   CndConsultation CndConsultation[]
   employees       Employee[]
 
@@ -56,8 +58,9 @@ model Employee {
   start_date DateTime  @default(now())
   user_id    String
   updated_at DateTime  @updatedAt
-  company    Company   @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  user       User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, company_id])
   @@map("employees")
