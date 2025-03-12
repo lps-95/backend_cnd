@@ -4,7 +4,9 @@ import {
   Logger,
 } from '@nestjs/common';
 import PDFKit from 'pdfkit';
-import puppeteer, { Browser, Page } from 'puppeteer'; // Importando as tipagens corretas
+
+// Importa o Puppeteer via require
+const puppeteer = require('puppeteer');
 
 @Injectable()
 export class CertidaoService {
@@ -17,25 +19,25 @@ export class CertidaoService {
     consultationId: string,
     organUrl: string,
   ): Promise<Buffer> {
-    let browser: Browser | null = null; // Inicializando a variável com null
-    let page: Page | null = null; // Inicializando a variável com null
+    let browser: any = null;
+    let page: any = null;
     try {
-      // Passo 1: Inicializa o Puppeteer
+      // Inicializa o Puppeteer
       browser = await puppeteer.launch({ headless: true });
-      page = await browser.newPage(); // Garantindo que a variável page seja do tipo Page
+      page = await browser.newPage();
 
-      // Passo 2: Acessar a URL do órgão
+      // Acessa a URL do órgão
       await page.goto(organUrl, { waitUntil: 'domcontentloaded' });
 
-      // Passo 3: Realiza o scraping da página
-      const status = await page.$eval(
+      // Realiza o scraping da página
+      const status: string = await page.$eval(
         'span.status-certidao',
-        (el) => el.textContent || '',
-      ); // Garantindo que o retorno seja string
-      const documentLink = await page.$eval(
+        (el: any) => el.textContent || '',
+      );
+      const documentLink: string = await page.$eval(
         'a.certidao-link',
-        (el) => el.href || '',
-      ); // Garantindo que o retorno seja string
+        (el: any) => el.href || '',
+      );
 
       if (!status || !documentLink) {
         throw new InternalServerErrorException(
@@ -43,10 +45,9 @@ export class CertidaoService {
         );
       }
 
-      // Passo 4: Criar o conteúdo do PDF com os dados coletados
+      // Cria o conteúdo do PDF com os dados coletados
       const doc = new PDFKit();
       const buffers: Buffer[] = [];
-
       doc.on('data', (chunk: Buffer) => buffers.push(chunk));
 
       doc
@@ -62,10 +63,8 @@ export class CertidaoService {
         .text(`Documento: ${documentLink}`)
         .moveDown()
         .text(`Data: ${new Date().toLocaleString()}`);
-
       doc.end();
 
-      // Retornar o buffer concatenado com o PDF gerado
       return Buffer.concat(buffers);
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -78,7 +77,7 @@ export class CertidaoService {
       throw new InternalServerErrorException('Erro desconhecido ao gerar PDF.');
     } finally {
       if (browser) {
-        await browser.close(); // Garantindo que o navegador será fechado
+        await browser.close();
       }
     }
   }

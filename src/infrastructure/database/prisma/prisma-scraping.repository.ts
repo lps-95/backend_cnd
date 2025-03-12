@@ -6,7 +6,7 @@ import fs from 'fs-extra';
 import path from 'path';
 
 // Use require para importar o Puppeteer
-const puppeteer = require('puppeteer');
+import puppeteer from 'puppeteer';
 
 @Injectable()
 export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {

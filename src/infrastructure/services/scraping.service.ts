@@ -34,4 +34,12 @@ export class ScrapingService {
     // ✅ Chama o repositório para executar o scraping
     return await this.scrapingRepository.fetchCnd(userId, organ);
   }
+
+  async getConsultationHistory(companyId: string): Promise<any[]> {
+    // Exemplo: busca todas as consultas para a empresa ordenadas por data
+    return await this.prisma.cndConsultation.findMany({
+      where: { company_id: companyId },
+      orderBy: { requested_at: 'desc' },
+    });
+  }
 }

@@ -1,27 +1,26 @@
-// src/infrastructure/scraping/configs/certificateScraper.ts
-
 import { Certificate } from '@/domain/interfaces/scraping-result.interface';
-import puppeteer, { Browser, Page } from 'puppeteer';
+import puppeteer from 'puppeteer';
+
 import { Logger } from './logger';
 import { DEFAULT_PUPPETEER_OPTIONS } from './orgaos.config';
 
 export interface CertificateScraperConfig {
   url: string;
   selectors: {
-    cnpjInput?: string; // Opcional
-    submitButton?: string; // Opcional
-    resultArea?: string; // Opcional
+    cnpjInput?: string;
+    submitButton?: string;
+    resultArea?: string;
     tableRows: string;
     certificateNumber: string;
     issuedDate: string;
     validUntil: string;
   };
-  cnpj?: string; // Opcional, usado se for necessário preencher um formulário
+  cnpj?: string;
 }
 
 export class CertificateScraper {
-  private browser?: Browser;
-  private page?: Page;
+  private browser?: puppeteer.Browser;
+  private page?: puppeteer.Page;
   private config: CertificateScraperConfig;
 
   constructor(config: CertificateScraperConfig) {
@@ -85,7 +84,7 @@ export class CertificateScraper {
     try {
       await this.init();
       await this.navigate();
-      await this.fillFormAndSubmit(); // Executa se os seletores do formulário estiverem definidos
+      await this.fillFormAndSubmit();
       return await this.extract();
     } catch (error) {
       Logger.error('Falha ao realizar scraping:', error);
