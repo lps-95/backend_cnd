@@ -10,10 +10,10 @@ export interface ScraperConfig {
     cnpjInput?: string;
     submitButton?: string;
     resultArea?: string;
-    tableRows: string;
-    certificateNumber: string;
-    issuedDate: string;
-    validUntil: string;
+    tableRows?: string;
+    certificateNumber?: string;
+    issuedDate?: string;
+    validUntil?: string;
     captcha?: string;
     captchaInput?: string;
     certidaoLink?: string;
@@ -212,6 +212,34 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
       certidaoLink: 'a[href*="certidao"]', // Se houver link de download
+    },
+  },
+  {
+    name: 'JUCESP',
+    url: 'https://www.jucesp.sp.gov.br/certidao',
+    city: '',
+    state: 'SP',
+    certificate: 'Certidão Simplificada',
+    type: 'ROBÔ',
+    robot: 'SIM',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#consultar',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'PROCURADORIA GERAL DO ESTADO DE SÃO PAULO',
+    url: 'https://www.pge.sp.gov.br/certidao',
+    city: '',
+    state: 'SP',
+    certificate: 'Certidão Negativa de Débitos em Dívida Ativa',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#documento',
+      submitButton: '#btnConsulta',
+      certidaoLink: 'a[href*="certidao"]',
     },
   },
 ];

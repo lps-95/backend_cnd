@@ -3,6 +3,7 @@ import type { IScraper } from './scraper.interface';
 import { CaixaScraper } from './scrapers/caixa.scraper';
 import { ControladoriaScraper } from './scrapers/controladoria.scraper';
 import { FomentoParanaScraper } from './scrapers/fomento-parana.scraper';
+import { GenericScraper } from './scrapers/generic.scraper';
 import { IatScraper } from './scrapers/iat.scraper';
 import { IbamaScraper } from './scrapers/ibama.scraper';
 import { JusticaFederalRJScraper } from './scrapers/justica-federal-rj.scraper';
@@ -13,9 +14,9 @@ import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
-    let config = SCRAPER_CONFIGS.find((cfg) => cfg.name.toLowerCase() === organ.toLowerCase());
+    const config = SCRAPER_CONFIGS.find((cfg) => cfg.name === organ);
     if (!config) {
-      throw new Error(`❌ Config not found for ${organ}`);
+      throw new Error(`❌ Configuração não encontrada para ${organ}`);
     }
     switch (organ) {
       case 'CAIXA ECONÔMICA FEDERAL':
@@ -37,7 +38,7 @@ export class ScraperFactory {
       case 'RECEITA FEDERAL':
         return new RfbScraper(config.url);
       default:
-        throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
+        throw new GenericScraper(config);
     }
   }
 }
