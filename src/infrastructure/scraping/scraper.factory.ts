@@ -10,10 +10,16 @@ import { MpfScraper } from './scrapers/mpf.scraper';
 import { RfbScraper } from './scrapers/rfb.scraper';
 
 import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
+import { SefazBaScraper } from './scrapers/sefaz-ba.scraper';
+import { SefazMgScraper } from './scrapers/sefaz-mg.scraper';
+import { SefazRjScraper } from './scrapers/sefaz-rj.scraper';
+import { SefazSpScraper } from './scrapers/sefaz-sp.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
-    let config = SCRAPER_CONFIGS.find((cfg) => cfg.name.toLowerCase() === organ.toLowerCase());
+    let config = SCRAPER_CONFIGS.find(
+      (cfg) => cfg.name.toLowerCase() === organ.toLowerCase(),
+    );
     if (!config) {
       throw new Error(`❌ Config not found for ${organ}`);
     }
@@ -36,6 +42,14 @@ export class ScraperFactory {
         return new MpfScraper(config.url);
       case 'RECEITA FEDERAL':
         return new RfbScraper(config.url);
+      case 'SEFAZ-MG':
+        return new SefazMgScraper(config.url);
+      case 'SEFAZ-RJ':
+        return new SefazRjScraper(config.url);
+      case 'SEFAZ-SP':
+        return new SefazSpScraper(config.url);
+      case 'SEFAZ-BA':
+        return new SefazBaScraper(config.url);
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }

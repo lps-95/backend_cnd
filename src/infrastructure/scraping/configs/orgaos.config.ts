@@ -20,32 +20,11 @@ export interface ScraperConfig {
     ufInput?: string;
     cpfInput?: string;
     nameInput?: string;
-    checkBoxSelector?: string; // Adicionando para checkboxes necessários
+    checkBoxSelector?: string;
   };
 }
 
 export const SCRAPER_CONFIGS: ScraperConfig[] = [
-  {
-    name: '1º OFÍCIO DISTRIBUIDOR DE CURITIBA',
-    url: 'https://www.1distribuidorcuritiba.com.br/default/index.php',
-    city: 'Curitiba',
-    state: 'PR',
-    certificate: 'Certidão Estadual de Distribuição de Ações Cíveis 2º Grau',
-    type: 'MANUAL',
-    robot: 'NÃO',
-    selectors: {
-      cnpjInput: '#campoCnpj',
-      nameInput: '#campoNome',
-      submitButton: '#btnEnviar',
-      certidaoLink: 'a[href*="certidao"]',
-      captcha: '#captchaImg',
-      captchaInput: '#campoCaptcha',
-      tableRows: '',
-      certificateNumber: '',
-      issuedDate: '',
-      validUntil: '',
-    },
-  },
   {
     name: 'CAIXA ECONÔMICA FEDERAL',
     url: 'https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf',
@@ -78,7 +57,7 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     selectors: {
       cnpjInput: '#cpfCnpj',
       submitButton: '#consultar',
-      checkBoxSelector: 'td[role="cell"] input[type="checkbox"][value="8"]', // 🔹 Confirme no DevTools se é o correto!
+      checkBoxSelector: 'td[role="cell"] input[type="checkbox"][value="8"]',
       tableRows: '.b-table tbody tr',
       certificateNumber: 'td:nth-child(1)',
       issuedDate: 'td:nth-child(2)',
@@ -96,10 +75,10 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     robot: 'NÃO',
     selectors: {
       cnpjInput: '#EmissaoCnpj',
-      cpfInput: '#EmissaoCpf', // Caso precise preencher CPF também
+      cpfInput: '#EmissaoCpf',
       submitButton: '#submitBtn',
-      certidaoLink: 'a[href*="download"]', // Se houver link de download
-      tableRows: '', // ✅ Adicionado para evitar erro
+      certidaoLink: 'a[href*="download"]',
+      tableRows: '',
       certificateNumber: '',
       issuedDate: '',
       validUntil: '',
@@ -124,17 +103,17 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     },
   },
   {
-    name: 'JUSTIÇA FEDERAL DO RIO DE JANEIRO',
-    url: 'https://servicos.ibama.gov.br/sicafiext/sistema.php',
+    name: 'SEFAZ-BA',
+    url: 'https://servicos.sefaz.ba.gov.br/sistemas/DSCRE/Modulos/Publico/EmissaoCertidao.aspx',
     city: '',
-    state: '',
-    certificate: 'Certidão Negativa De Débito',
+    state: 'BA',
+    certificate: 'Certidão Negativa De Débito - Estadual',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
-      cnpjInput: 'input[name="cnpj"]',
-      submitButton: '#btnPesquisar',
-      tableRows: '.certs tbody tr',
+      cnpjInput: '#cnpj',
+      submitButton: '#consultar',
+      tableRows: '#resultado tbody tr',
       certificateNumber: 'td:nth-child(1)',
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
@@ -142,17 +121,17 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     },
   },
   {
-    name: 'FOMENTO PARANÁ',
-    url: 'https://www.fomento.pr.gov.br/Certidao-Negativa',
+    name: 'SEFAZ-SP',
+    url: 'https://www.fazenda.sp.gov.br/certidao',
     city: '',
-    state: 'PR',
-    certificate: 'Certidão Negativa De Débito - Municipal',
+    state: 'SP',
+    certificate: 'Certidão Negativa De Débito - Estadual',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
-      cnpjInput: '#cpfCnpj',
-      submitButton: '#btnPesquisar',
-      tableRows: '.certs tbody tr',
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultadoTabela tr',
       certificateNumber: 'td:nth-child(1)',
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
@@ -160,35 +139,17 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     },
   },
   {
-    name: 'INSTITUTO AGUÁ E TERRA - IAT',
-    url: 'https://celepar7.pr.gov.br/cniap/requer.asp',
+    name: 'SEFAZ-MG',
+    url: 'https://www2.fazenda.mg.gov.br/sol/ctrl/SOL/CDT/SERVICO_829?ACAO=INICIAR',
     city: '',
-    state: 'PR',
-    certificate: 'Certidão Negativa de Débitos Ambientais',
+    state: 'SP',
+    certificate: 'Certidão Negativa De Débito - Estadual',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
-      cnpjInput: '#cpfCnpj',
-      submitButton: '#btnPesquisar',
-      tableRows: '.certs tbody tr',
-      certificateNumber: 'td:nth-child(1)',
-      issuedDate: 'td:nth-child(2)',
-      validUntil: 'td:nth-child(3)',
-      certidaoLink: 'a[href*="certidao"]',
-    },
-  },
-  {
-    name: 'MINISTÉRIO PÚBLICO FEDERAL',
-    url: 'https://aplicativos.mpf.mp.br/ouvidoria/app/cidadao/certidao',
-    city: '',
-    state: '',
-    certificate: 'Certidão Negativa de Feitos',
-    type: 'ROBÔ',
-    robot: 'NÃO',
-    selectors: {
-      cnpjInput: '#cpfCnpj',
-      submitButton: '#btnPesquisar',
-      tableRows: '.certs tbody tr',
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultadoTabela tr',
       certificateNumber: 'td:nth-child(1)',
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
@@ -205,19 +166,19 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     type: 'ROBÔ',
     robot: 'SIM',
     selectors: {
-      cnpjInput: '#NI', // Campo de entrada do CNPJ
-      submitButton: '#validar', // Botão de "Consultar"
-      tableRows: '.certs tbody tr', // (Ajuste se necessário)
+      cnpjInput: '#NI',
+      submitButton: '#validar',
+      tableRows: '.certs tbody tr',
       certificateNumber: 'td:nth-child(1)',
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
-      certidaoLink: 'a[href*="certidao"]', // Se houver link de download
+      certidaoLink: 'a[href*="certidao"]',
     },
   },
 ];
 
 export const DEFAULT_PUPPETEER_OPTIONS = {
-  headless: true,
+  headless: false,
   args: [
     '--no-sandbox',
     '--disable-setuid-sandbox',
