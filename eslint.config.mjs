@@ -1,3 +1,4 @@
+
 // @ts-check
 import eslint from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
@@ -33,6 +34,7 @@ export default tseslint.config(
       "eol-last": ["error", "always"],
       "linebreak-style": ["error", "unix"],
       '@typescript-eslint/no-unsafe-call': 'off',
+      'endOfLine': 'error'
     },
   },
 );

@@ -1,161 +1,108 @@
-// src/infrastructure/database/prisma/prisma-company.repository.ts
-import {
+import type {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
+} from '@/application/company/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
+import { CNPJ } from '@/domain/value-objects/cnpj.vo';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable } from '@nestjs/common';
-
-type PrismaCompany = {
-  id: string;
-  name: string;
-  address: string;
-  slug: string;
-  created_at: Date;
-  updated_at: Date;
-  deleted_at: Date | null;
-  cpf_cnpj: string;
-};
 
 @Injectable()
 export class PrismaCompanyRepository implements ICompanyRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateCompanyDTO): Promise<Company> {
-    const slug = data.name.toLowerCase().replace(/\s+/g, '-');
-    const createdCompany = (await this.prisma.company.create({
-      data: {
-        name: data.name,
-        address: data.address,
-        slug,
-        cpf_cnpj: data.cpfCnpj,
-      },
-    })) as PrismaCompany;
-
-    // Ordem: id, name, address, cpfCnpj, slug, createdAt, updatedAt, deletedAt
-    return Company.create(
-      createdCompany.id,
-      createdCompany.name,
-      createdCompany.address,
-      createdCompany.cpf_cnpj,
-      createdCompany.slug,
-      createdCompany.created_at,
-      createdCompany.updated_at,
-      createdCompany.deleted_at,
-    );
+  async findByCnpj(cnpj: string): Promise<Company | null> {
+    const companyData = await this.prisma.company.findFirst({
+      where: { cnpj, deleted_at: null },
+    });
+    return companyData ? this.fromPrisma(companyData) : null;
   }
 
   async findById(id: string): Promise<Company | null> {
-    const company = (await this.prisma.company.findUnique({
-      where: { id },
-    })) as PrismaCompany | null;
-    if (!company) return null;
-    return Company.create(
-      company.id,
-      company.name,
-      company.address,
-      company.cpf_cnpj,
-      company.slug,
-      company.created_at,
-      company.updated_at,
-      company.deleted_at,
-    );
-  }
-
-  async findByUserId(userId: string): Promise<Company[]> {
-    const companies = (await this.prisma.company.findMany({
-      where: {
-        employees: {
-          some: { user_id: userId },
-        },
-      },
-    })) as PrismaCompany[];
-    return companies.map((company) =>
-      Company.create(
-        company.id,
-        company.name,
-        company.address,
-        company.cpf_cnpj,
-        company.slug,
-        company.created_at,
-        company.updated_at,
-        company.deleted_at,
-      ),
-    );
+    const companyData = await this.prisma.company.findUnique({
+      where: { id, deleted_at: null },
+    });
+    return companyData ? this.fromPrisma(companyData) : null;
   }
 
   async findBySlug(slug: string): Promise<Company | null> {
-    const company = (await this.prisma.company.findUnique({
-      where: { slug },
-    })) as PrismaCompany | null;
-    if (!company) return null;
-    return Company.create(
-      company.id,
-      company.name,
-      company.address,
-      company.cpf_cnpj,
-      company.slug,
-      company.created_at,
-      company.updated_at,
-      company.deleted_at,
-    );
+    const companyData = await this.prisma.company.findFirst({
+      where: { slug, deleted_at: null },
+    });
+    return companyData ? this.fromPrisma(companyData) : null;
   }
 
   async findAll(): Promise<Company[]> {
-    const companies = (await this.prisma.company.findMany({
+    const companies = await this.prisma.company.findMany({
       where: { deleted_at: null },
-    })) as PrismaCompany[];
-    return companies.map((company) =>
-      Company.create(
-        company.id,
-        company.name,
-        company.address,
-        company.cpf_cnpj,
-        company.slug,
-        company.created_at,
-        company.updated_at,
-        company.deleted_at,
-      ),
-    );
+    });
+    return companies.map((data) => this.fromPrisma(data));
+  }
+
+  async save(company: Company): Promise<Company> {
+    const updatedCompany = await this.prisma.company.update({
+      where: { id: company.id },
+      data: {
+        name: company.name,
+        fantasyName: company.fantasyName,
+        cnpj: company.cnpj.value,
+        address: company.address,
+        updated_at: new Date(),
+      },
+    });
+    return this.fromPrisma(updatedCompany);
+  }
+
+  async create(data: CreateCompanyDTO): Promise<Company> {
+    const createdCompany = await this.prisma.company.create({
+      data: {
+        name: data.name,
+        fantasyName: data.fantasyName,
+        cnpj: data.cnpj,
+        address: data.address,
+        slug: data.name.toLowerCase().replace(/\s+/g, '-'),
+        created_at: new Date(),
+        updated_at: new Date(),
+      },
+    });
+    return this.fromPrisma(createdCompany);
   }
 
   async update(companyId: string, data: UpdateCompanyDTO): Promise<Company> {
-    const updatedCompany = (await this.prisma.company.update({
+    const updatedCompany = await this.prisma.company.update({
       where: { id: companyId },
       data: {
         name: data.name,
+        fantasyName: data.fantasyName,
+        cnpj: data.cnpj ? data.cnpj : undefined,
         address: data.address,
-        cpf_cnpj: data.cpfCnpj,
+        updated_at: new Date(),
       },
-    })) as PrismaCompany;
-    return Company.create(
-      updatedCompany.id,
-      updatedCompany.name,
-      updatedCompany.address,
-      updatedCompany.cpf_cnpj,
-      updatedCompany.slug,
-      updatedCompany.created_at,
-      updatedCompany.updated_at,
-      updatedCompany.deleted_at,
-    );
+    });
+    return this.fromPrisma(updatedCompany);
   }
 
   async delete(companyId: string): Promise<Company> {
-    const deletedCompany = (await this.prisma.company.update({
+    const company = await this.findById(companyId);
+    if (!company) throw new Error('Empresa não encontrada.');
+    const deletedCompany = await this.prisma.company.update({
       where: { id: companyId },
       data: { deleted_at: new Date() },
-    })) as PrismaCompany;
-    return Company.create(
-      deletedCompany.id,
-      deletedCompany.name,
-      deletedCompany.address,
-      deletedCompany.cpf_cnpj,
-      deletedCompany.slug,
-      deletedCompany.created_at,
-      deletedCompany.updated_at,
-      deletedCompany.deleted_at,
-    );
+    });
+    return this.fromPrisma(deletedCompany);
+  }
+
+  private fromPrisma(companyData: any): Company {
+    return Company.create({
+      id: companyData.id,
+      name: companyData.name,
+      fantasyName: companyData.fantasyName,
+      cnpj: CNPJ.create(companyData.cnpj),
+      address: companyData.address,
+      createdAt: companyData.created_at,
+      updatedAt: companyData.updated_at,
+      deletedAt: companyData.deleted_at,
+    });
   }
 }

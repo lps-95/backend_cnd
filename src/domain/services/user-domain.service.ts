@@ -1,8 +1,8 @@
-import { UserAlreadyExistsException } from '@/application/exceptions/user/user-already-exists-exception';
+import { CreateUserDTO } from '@/application/user/dtos/user.dto';
+import { UserAlreadyExistsException } from '@/application/user/exceptions/user-already-exists-exception';
+import { IUserRepository } from '@/domain/repositories/user.repository';
 import { Inject, Injectable } from '@nestjs/common';
-import { User } from '../entities/user.entity';
-import { IUserRepository } from '../repositories/user.repository';
-import { Email } from '../value-objects/email.vo';
+import type { User } from '../entities/user.entity';
 import { PasswordService } from './password.service';
 
 @Injectable()
@@ -10,28 +10,21 @@ export class UserDomainService {
   constructor(
     @Inject('USER_REPOSITORY')
     private readonly userRepository: IUserRepository,
-    private readonly passwordService: PasswordService, // Novo serviço para gerenciar senhas
+    private readonly passwordService: PasswordService,
   ) {}
 
-  async createUser(
-    name: string,
-    email: string,
-    password: string,
-  ): Promise<User> {
-    const userEmail = new Email(email);
-    const userPassword = await this.passwordService.hashPassword(password);
-
-    const existingUser = await this.userRepository.findByEmail(userEmail.value);
+  async createUser(data: CreateUserDTO): Promise<User> {
+    const normalizedEmail = data.email.toLowerCase();
+    const existingUser = await this.userRepository.findByEmail(normalizedEmail);
     if (existingUser) {
       throw new UserAlreadyExistsException();
     }
 
-    return this.userRepository.save(
-      User.create(name, userEmail.value, userPassword),
-    );
+    // Em vez de apenas criar a entidade, chame o repositório para persistir o usuário.
+    return this.userRepository.create(data);
   }
 
-  validatePassword(user: User, password: string): Promise<boolean> {
+  async validatePassword(user: User, password: string): Promise<boolean> {
     return this.passwordService.comparePassword(password, user.passwordHash);
   }
 }

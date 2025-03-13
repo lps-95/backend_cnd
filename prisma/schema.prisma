@@ -9,41 +9,42 @@ datasource db {
 
 /// 🟢 Usuários do sistema
 model User {
-  id            String    @id @default(uuid())
-  name          String
-  email         String    @unique
-  avatar_url    String?
-  password_hash String    @db.Text
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @default(now())
-  deleted_at    DateTime? // Permite null, indicando que o usuário está ativo
-
-  // Relações, se houver
+  id             String        @id @default(uuid())
+  name           String
+  email          String        @unique
+  avatar_url     String?
+  created_at     DateTime      @default(now())
+  password_hash  String
+  updated_at     DateTime      @updatedAt
+  deleted_at     DateTime?
   employees      Employee[]
   refresh_tokens RefreshToken?
 
   @@map("users")
 }
 
-/// 🟢 Enum para controle de permissões dentro da empresa
-enum UserRole {
-  ADMIN
-  EMPLOYEE
-}
-
 /// 🟢 Empresas registradas no sistema
 model Company {
-  id         String    @id @default(uuid())
-  name       String
-  address    String
-  cpf_cnpj   String
-  slug       String    @unique
-  created_at DateTime  @default(now())
-  updated_at DateTime  @updatedAt
-  deleted_at DateTime?
-
-  employees       Employee[] // Relação com funcionários
+  id              String            @id @default(uuid())
+  name            String
+  address         String
+  created_at      DateTime          @default(now())
+  deleted_at      DateTime?
+  slug            String            @unique
+  updated_at      DateTime          @updatedAt
+  cnpj            String            @unique
+  email           String?
+  state          String?
+  founded_at      DateTime?
+  main_activity   String?
+  phone           String?
+  representative  String?
+  website         String?
+  fantasyName     String
+  status          CompanyStatus     @default(ACTIVE)
+  creatorId       String? // <-- Novo campo
   CndConsultation CndConsultation[]
+  employees       Employee[]
 
   @@map("companies")
 }
@@ -51,17 +52,17 @@ model Company {
 /// 🟢 Relação entre Usuários e Empresas (RBAC Multi-Tenant)
 model Employee {
   id         String    @id @default(uuid())
-  user_id    String
-  company_id String
   role       UserRole  @default(EMPLOYEE)
-  start_date DateTime  @default(now())
-  updated_at DateTime  @default(now())
+  company_id String
   end_date   DateTime?
+  start_date DateTime  @default(now())
+  user_id    String
+  updated_at DateTime  @updatedAt
 
-  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
   company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@unique([user_id, company_id]) // Garante que um usuário só tenha UM papel por empresa
+  @@unique([user_id, company_id])
   @@map("employees")
 }
 
@@ -70,8 +71,7 @@ model RefreshToken {
   user_id    String   @unique
   token      String   @unique
   expires_at DateTime
-
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("refresh_tokens")
 }
@@ -79,26 +79,56 @@ model RefreshToken {
 model Organ {
   id              String            @id @default(uuid())
   name            String
-  url             String
-  integrationType String // "API" ou "SCRAPING"
+  url             String?
   created_at      DateTime          @default(now())
-  updated_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+  city            String?
+  state           String?
+  certificate     String
+  robot           Boolean
+  type            String
+  integrationType IntegrationType   @default(API)
   CndConsultation CndConsultation[]
 
   @@map("organs")
 }
 
 model CndConsultation {
-  id           String    @id @default(uuid())
+  id           String             @id @default(uuid())
   company_id   String
   organ_id     String?
-  status       String // Por exemplo: "PENDING", "COMPLETED", "FAILED"
-  result_url   String? // URL para o PDF ou resultado da consulta
-  requested_at DateTime  @default(now())
+  status       ConsultationStatus
+  result_url   String?
+  requested_at DateTime           @default(now())
   completed_at DateTime?
-
-  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  organ   Organ?  @relation(fields: [organ_id], references: [id], onDelete: SetNull)
+  pdf          Bytes?
+  company      Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  organ        Organ?             @relation(fields: [organ_id], references: [id])
 
   @@map("cnd_consultations")
+}
+
+/// 🟢 Enum para controle de permissões dentro da empresa
+enum UserRole {
+  ADMIN
+  EMPLOYEE
+}
+
+enum CompanyStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum IntegrationType {
+  API
+  SCRAPING
+}
+
+enum ConsultationStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  IN_PROGRESS
+  CANCELLED
 }

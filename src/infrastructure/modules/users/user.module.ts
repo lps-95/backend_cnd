@@ -1,52 +1,71 @@
-import { CreateUserUseCase } from '@/application/use-cases/user/create-user.use-case';
-import { DeleteUserUseCase } from '@/application/use-cases/user/delete-user.use-case';
-import { GetUserProfileUseCase } from '@/application/use-cases/user/get-user-profile.use-case';
-import { UpdateUserProfileUseCase } from '@/application/use-cases/user/update-user-profile.use-case';
-import { PasswordService } from '@/domain/services/password.service';
-import { UserCreationService } from '@/domain/services/user-creation.service';
-import { UserDomainService } from '@/domain/services/user-domain.service';
 import { InfraModule } from '@/infrastructure/database/infra.modules';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { PrismaUserRepository } from '@/infrastructure/database/prisma/prisma-user.repository';
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
 import { AuthModule } from '@/infrastructure/modules/auth/auth.module';
-import { UsersController } from '@/interfaces/http/user/user.controller';
 import { Module, forwardRef } from '@nestjs/common';
-import { UsersService } from '../../services/user.service';
-import { ListUsersUseCase } from '@/application/use-cases/user/list-users.use-case';
+
+// Controllers
+import { UsersController } from '@/interfaces/http/user/user.controller';
+
+// Application Layer (Use Cases)
+import { CreateUserUseCase } from '@/application/user/use-cases/create-user.use-case';
+import { DeleteUserUseCase } from '@/application/user/use-cases/delete-user.use-case';
+import { GetUserProfileUseCase } from '@/application/user/use-cases/get-user-profile.use-case';
+import { ListUsersUseCase } from '@/application/user/use-cases/list-users.use-case';
+import { UpdateUserProfileUseCase } from '@/application/user/use-cases/update-user-profile.use-case';
+
+// Domain Services
+import { PasswordService } from '@/domain/services/password.service';
+import { UserCreationService } from '@/domain/services/user-creation.service';
+import { UserDomainService } from '@/domain/services/user-domain.service';
+
+// Infrastructure Services
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+import { UsersService } from '@/infrastructure/services/user.service';
 
 @Module({
   imports: [InfraModule, forwardRef(() => AuthModule)],
   controllers: [UsersController],
   providers: [
-    UsersService,
-    AuthGuard,
-    GetUserProfileUseCase,
-    CreateUserUseCase,
-    UpdateUserProfileUseCase,
-    UserDomainService,
-    DeleteUserUseCase,
-    UserCreationService,
-    PasswordService,
     PrismaService,
-    ListUsersUseCase,
 
+    // Repository
     {
       provide: 'USER_REPOSITORY',
-      useClass: PrismaUserRepository, // Fornece PrismaUserRepository como IUserRepository
+      useClass: PrismaUserRepository,
     },
-  ],
 
+    // ✅ Correção: Registrar UserCreationService como uma interface e fornecer a implementação UserDomainService
+    {
+      provide: UserCreationService,
+      useClass: UserDomainService,
+    },
+
+    UserDomainService,
+    PasswordService,
+
+    // Infrastructure Services
+    UsersService,
+    AuthGuard,
+
+    // Application Layer (Use Cases)
+    CreateUserUseCase,
+    GetUserProfileUseCase,
+    UpdateUserProfileUseCase,
+    DeleteUserUseCase,
+    ListUsersUseCase,
+  ],
   exports: [
     UsersService,
-    GetUserProfileUseCase,
-    CreateUserUseCase,
-    UpdateUserProfileUseCase,
+    { provide: UserCreationService, useClass: UserDomainService }, // ✅ Garantir que seja exportado corretamente
     UserDomainService,
-    DeleteUserUseCase,
-    UserCreationService,
-    ListUsersUseCase,
     PasswordService,
+    CreateUserUseCase,
+    GetUserProfileUseCase,
+    UpdateUserProfileUseCase,
+    DeleteUserUseCase,
+    ListUsersUseCase,
+    'USER_REPOSITORY',
   ],
 })
 export class UsersModule {}

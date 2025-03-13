@@ -1,24 +1,34 @@
 import {
   CreateEmployeeDTO,
   UpdateEmployeeDTO,
-} from '@/application/dtos/employee.dto';
+} from '@/application/employee/dtos/employee.dto';
 import { Employee } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class EmployeeService {
-  constructor(private readonly employeeRepository: IEmployeeRepository) {}
+  constructor(
+    @Inject('EMPLOYEE_REPOSITORY')
+    private readonly employeeRepository: IEmployeeRepository,
+  ) {}
 
-  async createEmployee(
+  async addEmployee(
     companyId: string,
-    dto: CreateEmployeeDTO,
+    createEmployeeDto: CreateEmployeeDTO,
   ): Promise<Employee> {
-    // Usa o método correto: addUserToCompany
-    return this.employeeRepository.addUserToCompany(
-      dto.userId,
+    // Verifica se o usuário já está associado à empresa
+    const existingEmployee = await this.employeeRepository.findByUserAndCompany(
+      createEmployeeDto.userId,
       companyId,
-      dto.role,
+    );
+    if (existingEmployee) {
+      throw new NotFoundException('Empregado já associado à empresa.');
+    }
+    return this.employeeRepository.addUserToCompany(
+      createEmployeeDto.userId,
+      companyId,
+      createEmployeeDto.role,
     );
   }
 
@@ -27,23 +37,13 @@ export class EmployeeService {
   }
 
   async updateEmployee(
-    // companyId não é necessário aqui se o repositório já localiza pelo employeeId
-    _companyId: string,
     employeeId: string,
-    dto: UpdateEmployeeDTO,
+    updateEmployeeDto: UpdateEmployeeDTO,
   ): Promise<Employee> {
-    const employee = await this.employeeRepository.update(employeeId, dto);
-    if (!employee) {
-      throw new NotFoundException('Employee not found');
-    }
-    return employee;
+    return this.employeeRepository.update(employeeId, updateEmployeeDto);
   }
 
-  async removeEmployee(
-    // companyId não é necessário para deleção se o repositório usa apenas o employeeId
-    _companyId: string,
-    employeeId: string,
-  ): Promise<Employee> {
+  async deleteEmployee(employeeId: string): Promise<Employee> {
     return this.employeeRepository.delete(employeeId);
   }
 }

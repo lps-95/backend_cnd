@@ -1,4 +1,4 @@
-import { InvalidTokenException } from '@/application/exceptions/auth/invalid-token.exception';
+import { InvalidTokenException } from '@/application/auth/exceptions/invalid-token.exception';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

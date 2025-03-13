@@ -1,5 +1,5 @@
 // src/tests/use-case-tests/logout-user.use-case.spec.ts
-import { LogoutUserUseCase } from '@/application/use-cases/auth/logout-user.use-case';
+import { LogoutUserUseCase } from '@/application/auth/use-cases/logout-user.use-case';
 import { TokenBlacklistService } from '@/infrastructure/services/token-blacklist.service';
 import { Test, TestingModule } from '@nestjs/testing';
 

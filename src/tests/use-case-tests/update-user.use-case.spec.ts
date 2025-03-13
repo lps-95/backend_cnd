@@ -1,10 +1,11 @@
-import { UserNotFoundException } from '@/application/exceptions/user/user-not-found.exception';
-import { UserDomainService } from '@/domain/services';
+import { UserNotFoundException } from '@/application/user/exceptions/user-not-found.exception';
+
 import { PasswordService } from '@/domain/services/password.service';
+import { UserDomainService } from '@/domain/services/user-domain.service';
 import { UsersService } from '@/infrastructure/services/user.service';
 import { Test, TestingModule } from '@nestjs/testing';
+import { InMemoryUserRepository } from '../../infrastructure/database/in-memory/in-memory-user.repository';
 import { UserFactory } from '../factories/user-factory';
-import { InMemoryUserRepository } from '../repositories/in-memory/in-memory-user.repository';
 
 describe('Update User Service', () => {
   let usersService: UsersService;

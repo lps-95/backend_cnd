@@ -1,25 +1,27 @@
 // src/tests/repositories/in-memory/in-memory-company.repository.spec.ts
-import { CreateCompanyDTO } from '@/application/dtos/company.dto';
-import { InMemoryCompanyRepository } from '@/tests/repositories/in-memory/in-memory-company.repository';
+import { CreateCompanyDTO } from '@/application/company/dtos/company.dto';
+import { InMemoryCompanyRepository } from '@/infrastructure/database/in-memory/in-memory-company.repository';
 
 describe('InMemoryCompanyRepository', () => {
-  let repo: InMemoryCompanyRepository;
+  let repository: InMemoryCompanyRepository;
 
   beforeEach(() => {
-    repo = new InMemoryCompanyRepository();
+    repository = new InMemoryCompanyRepository();
   });
 
-  it('deve criar e recuperar uma empresa', async () => {
+  it('should create and retrieve a company', async () => {
     const input: CreateCompanyDTO = {
-      name: 'Empresa Teste',
-      address: 'Endereço Teste',
-      cpfCnpj: '12345678901234',
+      name: 'Test Company',
+      fantasyName: '',
+      address: 'Test Address',
+      cnpj: '12.345.678/0001-95',
     };
-    const company = await repo.create(input);
+    const company = await repository.create(input);
     expect(company).toBeDefined();
     expect(company.name).toEqual(input.name);
-    // Teste o findById
-    const found = await repo.findById(company.id);
+
+    // Test findById
+    const found = await repository.findById(company.id);
     expect(found).toBeDefined();
     expect(found?.id).toEqual(company.id);
   });

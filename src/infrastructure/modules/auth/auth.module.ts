@@ -3,13 +3,12 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 
-import { LoginUserUseCase } from '@/application/use-cases/auth/login-user.use-case';
-import { LogoutUserUseCase } from '@/application/use-cases/auth/logout-user.use-case';
+import { LoginUserUseCase } from '@/application/auth/use-cases/login-user.use-case';
+import { LogoutUserUseCase } from '@/application/auth/use-cases/logout-user.use-case';
 import { env } from '@/config/env';
 
-import { RefreshTokenUseCase } from '@/application/use-cases';
+import { PoliciesGuard } from '@/infrastructure/auth/guards/policies.guard';
 import { InfraModule } from '@/infrastructure/database/infra.modules';
-import { PoliciesGuard } from '@/infrastructure/guards/policies.guard';
 import { CaslModule } from '@/tests/factories/casl/casl-ability.module';
 
 import { UsersModule } from '@/infrastructure/modules/users/user.module';
@@ -18,7 +17,10 @@ import { RefreshTokenService } from '@/infrastructure/services/refresh-token.ser
 import { TokenBlacklistService } from '@/infrastructure/services/token-blacklist.service';
 import { TokenService } from '@/infrastructure/services/token.service';
 import { AuthController } from '@/interfaces/http/auth/auth.controller';
-import { JwtStrategy } from '../../auth/strategies/jwt.strategy';
+
+import { RefreshTokenUseCase } from '@/application/auth/use-cases/refresh-token.use-case';
+import { JwtAuthGuard } from '@/infrastructure/auth/guards/jwt-guard.auth';
+import { PrismaRefreshTokenRepository } from '@/infrastructure/database/prisma/prisma-refresh-token.repository';
 import { LocalStrategy } from '../../auth/strategies/local.strategy';
 import { AuthService } from '../../services/auth.service';
 
@@ -39,12 +41,17 @@ import { AuthService } from '../../services/auth.service';
       provide: APP_GUARD,
       useClass: PoliciesGuard,
     },
+    {
+      provide: 'REFRESH_TOKEN_REPOSITORY',
+      useClass: PrismaRefreshTokenRepository, // ou outro repositório que você tenha implementado
+    },
     AuthService,
-    JwtStrategy,
+    JwtAuthGuard,
     LocalStrategy,
     LoginUserUseCase,
     TokenService,
     LogoutUserUseCase,
+    RefreshTokenUseCase,
     RefreshTokenUseCase,
     RefreshTokenService,
     TokenBlacklistService,
@@ -52,10 +59,11 @@ import { AuthService } from '../../services/auth.service';
   controllers: [AuthController],
   exports: [
     AuthService,
-    JwtStrategy,
+    JwtAuthGuard,
     LocalStrategy,
     JwtModule,
     LoginUserUseCase,
+    RefreshTokenUseCase,
     RefreshTokenUseCase,
     LogoutUserUseCase,
     RefreshTokenService,

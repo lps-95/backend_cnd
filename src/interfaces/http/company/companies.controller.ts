@@ -1,14 +1,15 @@
-// src/interfaces/http/company/company.controller.ts
+// src/interfaces/http/company/companies.controller.ts
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
-} from '@/application/dtos/company.dto';
-import { CreateCompanyUseCase } from '@/application/use-cases/company/create-company.use-case';
-import { DeleteCompanyUseCase } from '@/application/use-cases/company/delete-company.use-case';
-import { GetCompanyUseCase } from '@/application/use-cases/company/get-company.use-case';
-import { ListCompaniesUseCase } from '@/application/use-cases/company/list-companies.use-case';
-import { UpdateCompanyUseCase } from '@/application/use-cases/company/update-company.use-case';
-import { AuthGuard } from '@/infrastructure/guards/auth.guard';
+} from '@/application/company/dtos/company.dto';
+import { CreateCompanyUseCase } from '@/application/company/use-cases/create-company.use-case';
+import { DeleteCompanyUseCase } from '@/application/company/use-cases/delete-company.use-case';
+import { GetCompanyUseCase } from '@/application/company/use-cases/get-company.use-case';
+import { ListCompaniesUseCase } from '@/application/company/use-cases/list-companies.use-case';
+import { UpdateCompanyUseCase } from '@/application/company/use-cases/update-company.use-case';
+import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+import { CompanyService } from '@/infrastructure/services/company.service';
 import {
   Body,
   Controller,
@@ -17,13 +18,23 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UseGuards,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
 
-@ApiTags('Empresas')
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+    email: string;
+    // Outros campos se necessário
+  };
+}
+
+@ApiTags('Companies')
 @Controller('companies')
 @UsePipes(new ValidationPipe({ transform: true }))
 export class CompanyController {
@@ -33,6 +44,7 @@ export class CompanyController {
     private readonly updateCompanyUseCase: UpdateCompanyUseCase,
     private readonly deleteCompanyUseCase: DeleteCompanyUseCase,
     private readonly listCompaniesUseCase: ListCompaniesUseCase,
+    private readonly companyService: CompanyService,
   ) {}
 
   @Post()
@@ -41,8 +53,23 @@ export class CompanyController {
   @ApiBody({ type: CreateCompanyDTO })
   @ApiResponse({ status: 201, description: 'Empresa criada com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
-  async create(@Body() data: CreateCompanyDTO) {
-    return this.createCompanyUseCase.execute(data);
+  async create(
+    @Body() data: CreateCompanyDTO,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const creatorUserId = req.user.id;
+    return this.createCompanyUseCase.execute(data, creatorUserId);
+  }
+
+  @Get('cnpj/:cnpj')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Busca dados de um CNPJ' })
+  @ApiResponse({
+    status: 200,
+    description: 'Dados do CNPJ retornados com sucesso.',
+  })
+  async getDataByCnpj(@Param('cnpj') cnpj: string) {
+    return this.companyService.getDataCnpj(cnpj);
   }
 
   @Get()
