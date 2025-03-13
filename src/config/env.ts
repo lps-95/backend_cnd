@@ -16,6 +16,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CALLBACK_URL: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  TWO_CAPTCHA_API_KEY: z.string().optional(),
 });
 
 // Faz o parse das variáveis de ambiente usando process.env

@@ -177,6 +177,43 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       certidaoLink: 'a[href*="certidao"]',
     },
   },
+  {
+    name: 'MINISTÉRIO PÚBLICO FEDERAL',
+    url: 'https://aplicativos.mpf.mp.br/ouvidoria/app/cidadao/certidao',
+    city: '',
+    state: '',
+    certificate: 'Certidão Negativa de Feitos',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cpfCnpj',
+      submitButton: '#btnPesquisar',
+      tableRows: '.certs tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'RECEITA FEDERAL',
+    url: 'https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PJ/EmitirPGFN',
+    city: '',
+    state: '',
+    certificate:
+      'Certidão de Débitos Relativos a Créditos Tributários Federais e à Dívida Ativa da União',
+    type: 'ROBÔ',
+    robot: 'SIM',
+    selectors: {
+      cnpjInput: '#NI', // Campo de entrada do CNPJ
+      submitButton: '#validar', // Botão de "Consultar"
+      tableRows: '.certs tbody tr', // (Ajuste se necessário)
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]', // Se houver link de download
+    },
+  },
 ];
 
 export const DEFAULT_PUPPETEER_OPTIONS = {

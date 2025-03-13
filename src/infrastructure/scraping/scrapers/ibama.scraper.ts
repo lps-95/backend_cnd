@@ -1,5 +1,5 @@
 // src/infrastructure/scraping/scrapers/ibama.scraper.ts
-import { solveCaptcha } from '@/infrastructure/scraping/captcha-2captcha-solver';
+import { solveCaptcha } from '@/infrastructure/scraping/solvers/captcha-2captcha-solver';
 import fs from 'fs-extra';
 import path from 'path';
 import { Page } from 'puppeteer';
@@ -10,7 +10,10 @@ export class IbamaScraper implements IScraper {
 
   async execute(page: Page, cnpj: string): Promise<string> {
     console.log(`🌎 Acessando site do IBAMA em: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     console.log('✅ Página carregada! Tentando abrir o formulário...');
     try {
@@ -35,7 +38,9 @@ export class IbamaScraper implements IScraper {
     }
     const iframe = await iframeElement.contentFrame();
     if (!iframe) {
-      throw new Error('❌ Erro: Não foi possível acessar o iframe do hCaptcha.');
+      throw new Error(
+        '❌ Erro: Não foi possível acessar o iframe do hCaptcha.',
+      );
     }
 
     console.log('🔘 Selecionando checkbox do hCaptcha...');
@@ -60,7 +65,9 @@ export class IbamaScraper implements IScraper {
       throw new Error('❌ Captcha inválido.');
     }
     await iframe.evaluate((captcha) => {
-      const captchaInput = document.querySelector('[name="h-captcha-response"]') as HTMLInputElement;
+      const captchaInput = document.querySelector(
+        '[name="h-captcha-response"]',
+      ) as HTMLInputElement;
       if (captchaInput) {
         captchaInput.value = captcha;
       }
@@ -70,7 +77,10 @@ export class IbamaScraper implements IScraper {
     await page.click('button:has-text("Pesquisar")');
 
     try {
-      await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 90000 });
+      await page.waitForNavigation({
+        waitUntil: 'domcontentloaded',
+        timeout: 90000,
+      });
     } catch (error) {
       console.warn('⚠️ Timeout ao aguardar a nova página. Prosseguindo...');
     }
@@ -82,7 +92,7 @@ export class IbamaScraper implements IScraper {
     const downloadPath = path.resolve(
       __dirname,
       '../../../certidoes',
-      `${cnpj}_${Date.now()}_certidao.pdf`
+      `${cnpj}_${Date.now()}_certidao.pdf`,
     );
     const client = await page.target().createCDPSession();
     await client.send('Page.setDownloadBehavior', {
@@ -93,7 +103,7 @@ export class IbamaScraper implements IScraper {
 
     let downloadSuccess = false;
     for (let i = 0; i < 10; i++) {
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
       if (fs.existsSync(downloadPath)) {
         downloadSuccess = true;
         break;

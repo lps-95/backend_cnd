@@ -1,6 +1,7 @@
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import puppeteer, { type Browser, type Page } from 'puppeteer';
+import { DEFAULT_PUPPETEER_OPTIONS } from './orgaos.config';
 
 @Injectable()
 export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
@@ -9,19 +10,7 @@ export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    this.browser = await puppeteer.launch({
-      headless: false,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-extensions',
-        '--disable-infobars',
-        '--disable-dev-shm-usage',
-        '--disable-blink-features=AutomationControlled',
-        '--disable-popup-blocking',
-        '--incognito',
-      ],
-    });
+    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
   }
 
   async onModuleDestroy() {

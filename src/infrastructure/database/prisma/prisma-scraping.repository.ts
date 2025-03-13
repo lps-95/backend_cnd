@@ -1,4 +1,5 @@
 import { PrismaService } from '@/infrastructure/database/prisma.service';
+import { DEFAULT_PUPPETEER_OPTIONS } from '@/infrastructure/scraping/configs/orgaos.config';
 import { ScraperFactory } from '@/infrastructure/scraping/scraper.factory';
 import {
   Injectable,
@@ -16,10 +17,7 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    this.browser = await puppeteer.launch({
-      headless: false,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--incognito'],
-    });
+    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
     this.logger.log('Browser iniciado com sucesso.');
   }
 

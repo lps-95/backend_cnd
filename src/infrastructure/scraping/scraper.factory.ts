@@ -6,11 +6,14 @@ import { FomentoParanaScraper } from './scrapers/fomento-parana.scraper';
 import { IatScraper } from './scrapers/iat.scraper';
 import { IbamaScraper } from './scrapers/ibama.scraper';
 import { JusticaFederalRJScraper } from './scrapers/justica-federal-rj.scraper';
+import { MpfScraper } from './scrapers/mpf.scraper';
+import { RfbScraper } from './scrapers/rfb.scraper';
+
 import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
-    let config = SCRAPER_CONFIGS.find(cfg => cfg.name === organ);
+    let config = SCRAPER_CONFIGS.find((cfg) => cfg.name.toLowerCase() === organ.toLowerCase());
     if (!config) {
       throw new Error(`❌ Config not found for ${organ}`);
     }
@@ -29,6 +32,10 @@ export class ScraperFactory {
         return new FomentoParanaScraper(config.url);
       case 'INSTITUTO AGUÁ E TERRA - IAT':
         return new IatScraper(config.url);
+      case 'MINISTÉRIO PÚBLICO FEDERAL':
+        return new MpfScraper(config.url);
+      case 'RECEITA FEDERAL':
+        return new RfbScraper(config.url);
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }

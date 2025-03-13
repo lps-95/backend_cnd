@@ -1,4 +1,4 @@
-import { solveCaptcha } from '@/infrastructure/scraping/captcha-2captcha-solver';
+import { solveCaptcha } from '@/infrastructure/scraping/solvers/captcha-2captcha-solver';
 import fs from 'fs-extra';
 import path from 'path';
 import { Page } from 'puppeteer';

@@ -816,22 +816,6 @@
     "robot": "NÃO"
   },
   {
-    "name": "RECEITA FEDERAL",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão de Débitos Relativos a Créditos Tributários Federais e à Dívida Ativa da União",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "RECEITA FEDERAL",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão de Débitos Relativos a Tributos Federais e à Dívida Ativa da União de Imóvel Rural",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
     "name": "SECRETARIA DE RELAÇÕES DO TRABALHO - SRT",
     "city": "",
     "state": "",
