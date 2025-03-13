@@ -26,13 +26,13 @@
 
 ### **🔹 Gerenciamento de Órgãos Públicos**
 
-- [ ] Deve ser possível **buscar órgãos públicos por nome, estado ou cidade**.
+- [x] Deve ser possível **buscar órgãos públicos por nome, estado ou cidade**.
 - [ ] Deve ser possível **o usuário favoritar órgãos públicos** para consultas rápidas.
 
 ### **🔹 Notificações e Logs**
 
 - [ ] Deve ser possível **o sistema notificar usuários** sobre alterações em órgãos públicos ou mudanças nas regras de consulta.
-- [ ] O sistema deve armazenar **logs detalhados de ações administrativas** (cadastro/exclusão de órgãos, consultas realizadas, etc.).
+- [x] O sistema deve armazenar **logs detalhados de ações administrativas** (cadastro/exclusão de órgãos, consultas realizadas, etc.).
 
 ---
 
@@ -53,7 +53,7 @@
 - [x] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**.
 - [ ] **Todas as listas de dados devem ser paginadas com 20 itens por página**.
 - [x] **O usuário deve ser identificado por um JWT (JSON Web Token) após autenticação**.
-- [ ] **O sistema deve implementar um mecanismo de cache (Redis) para otimizar consultas frequentes**.
+- [x] **O sistema deve implementar um mecanismo de cache (Redis) para otimizar consultas frequentes**.
 - [ ] **A API deve implementar um sistema de Rate Limiting para evitar abuso**.
 - [ ] **A infraestrutura deve ser escalável para suportar um grande número de usuários simultâneos**.
 - [ ] **O sistema deve enviar notificações push para usuários frequentes via Firebase Cloud Messaging ou OneSignal**.
