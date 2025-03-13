@@ -160,11 +160,11 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     },
   },
   {
-    name: 'FOMENTO PARANÁ',
+    name: 'INSTITUTO AGUÁ E TERRA - IAT',
     url: 'https://celepar7.pr.gov.br/cniap/requer.asp',
     city: '',
     state: 'PR',
-    certificate: 'Certidão Negativa De Débito - Municipal',
+    certificate: 'Certidão Negativa de Débitos Ambientais',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
