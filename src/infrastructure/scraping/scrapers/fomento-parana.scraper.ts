@@ -1,3 +1,4 @@
+// src/infrastructure/scraping/scrapers/fomento-parana.scraper.ts
 import fs from 'fs-extra';
 import path from 'path';
 import { Frame, Page } from 'puppeteer';
@@ -6,13 +7,8 @@ import type { IScraper } from '../scraper.interface';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class FomentoParanaScraper implements IScraper {
-  /**
-   * Executa o scraper para emissão da Certidão Negativa De Débito - Municipal na Fomento Paraná.
-   * @param page Instância do Puppeteer Page.
-   * @param cnpj CNPJ (ou CPF) da empresa/usuário.
-   * @param certificate Nome da certidão (ex.: "Certidão Negativa De Débito - Municipal").
-   * @returns Caminho do arquivo (screenshot ou PDF) gerado.
-   */
+  constructor(private readonly url: string) {}
+
   async execute(
     page: Page,
     cnpj: string,
@@ -26,13 +22,12 @@ export class FomentoParanaScraper implements IScraper {
       );
     }
 
-    console.log(`🌎 Acessando site da Fomento Paraná...`);
-    await page.goto('https://www.fomento.pr.gov.br/Certidao-Negativa', {
+    console.log(`🌎 Acessando site da Fomento Paraná em: ${this.url}`);
+    await page.goto(this.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
 
-    // Fechar banner de cookies, se existir
     const cookieButtonSelector = 'button[aria-label="Continuar e fechar"]';
     try {
       await page.waitForSelector(cookieButtonSelector, { timeout: 5000 });
@@ -45,7 +40,6 @@ export class FomentoParanaScraper implements IScraper {
       console.log('ℹ️ Nenhum consentimento de cookies detectado.');
     }
 
-    // Aguarda o iframe que contém o formulário
     const iframeSelector = 'iframe';
     try {
       await page.waitForSelector(iframeSelector, { timeout: 15000 });
@@ -65,12 +59,10 @@ export class FomentoParanaScraper implements IScraper {
     }
     console.log('✅ iframe encontrado, acessando conteúdo do frame.');
 
-    // Preencher o campo de CPF/CNPJ dentro do frame
     const cpfCnpjSelector = '#cpfCnpj';
     try {
       await targetFrame.waitForSelector(cpfCnpjSelector, { timeout: 30000 });
     } catch (error) {
-      // Para capturar o conteúdo do frame, tiramos um screenshot do próprio iframe
       const iframeElement = await page.$(iframeSelector);
       const errorScreenshot = path.resolve(
         __dirname,
@@ -87,7 +79,6 @@ export class FomentoParanaScraper implements IScraper {
     }
     await targetFrame.type(cpfCnpjSelector, cnpj);
 
-    // Clicar no botão "Pesquisar" dentro do frame
     const pesquisarSelector = '#btnPesquisar';
     try {
       await targetFrame.waitForSelector(pesquisarSelector, { timeout: 20000 });
@@ -115,7 +106,6 @@ export class FomentoParanaScraper implements IScraper {
       }
     }, pesquisarSelector);
 
-    // Aguarda que o resultado seja carregado (ajuste conforme necessário)
     try {
       await targetFrame.waitForSelector('#resultadoCertidao', {
         timeout: 30000,
@@ -127,7 +117,6 @@ export class FomentoParanaScraper implements IScraper {
       );
     }
 
-    // Capturar um screenshot do resultado (da página inteira)
     const screenshotDir = path.resolve(__dirname, '../../../certidoes');
     await fs.ensureDir(screenshotDir);
     const screenshotPath = path.resolve(
@@ -140,4 +129,3 @@ export class FomentoParanaScraper implements IScraper {
     return screenshotPath;
   }
 }
-

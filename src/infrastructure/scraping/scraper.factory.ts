@@ -10,28 +10,27 @@ import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
+    let config = SCRAPER_CONFIGS.find(cfg => cfg.name === organ);
+    if (!config) {
+      throw new Error(`❌ Config not found for ${organ}`);
+    }
     switch (organ) {
       case 'CAIXA ECONÔMICA FEDERAL':
-        return new CaixaScraper();
+        return new CaixaScraper(config.url);
       case 'CONTROLADORIA GERAL DA UNIÃO':
-        return new ControladoriaScraper();
+        return new ControladoriaScraper(config.url);
       case 'SECRETARIA DA FAZENDA - PR':
-        return new SecretariaFazendaScraper();
+        return new SecretariaFazendaScraper(config.url);
       case 'IBAMA':
-        return new IbamaScraper();
+        return new IbamaScraper(config.url);
       case 'JUSTIÇA FEDERAL DO RIO DE JANEIRO':
-        return new JusticaFederalRJScraper();
+        return new JusticaFederalRJScraper(config.url);
       case 'FOMENTO PARANÁ':
-        return new FomentoParanaScraper();
-      case 'INSTITUTO AGUÁ E TERRA - IAT': {
-        const config = SCRAPER_CONFIGS.find(
-          (cfg) => cfg.name === 'INSTITUTO AGUÁ E TERRA - IAT',
-        );
-        if (!config) throw new Error(`Config not found for ${organ}`);
+        return new FomentoParanaScraper(config.url);
+      case 'INSTITUTO AGUÁ E TERRA - IAT':
         return new IatScraper(config.url);
-      }
       default:
-        throw new Error(`❌ Scraper não implementado para o órgão: ${organ}`);
+        throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }
   }
 }
