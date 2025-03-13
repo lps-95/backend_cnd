@@ -123,6 +123,42 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       certidaoLink: 'a[href*="certidao"]',
     },
   },
+  {
+    name: 'JUSTIÇA FEDERAL DO RIO DE JANEIRO',
+    url: 'https://servicos.ibama.gov.br/sicafiext/sistema.php',
+    city: '',
+    state: '',
+    certificate: 'Certidão Negativa De Débito',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: 'input[name="cnpj"]',
+      submitButton: '#btnPesquisar',
+      tableRows: '.certs tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'FOMENTO PARANÁ',
+    url: 'https://www.fomento.pr.gov.br/Certidao-Negativa',
+    city: '',
+    state: '',
+    certificate: 'Certidão Negativa De Débito',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: 'input[name="cnpj"]',
+      submitButton: '#btnPesquisar',
+      tableRows: '.certs tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
 ];
 
 export const DEFAULT_PUPPETEER_OPTIONS = {

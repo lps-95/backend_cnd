@@ -1,6 +1,5 @@
 import { Page } from 'puppeteer';
 
 export interface IScraper {
-  execute(page: Page, cnpj: string): Promise<string>;
+  execute(page: Page, cnpj: string, certificate: string): Promise<string>;
 }
-

@@ -147,4 +147,3 @@ export class IbamaScraper implements IScraper {
     return downloadPath;
   }
 }
-

@@ -10,8 +10,8 @@ import { hash } from 'bcryptjs';
 export class PrismaUserRepository implements IUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Função que converte o objeto retornado pelo Prisma para a entidade User,
-  // incluindo a relação employees (caso exista)
+  // Converte o objeto retornado pelo Prisma para a entidade User,
+  // incluindo a relação employees e a empresa vinculada a cada employee.
   private mapPrismaUserToEntity(prismaUser: any): User {
     return User.create({
       id: prismaUser.id,
@@ -22,10 +22,18 @@ export class PrismaUserRepository implements IUserRepository {
       createdAt: prismaUser.created_at,
       updatedAt: prismaUser.updated_at,
       deletedAt: prismaUser.deleted_at,
-      // Mapeia o array de empregados – pode ser necessário transformar os dados se a sua entidade User exigir
+      // Mapeia os empregados, incluindo os dados da empresa vinculada.
       employees: prismaUser.employees.map((emp: any) => ({
         companyId: emp.company_id,
-        role: emp.role, // Supondo que o valor seja compatível com o enum do domínio
+        role: emp.role,
+        company: emp.company
+          ? {
+              id: emp.company.id,
+              name: emp.company.name,
+              cnpj: emp.company.cnpj,
+              // Adicione outros campos conforme necessário.
+            }
+          : null,
       })),
     });
   }
@@ -33,7 +41,7 @@ export class PrismaUserRepository implements IUserRepository {
   async findByEmail(email: string): Promise<User | null> {
     const user = await this.prisma.user.findFirst({
       where: { email, deleted_at: null },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     return user ? this.mapPrismaUserToEntity(user) : null;
   }
@@ -41,7 +49,7 @@ export class PrismaUserRepository implements IUserRepository {
   async findById(id: string): Promise<User | null> {
     const user = await this.prisma.user.findUnique({
       where: { id, deleted_at: null },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     return user ? this.mapPrismaUserToEntity(user) : null;
   }
@@ -49,7 +57,7 @@ export class PrismaUserRepository implements IUserRepository {
   async findAll(): Promise<User[]> {
     const users = await this.prisma.user.findMany({
       where: { deleted_at: null },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     return users.map((user) => this.mapPrismaUserToEntity(user));
   }
@@ -62,7 +70,7 @@ export class PrismaUserRepository implements IUserRepository {
         avatar_url: user.avatarUrl,
         updated_at: new Date(),
       },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     return this.mapPrismaUserToEntity(updatedUser);
   }
@@ -76,7 +84,7 @@ export class PrismaUserRepository implements IUserRepository {
         email: data.email,
         password_hash: hashedPassword,
       },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     console.log('✅ Usuário salvo no banco:', createdUser);
     return this.mapPrismaUserToEntity(createdUser);
@@ -90,7 +98,7 @@ export class PrismaUserRepository implements IUserRepository {
         avatar_url: data.avatarUrl,
         updated_at: new Date(),
       },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     return this.mapPrismaUserToEntity(updatedUser);
   }
@@ -101,7 +109,7 @@ export class PrismaUserRepository implements IUserRepository {
     const deletedUser = await this.prisma.user.update({
       where: { id: userId },
       data: { deleted_at: new Date() },
-      include: { employees: true },
+      include: { employees: { include: { company: true } } },
     });
     return this.mapPrismaUserToEntity(deletedUser);
   }

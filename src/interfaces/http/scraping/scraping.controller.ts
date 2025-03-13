@@ -20,6 +20,7 @@ export class ScrapingController {
   async getCnd(
     @CurrentUser() user: IUser, // Dados do usuário extraídos do JWT
     @Body('organ') organ: string, // Apenas o órgão é enviado no body
+    @Body('certificate') certificate: string,
   ) {
     console.log(
       `📌 Recebida solicitação de scraping para usuário ${user.id} no órgão ${organ}`,
@@ -37,6 +38,7 @@ export class ScrapingController {
       const certificatePath = await this.scrapingService.getCndByUser(
         user.id,
         organ,
+        certificate,
       );
 
       console.log(`✅ Scraping finalizado com sucesso para o órgão ${organ}.`);

@@ -1,6 +1,11 @@
 import type { IScrapingRepository } from '@/domain/repositories/scraping.repository';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 @Injectable()
 export class ScrapingService {
@@ -14,24 +19,28 @@ export class ScrapingService {
    * Obtém a Certidão Negativa de Débitos (CND) para um usuário específico.
    * @param userId ID do usuário solicitante.
    * @param organ Nome do órgão de consulta.
+   * @param certificate Tipo de certidão desejada.
    * @returns Caminho da certidão gerada.
    */
-  async getCndByUser(userId: string, organ: string): Promise<string> {
-    console.log(`🔍 Iniciando busca de CND para usuário ${userId} no órgão ${organ}`);
+  async getCndByUser(
+    userId: string,
+    organ: string,
+    certificate: string,
+  ): Promise<string> {
+    console.log(
+      `🔍 Iniciando busca de CND para usuário ${userId} no órgão ${organ} com a certidão "${certificate}"`,
+    );
 
-    // 🔹 Busca o usuário no banco de dados
+    // Busca o usuário com os dados dos empregados e empresa vinculada
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
         employees: {
-          include: {
-            company: true,
-          },
+          include: { company: true },
         },
       },
     });
 
-    // 🔸 Se usuário não encontrado, lançar erro
     if (!user) {
       console.error(`❌ Usuário ${userId} não encontrado no banco.`);
       throw new NotFoundException('Usuário não encontrado.');
@@ -39,18 +48,26 @@ export class ScrapingService {
 
     console.log(`✅ Usuário autenticado: ${user.name}`);
 
-    // 🔹 Verifica se o usuário tem uma empresa vinculada
+    // Verifica se o usuário possui ao menos um employee com empresa vinculada
     const employee = user.employees[0];
     if (!employee || !employee.company) {
-      console.error(`❌ Usuário ${userId} não está vinculado a nenhuma empresa.`);
+      console.error(
+        `❌ Usuário ${userId} não está vinculado a nenhuma empresa.`,
+      );
       throw new ForbiddenException('Usuário não possui empresa vinculada.');
     }
 
-    console.log(`🏢 Empresa vinculada: ${employee.company.name} (CNPJ: ${employee.company.cnpj})`);
+    console.log(
+      `🏢 Empresa vinculada: ${employee.company.name} (CNPJ: ${employee.company.cnpj})`,
+    );
 
-    // ✅ Executa o scraping e retorna a certidão
+    // Executa o scraping, passando o certificate como parâmetro
     try {
-      const certificatePath = await this.scrapingRepository.fetchCnd(userId, organ);
+      const certificatePath = await this.scrapingRepository.fetchCnd(
+        userId,
+        organ,
+        certificate,
+      );
       console.log(`📄 Certidão gerada com sucesso: ${certificatePath}`);
       return certificatePath;
     } catch (error) {

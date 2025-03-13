@@ -1,12 +1,17 @@
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { ScraperFactory } from '@/infrastructure/scraping/scraper.factory';
-
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import puppeteer, { Browser } from 'puppeteer';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import puppeteer, { Browser, Page } from 'puppeteer';
 
 @Injectable()
 export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
   private browser: Browser | null = null;
+  private readonly logger = new Logger(PrismaScrapingRepository.name);
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -15,29 +20,47 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
       headless: false,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--incognito'],
     });
+    this.logger.log('Browser iniciado com sucesso.');
   }
 
   async onModuleDestroy() {
-    if (this.browser) await this.browser.close();
+    if (this.browser) {
+      await this.browser.close();
+      this.logger.log('Browser fechado.');
+    }
   }
 
-  async fetchCnd(userId: string, organ: string): Promise<string> {
+  async fetchCnd(
+    userId: string,
+    organ: string,
+    certificate: string,
+  ): Promise<string> {
     if (!this.browser) throw new Error('❌ Browser não inicializado.');
 
+    // Carrega o usuário com a relação employees e company
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { employees: { include: { company: true } } },
     });
 
-    if (!user || !user.employees[0]?.company) {
+    if (!user || !user.employees?.[0]?.company) {
       throw new Error('❌ Usuário sem empresa vinculada.');
     }
 
     const cnpj = user.employees[0].company.cnpj;
     const scraper = ScraperFactory.getScraper(organ);
 
-    const page = await this.browser.newPage();
-    return await scraper.execute(page, cnpj);
+    let page: Page | null = null;
+    try {
+      page = await this.browser.newPage();
+      this.logger.log(`Iniciando scraper para ${organ} com CNPJ ${cnpj}`);
+      const certificatePath = await scraper.execute(page, cnpj, certificate);
+      return certificatePath;
+    } catch (error) {
+      this.logger.error('Erro durante o scraping:', error);
+      throw error;
+    } finally {
+      if (page) await page.close();
+    }
   }
 }
-

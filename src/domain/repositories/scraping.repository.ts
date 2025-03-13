@@ -1,4 +1,3 @@
 export interface IScrapingRepository {
-  fetchCnd(cnpj: string, organ: string): Promise<string>;
+  fetchCnd(cnpj: string, organ: string, certificate: string): Promise<string>;
 }
-

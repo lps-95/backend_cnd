@@ -1,4 +1,5 @@
 import type { Employee, UserRole } from '@prisma/client';
+import type { IEmployee } from './employee.interface';
 
 export interface CreateUserDTO {
   id?: string;
@@ -16,7 +17,7 @@ export interface IUser {
   passwordHash: string;
   createdAt: Date;
   updatedAt: Date;
-  employees: Employee[];
+  employees: IEmployee[];
   comparePassword?(password: string): boolean;
 }
 
