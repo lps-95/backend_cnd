@@ -1,6 +1,7 @@
 import type { IScraper } from './scraper.interface';
 import { CaixaScraper } from './scrapers/caixa.scraper';
 import { ControladoriaScraper } from './scrapers/controladoria.scraper';
+import { FomentoParanaScraper } from './scrapers/fomento-parana.scraper';
 import { IbamaScraper } from './scrapers/ibama.scraper';
 import { JusticaFederalRJScraper } from './scrapers/justica-federal-rj.scraper';
 import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
@@ -18,6 +19,8 @@ export class ScraperFactory {
         return new IbamaScraper();
       case 'JUSTIÇA FEDERAL DO RIO DE JANEIRO':
         return new JusticaFederalRJScraper();
+        case 'FOMENTO PARANÁ':
+          return new FomentoParanaScraper();
       default:
         throw new Error(`❌ Scraper não implementado para o órgão: ${organ}`);
     }
