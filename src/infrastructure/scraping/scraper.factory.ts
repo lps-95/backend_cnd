@@ -16,8 +16,9 @@ import { SefazDfScraper } from './scrapers/sefaz-df.scraper';
 import { SefazEsScraper } from './scrapers/sefaz-es.scraper';
 import { SefazMgScraper } from './scrapers/sefaz-mg.scraper';
 import { SefazRjScraper } from './scrapers/sefaz-rj.scraper';
-import { TcuContas } from './scrapers/tcu.scraper';
+import { TcePrScraper } from './scrapers/tce-pr.scraper';
 import { TCUInidoneosScraper } from './scrapers/tcu-inidoneo.scraper';
+import { TcuContas } from './scrapers/tcu.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
@@ -62,6 +63,9 @@ export class ScraperFactory {
         return new TcuContas(config.url);
       case 'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - CERTIDÃO NEGATIVA DE LICITANTES INIDÔNEOS':
         return new TCUInidoneosScraper(config.url);
+      case 'TRIBUNAL DE CONTAS DO ESTADO DO PARANÁ':
+        return new TcePrScraper(config.url);
+
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }

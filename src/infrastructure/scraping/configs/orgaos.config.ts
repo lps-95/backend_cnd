@@ -276,6 +276,25 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       certidaoLink: '',
     },
   },
+
+  {
+    name: 'TRIBUNAL DE CONTAS DO ESTADO DO PARANÁ',
+    url: 'https://certidoes-apf.apps.tcu.gov.br', // Ajuste se for a URL correta
+    city: '',
+    state: 'PR',
+    certificate: 'Certidão Negativa de Licitantes Inidôneos',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#numero-cnpj',
+      submitButton: 'button:has-text("Consultar")',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      certidaoLink: '',
+    },
+  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {
