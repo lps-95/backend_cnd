@@ -3,7 +3,7 @@ export interface ScraperConfig {
   url: string;
   city: string;
   state: string;
-  certificate: string;
+  certificate: string | string[];
   type: 'MANUAL' | 'ROBÔ' | 'BPO';
   robot: 'SIM' | 'NÃO';
   selectors: {
@@ -121,11 +121,14 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
     },
   },
   {
-    name: 'SEFAZ-SP',
-    url: 'https://www.fazenda.sp.gov.br/certidao',
+    name: 'SEFAZ-DF',
+    url: 'https://ww1.receita.fazenda.df.gov.br/cidadao/certidoes/Certidao',
     city: '',
     state: 'SP',
-    certificate: 'Certidão Negativa De Débito - Estadual',
+    certificate: [
+      'Certidão Negativa De Débito - Estadual',
+      'Certidão Negativa de Débitos em Dívida Ativa',
+    ],
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {

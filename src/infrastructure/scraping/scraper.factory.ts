@@ -13,7 +13,7 @@ import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
 import { SefazBaScraper } from './scrapers/sefaz-ba.scraper';
 import { SefazMgScraper } from './scrapers/sefaz-mg.scraper';
 import { SefazRjScraper } from './scrapers/sefaz-rj.scraper';
-import { SefazSpScraper } from './scrapers/sefaz-sp.scraper';
+import { SefazDfScraper } from './scrapers/sefaz-df.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
@@ -46,8 +46,8 @@ export class ScraperFactory {
         return new SefazMgScraper(config.url);
       case 'SEFAZ-RJ':
         return new SefazRjScraper(config.url);
-      case 'SEFAZ-SP':
-        return new SefazSpScraper(config.url);
+      case 'SEFAZ-DF':
+        return new SefazDfScraper(config.url);
       case 'SEFAZ-BA':
         return new SefazBaScraper(config.url);
       default:

@@ -1,1019 +1,1018 @@
 [
   {
-    "name": "1º OFÍCIO DISTRIBUIDOR DE CURITIBA",
-    "city": "Curitiba",
-    "state": "PR",
     "certificate": "Certidão Estadual de Distribuição de Ações Cíveis 2º Grau",
-    "type": "MANUAL",
-    "robot": "NÃO"
+    "city": "Curitiba",
+    "name": "1º OFÍCIO DISTRIBUIDOR DE CURITIBA",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "MANUAL"
   },
   {
-    "name": "1º OFÍCIO DISTRIBUIDOR DE CURITIBA",
-    "city": "Curitiba",
-    "state": "PR",
     "certificate": "Certidão Estadual Distribuição de Ações Cíveis 1º Grau",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "1º OFÍCIO DISTRIBUIDOR DE CURITIBA",
     "city": "Curitiba",
+    "name": "1º OFÍCIO DISTRIBUIDOR DE CURITIBA",
+    "robot": "NÃO",
     "state": "PR",
-    "certificate": "Certidão Nada Consta - Falência e Recuperação Judicial",
-    "type": "MANUAL",
-    "robot": "NÃO"
+    "type": "MANUAL"
   },
   {
-    "name": "2º OFÍCIO DE REGISTRO DE INTERDIÇÕES E TUTELA - RJ",
-    "city": "",
-    "state": "RJ",
+    "certificate": "Certidão Nada Consta - Falência e Recuperação Judicial",
+    "city": "Curitiba",
+    "name": "1º OFÍCIO DISTRIBUIDOR DE CURITIBA",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "MANUAL"
+  },
+  {
     "certificate": "Certidão de Interdição e Tutela",
-    "type": "MANUAL",
-    "robot": "NÃO"
+    "city": "",
+    "name": "2º OFÍCIO DE REGISTRO DE INTERDIÇÕES E TUTELA - RJ",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "MANUAL"
   },
   {
-    "name": "3º OFÍCIO DE REGISTRO DE DISTRIBUIÇÃO DE CURITIBA",
-    "city": "Curitiba",
-    "state": "PR",
     "certificate": "Certidão Estadual de Distribuição de Ações Cíveis 2º Grau",
-    "type": "MANUAL",
-    "robot": "NÃO"
+    "city": "Curitiba",
+    "name": "3º OFÍCIO DE REGISTRO DE DISTRIBUIÇÃO DE CURITIBA",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "MANUAL"
   },
   {
-    "name": "3º OFÍCIO DE REGISTRO DE DISTRIBUIÇÃO DE CURITIBA",
-    "city": "Curitiba",
-    "state": "PR",
     "certificate": "Certidão Estadual Distribuição de Ações Cíveis 1º Grau",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
+    "city": "Curitiba",
     "name": "3º OFÍCIO DE REGISTRO DE DISTRIBUIÇÃO DE CURITIBA",
-    "city": "Curitiba",
+    "robot": "NÃO",
     "state": "PR",
+    "type": "MANUAL"
+  },
+  {
     "certificate": "Certidão Nada Consta - Falência e Recuperação Judicial",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "9º OFÍCIO DO REGISTRO DE DISTRIBUIÇÃO - RJ",
-    "city": "",
-    "state": "RJ",
-    "certificate": "Certidão Fiscal e Fazendária",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "CAIXA ECONÔMICA FEDERAL",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão de Regularidade do Empregador - FGTS",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "CARTÓRIO DISTRIBUIDOR E ANEXOS DA COMARCA DE LONDRINA",
-    "city": "Londrina",
-    "state": "PR",
-    "certificate": "Certidão de Protesto",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "CONTROLADORIA GERAL DA UNIÃO",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão Negativa Correcional",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "FOMENTO PARANÁ",
-    "city": "",
-    "state": "PR",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "IBAMA",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão Negativa De Débito",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "IBAMA",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão Negativa de Embargo",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "IBAMA",
-    "city": "",
-    "state": "",
-    "certificate": "Certificado de Regularidade",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "INSTITUTO AGUÁ E TERRA - IAT",
-    "city": "",
-    "state": "PR",
-    "certificate": "Certidão Negativa de Débitos Ambientais",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "INSTITUTO DE PESOS E MEDIDAS DE SÃO PAULO - IPEM",
-    "city": "",
-    "state": "SP",
-    "certificate": "Certidão Negativa De Débito",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUCEG",
-    "city": "",
-    "state": "GO",
-    "certificate": "Certidão Simplificada",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUCEMG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Simplificada",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUCEPAR",
-    "city": "",
-    "state": "PR",
-    "certificate": "Certidão Simplificada",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUCESC",
-    "city": "",
-    "state": "SC",
-    "certificate": "Certidão Simplificada",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUCESP",
-    "city": "",
-    "state": "SP",
-    "certificate": "Certidão Simplificada",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "JUNTA COMERCIAL DE PERNAMBUCO",
-    "city": "",
-    "state": "PE",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUNTA COMERCIAL DO ESPÍRITO SANTO",
-    "city": "",
-    "state": "ES",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUNTA COMERCIAL DO PARANÁ",
-    "city": "",
-    "state": "PR",
-    "certificate": "Certidão Simplificada",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUNTA COMERCIAL DO RIO DE JANEIRO",
-    "city": "",
-    "state": "RJ",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUSTIÇA FEDERAL DO ESTADO DO RIO DE JANEIRO",
-    "city": "",
-    "state": "RJ",
-    "certificate": "Certidão Nada Consta - Cível",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "JUSTIÇA FEDERAL DO ESTADO DO RIO DE JANEIRO",
-    "city": "",
-    "state": "RJ",
-    "certificate": "Certidão Nada Consta - Criminal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "MINISTÉRIO PÚBLICO FEDERAL",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão Negativa de Feitos",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE ARACAJU",
-    "city": "Aracaju",
-    "state": "SE",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE ARACAJU",
-    "city": "Aracaju",
-    "state": "SE",
-    "certificate": "Certidão Positiva",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE ARACAJU",
-    "city": "Aracaju",
-    "state": "SE",
-    "certificate": "Certidão Positiva - Imobiliária",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE BELÉM",
-    "city": "Belém",
-    "state": "PA",
-    "certificate": "Certidão Conjunta - Negativa ou Positiva com Efeito de Negativa",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE BELÉM",
-    "city": "Belém",
-    "state": "PA",
-    "certificate": "Certificado de Regularidade",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE BELO HORIZONTE",
-    "city": "Belo Horizonte",
-    "state": "MG",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE BOA VISTA - RR",
-    "city": "Boa Vista",
-    "state": "RR",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE CAMPO GRANDE - MS",
-    "city": "Campo Grande",
-    "state": "MS",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE CUIABÁ",
-    "city": "Cuiabá",
-    "state": "MT",
-    "certificate": "Certidão Negativa de Débito - Imobiliário",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE CURITIBA",
     "city": "Curitiba",
+    "name": "3º OFÍCIO DE REGISTRO DE DISTRIBUIÇÃO DE CURITIBA",
+    "robot": "NÃO",
     "state": "PR",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "type": "MANUAL"
   },
   {
-    "name": "PREFEITURA DE FLORIANÓPOLIS",
-    "city": "Florianópolis",
-    "state": "SC",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "certificate": "Certidão Fiscal e Fazendária",
+    "city": "",
+    "name": "9º OFÍCIO DO REGISTRO DE DISTRIBUIÇÃO - RJ",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "MANUAL"
   },
   {
-    "name": "PREFEITURA DE FORTALEZA",
-    "city": "Fortaleza",
-    "state": "CE",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "certificate": "Certidão de Regularidade do Empregador - FGTS",
+    "city": "",
+    "name": "CAIXA ECONÔMICA FEDERAL",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
   },
   {
-    "name": "PREFEITURA DE GOIÂNIA",
-    "city": "Goiânia",
-    "state": "GO",
-    "certificate": "Certidão de Regularidade Fiscal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE JOÃO PESSOA",
-    "city": "João Pessoa",
-    "state": "PB",
-    "certificate": "Certidão Negativa de Débito - Imobiliário",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE LONDRINA",
+    "certificate": "Certidão de Protesto",
     "city": "Londrina",
+    "name": "CARTÓRIO DISTRIBUIDOR E ANEXOS DA COMARCA DE LONDRINA",
+    "robot": "NÃO",
     "state": "PR",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "type": "MANUAL"
   },
   {
-    "name": "PREFEITURA DE MACAPÁ",
-    "city": "Macapá",
-    "state": "AP",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE MACEIÓ",
-    "city": "Maceió",
-    "state": "AL",
-    "certificate": "Certidão Negativa de Débito - Imobiliário",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE MANAUS",
-    "city": "Manaus",
-    "state": "AM",
-    "certificate": "Certidão Negativa de Débito - Imobiliário",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE MANAUS",
-    "city": "Manaus",
-    "state": "AM",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE MARINGÁ",
-    "city": "Maringá",
-    "state": "PR",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE NATAL",
-    "city": "Natal",
-    "state": "RN",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE PALMAS -TO",
-    "city": "Palmas",
-    "state": "TO",
-    "certificate": "Certidão Negativa de Débito - Imobiliário",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE PORTO ALEGRE",
-    "city": "Porto Alegre",
-    "state": "RS",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE PORTO VELHO",
-    "city": "Porto Velho",
-    "state": "RO",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE PRESIDENTE PRUDENTE",
-    "city": "Presidente Prudente",
-    "state": "SP",
-    "certificate": "Certidão Negativa de Débito - Imobiliário",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE RECIFE",
-    "city": "Recife",
-    "state": "PE",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE RIO BRANCO",
-    "city": "Rio Branco",
-    "state": "AC",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SALVADOR",
-    "city": "Salvador",
-    "state": "BA",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SANTANA - AP",
-    "city": "Santana",
-    "state": "AP",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SÃO JOSÉ DO RIO PRETO",
-    "city": "São José do Rio Preto",
-    "state": "SP",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SÃO JOSÉ DOS CAMPOS",
-    "city": "São José dos Campos",
-    "state": "SP",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SÃO LUÍS",
-    "city": "São Luís",
-    "state": "MA",
-    "certificate": "Certidão Positiva com Efeito de Negativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SÃO PAULO",
-    "city": "São Paulo",
-    "state": "SP",
-    "certificate": "CADASTRO INFORMATIVO MUNICIPAL - CADIN",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE SÃO PAULO",
-    "city": "São Paulo",
-    "state": "SP",
-    "certificate": "Certidão de Rol Nominal",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "PREFEITURA DE TERESINA",
-    "city": "Teresina",
-    "state": "PI",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE VILA VELHA",
-    "city": "Vila Velha",
-    "state": "ES",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DE VITÓRIA",
-    "city": "Vitória",
-    "state": "ES",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DO RIO DE JANEIRO",
-    "city": "Rio de Janeiro",
-    "state": "RJ",
-    "certificate": "Certidão de Situação Fiscal e Enfitêutica do Imóvel",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA DO RIO DE JANEIRO",
-    "city": "Rio de Janeiro",
-    "state": "RJ",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PREFEITURA RESERVA",
-    "city": "Reserva",
-    "state": "PR",
-    "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PROCON - SP",
+    "certificate": "Certidão Negativa Correcional",
     "city": "",
-    "state": "SP",
+    "name": "CONTROLADORIA GERAL DA UNIÃO",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "",
+    "name": "FOMENTO PARANÁ",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "ROBÔ"
+  },
+  {
     "certificate": "Certidão Negativa De Débito",
-    "type": "MANUAL",
-    "robot": "NÃO"
+    "city": "",
+    "name": "IBAMA",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
   },
   {
-    "name": "PROCURADORIA GERAL DO ESTADO DE SÃO PAULO",
+    "certificate": "Certidão Negativa de Embargo",
     "city": "",
+    "name": "IBAMA",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certificado de Regularidade",
+    "city": "",
+    "name": "IBAMA",
+    "robot": "SIM",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos Ambientais",
+    "city": "",
+    "name": "INSTITUTO AGUÁ E TERRA - IAT",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito",
+    "city": "",
+    "name": "INSTITUTO DE PESOS E MEDIDAS DE SÃO PAULO - IPEM",
+    "robot": "NÃO",
     "state": "SP",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "type": "MANUAL"
   },
   {
-    "name": "PROCURADORIA GERAL DO ESTADO DO CEARÁ",
+    "certificate": "Certidão Simplificada",
     "city": "",
-    "state": "CE",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "name": "JUCEG",
+    "robot": "NÃO",
+    "state": "GO",
+    "type": "MANUAL"
   },
   {
-    "name": "PROCURADORIA GERAL DO ESTADO DO RIO DE JANEIRO",
+    "certificate": "Certidão Simplificada",
     "city": "",
-    "state": "RJ",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "name": "JUCEMG",
+    "robot": "NÃO",
+    "state": "MG",
+    "type": "MANUAL"
   },
   {
-    "name": "PROCURADORIA GERAL DO MUNICIPIO DO RIO DE JANEIRO",
-    "city": "Rio de Janeiro",
-    "state": "RJ",
+    "certificate": "Certidão Simplificada",
+    "city": "",
+    "name": "JUCEPAR",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Simplificada",
+    "city": "",
+    "name": "JUCESC",
+    "robot": "NÃO",
+    "state": "SC",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Simplificada",
+    "city": "",
+    "name": "JUCESP",
+    "robot": "SIM",
+    "state": "SP",
+    "type": "ROBÔ"
+  },
+  {
     "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "RECEITA FEDERAL",
     "city": "",
-    "state": "",
-    "certificate": "Certidão de Débitos Relativos a Créditos Tributários Federais e à Dívida Ativa da União",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "name": "JUNTA COMERCIAL DE PERNAMBUCO",
+    "robot": "NÃO",
+    "state": "PE",
+    "type": "MANUAL"
   },
   {
-    "name": "RECEITA FEDERAL",
-    "city": "",
-    "state": "",
-    "certificate": "Certidão de Débitos Relativos a Tributos Federais e à Dívida Ativa da União de Imóvel Rural",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SECRETARIA DE RELAÇÕES DO TRABALHO - SRT",
-    "city": "",
-    "state": "",
-    "certificate": "Registro de Empresa de Trabalho Temporário",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AC",
-    "city": "",
-    "state": "AC",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AC",
-    "city": "",
-    "state": "AC",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AL",
-    "city": "",
-    "state": "AL",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AM",
-    "city": "",
-    "state": "AM",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AM",
-    "city": "",
-    "state": "AM",
-    "certificate": "Certidão Negativa de Débitos - Inscritos",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "SEFAZ-AP",
-    "city": "",
-    "state": "AP",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-BA",
-    "city": "",
-    "state": "BA",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-CE",
-    "city": "",
-    "state": "CE",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-DF",
-    "city": "",
-    "state": "DF",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-DF",
-    "city": "",
-    "state": "DF",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-ES",
-    "city": "",
-    "state": "ES",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-ES",
-    "city": "",
-    "state": "ES",
-    "certificate": "Certidão Negativa de Débitos - Inscritos",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "SEFAZ-GO",
-    "city": "",
-    "state": "GO",
-    "certificate": "Certidão Negativa de Débito - Cadin",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-GO",
-    "city": "",
-    "state": "GO",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MA",
-    "city": "",
-    "state": "MA",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MA",
-    "city": "",
-    "state": "MA",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Negativa de Débito - Cadin",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Negativa de Débitos - Inscritos",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "SEFAZ-MS",
-    "city": "",
-    "state": "MS",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MT",
-    "city": "",
-    "state": "MT",
-    "certificate": "Certidão Negativa de Débito - Cadin",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MT",
-    "city": "",
-    "state": "MT",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PROCURADORIA GERAL DO ESTADO DO CEARÁ",
-    "city": "",
-    "state": "CE",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PROCURADORIA GERAL DO ESTADO DO RIO DE JANEIRO",
-    "city": "",
-    "state": "RJ",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "PROCURADORIA GERAL DO MUNICIPIO DO RIO DE JANEIRO",
-    "city": "Rio de Janeiro",
-    "state": "RJ",
     "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SECRETARIA DE RELAÇÕES DO TRABALHO - SRT",
     "city": "",
-    "state": "",
-    "certificate": "Registro de Empresa de Trabalho Temporário",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AC",
-    "city": "",
-    "state": "AC",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AC",
-    "city": "",
-    "state": "AC",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AL",
-    "city": "",
-    "state": "AL",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AM",
-    "city": "",
-    "state": "AM",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "BPO",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-AM",
-    "city": "",
-    "state": "AM",
-    "certificate": "Certidão Negativa de Débitos - Inscritos",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "SEFAZ-AP",
-    "city": "",
-    "state": "AP",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-BA",
-    "city": "",
-    "state": "BA",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-CE",
-    "city": "",
-    "state": "CE",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-DF",
-    "city": "",
-    "state": "DF",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-DF",
-    "city": "",
-    "state": "DF",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-ES",
-    "city": "",
+    "name": "JUNTA COMERCIAL DO ESPÍRITO SANTO",
+    "robot": "NÃO",
     "state": "ES",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "BPO",
-    "robot": "NÃO"
+    "type": "MANUAL"
   },
   {
-    "name": "SEFAZ-ES",
+    "certificate": "Certidão Simplificada",
     "city": "",
-    "state": "ES",
-    "certificate": "Certidão Negativa de Débitos - Inscritos",
-    "type": "ROBÔ",
-    "robot": "SIM"
+    "name": "JUNTA COMERCIAL DO PARANÁ",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "MANUAL"
   },
   {
-    "name": "SEFAZ-GO",
-    "city": "",
-    "state": "GO",
-    "certificate": "Certidão Negativa de Débito - Cadin",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-GO",
-    "city": "",
-    "state": "GO",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MA",
-    "city": "",
-    "state": "MA",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MA",
-    "city": "",
-    "state": "MA",
-    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Negativa de Débito - Cadin",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MG",
-    "city": "",
-    "state": "MG",
-    "certificate": "Certidão Negativa de Débitos - Inscritos",
-    "type": "ROBÔ",
-    "robot": "SIM"
-  },
-  {
-    "name": "SEFAZ-MS",
-    "city": "",
-    "state": "MS",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MT",
-    "city": "",
-    "state": "MT",
-    "certificate": "Certidão Negativa de Débito - Cadin",
-    "type": "MANUAL",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MT",
-    "city": "",
-    "state": "MT",
-    "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
-  },
-  {
-    "name": "SEFAZ-MT",
-    "city": "",
-    "state": "MT",
     "certificate": "Certidão Negativa De Débito - Municipal",
-    "type": "MANUAL",
-    "robot": "NÃO"
+    "city": "",
+    "name": "JUNTA COMERCIAL DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "MANUAL"
   },
   {
-    "name": "SEFAZ-PA",
+    "certificate": "Certidão Nada Consta - Cível",
     "city": "",
+    "name": "JUSTIÇA FEDERAL DO ESTADO DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Nada Consta - Criminal",
+    "city": "",
+    "name": "JUSTIÇA FEDERAL DO ESTADO DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Feitos",
+    "city": "",
+    "name": "MINISTÉRIO PÚBLICO FEDERAL",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Aracaju",
+    "name": "PREFEITURA DE ARACAJU",
+    "robot": "NÃO",
+    "state": "SE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Positiva",
+    "city": "Aracaju",
+    "name": "PREFEITURA DE ARACAJU",
+    "robot": "NÃO",
+    "state": "SE",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Positiva - Imobiliária",
+    "city": "Aracaju",
+    "name": "PREFEITURA DE ARACAJU",
+    "robot": "NÃO",
+    "state": "SE",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Conjunta - Negativa ou Positiva com Efeito de Negativa",
+    "city": "Belém",
+    "name": "PREFEITURA DE BELÉM",
+    "robot": "NÃO",
     "state": "PA",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certificado de Regularidade",
+    "city": "Belém",
+    "name": "PREFEITURA DE BELÉM",
+    "robot": "NÃO",
+    "state": "PA",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Belo Horizonte",
+    "name": "PREFEITURA DE BELO HORIZONTE",
+    "robot": "NÃO",
+    "state": "MG",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Boa Vista",
+    "name": "PREFEITURA DE BOA VISTA - RR",
+    "robot": "NÃO",
+    "state": "RR",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Campo Grande",
+    "name": "PREFEITURA DE CAMPO GRANDE - MS",
+    "robot": "NÃO",
+    "state": "MS",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Imobiliário",
+    "city": "Cuiabá",
+    "name": "PREFEITURA DE CUIABÁ",
+    "robot": "NÃO",
+    "state": "MT",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Curitiba",
+    "name": "PREFEITURA DE CURITIBA",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Florianópolis",
+    "name": "PREFEITURA DE FLORIANÓPOLIS",
+    "robot": "NÃO",
+    "state": "SC",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Fortaleza",
+    "name": "PREFEITURA DE FORTALEZA",
+    "robot": "NÃO",
+    "state": "CE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão de Regularidade Fiscal",
+    "city": "Goiânia",
+    "name": "PREFEITURA DE GOIÂNIA",
+    "robot": "NÃO",
+    "state": "GO",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Imobiliário",
+    "city": "João Pessoa",
+    "name": "PREFEITURA DE JOÃO PESSOA",
+    "robot": "NÃO",
+    "state": "PB",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Londrina",
+    "name": "PREFEITURA DE LONDRINA",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Macapá",
+    "name": "PREFEITURA DE MACAPÁ",
+    "robot": "NÃO",
+    "state": "AP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Imobiliário",
+    "city": "Maceió",
+    "name": "PREFEITURA DE MACEIÓ",
+    "robot": "NÃO",
+    "state": "AL",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Imobiliário",
+    "city": "Manaus",
+    "name": "PREFEITURA DE MANAUS",
+    "robot": "NÃO",
+    "state": "AM",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Manaus",
+    "name": "PREFEITURA DE MANAUS",
+    "robot": "NÃO",
+    "state": "AM",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Maringá",
+    "name": "PREFEITURA DE MARINGÁ",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Natal",
+    "name": "PREFEITURA DE NATAL",
+    "robot": "NÃO",
+    "state": "RN",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Imobiliário",
+    "city": "Palmas",
+    "name": "PREFEITURA DE PALMAS -TO",
+    "robot": "NÃO",
+    "state": "TO",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Porto Alegre",
+    "name": "PREFEITURA DE PORTO ALEGRE",
+    "robot": "NÃO",
+    "state": "RS",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Porto Velho",
+    "name": "PREFEITURA DE PORTO VELHO",
+    "robot": "NÃO",
+    "state": "RO",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Imobiliário",
+    "city": "Presidente Prudente",
+    "name": "PREFEITURA DE PRESIDENTE PRUDENTE",
+    "robot": "NÃO",
+    "state": "SP",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Recife",
+    "name": "PREFEITURA DE RECIFE",
+    "robot": "NÃO",
+    "state": "PE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Rio Branco",
+    "name": "PREFEITURA DE RIO BRANCO",
+    "robot": "NÃO",
+    "state": "AC",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Salvador",
+    "name": "PREFEITURA DE SALVADOR",
+    "robot": "NÃO",
+    "state": "BA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Santana",
+    "name": "PREFEITURA DE SANTANA - AP",
+    "robot": "NÃO",
+    "state": "AP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "São José do Rio Preto",
+    "name": "PREFEITURA DE SÃO JOSÉ DO RIO PRETO",
+    "robot": "NÃO",
+    "state": "SP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "São José dos Campos",
+    "name": "PREFEITURA DE SÃO JOSÉ DOS CAMPOS",
+    "robot": "NÃO",
+    "state": "SP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Positiva com Efeito de Negativa",
+    "city": "São Luís",
+    "name": "PREFEITURA DE SÃO LUÍS",
+    "robot": "NÃO",
+    "state": "MA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "CADASTRO INFORMATIVO MUNICIPAL - CADIN",
+    "city": "São Paulo",
+    "name": "PREFEITURA DE SÃO PAULO",
+    "robot": "NÃO",
+    "state": "SP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão de Rol Nominal",
+    "city": "São Paulo",
+    "name": "PREFEITURA DE SÃO PAULO",
+    "robot": "SIM",
+    "state": "SP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Teresina",
+    "name": "PREFEITURA DE TERESINA",
+    "robot": "NÃO",
+    "state": "PI",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Vila Velha",
+    "name": "PREFEITURA DE VILA VELHA",
+    "robot": "NÃO",
+    "state": "ES",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Vitória",
+    "name": "PREFEITURA DE VITÓRIA",
+    "robot": "NÃO",
+    "state": "ES",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão de Situação Fiscal e Enfitêutica do Imóvel",
+    "city": "Rio de Janeiro",
+    "name": "PREFEITURA DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Rio de Janeiro",
+    "name": "PREFEITURA DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Reserva",
+    "name": "PREFEITURA RESERVA",
+    "robot": "NÃO",
+    "state": "PR",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito",
+    "city": "",
+    "name": "PROCON - SP",
+    "robot": "NÃO",
+    "state": "SP",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "PROCURADORIA GERAL DO ESTADO DE SÃO PAULO",
+    "robot": "NÃO",
+    "state": "SP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "PROCURADORIA GERAL DO ESTADO DO CEARÁ",
+    "robot": "NÃO",
+    "state": "CE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "PROCURADORIA GERAL DO ESTADO DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Rio de Janeiro",
+    "name": "PROCURADORIA GERAL DO MUNICIPIO DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão de Débitos Relativos a Créditos Tributários Federais e à Dívida Ativa da União",
+    "city": "",
+    "name": "RECEITA FEDERAL",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão de Débitos Relativos a Tributos Federais e à Dívida Ativa da União de Imóvel Rural",
+    "city": "",
+    "name": "RECEITA FEDERAL",
+    "robot": "NÃO",
+    "state": "",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Registro de Empresa de Trabalho Temporário",
+    "city": "",
+    "name": "SECRETARIA DE RELAÇÕES DO TRABALHO - SRT",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
     "certificate": "Certidão Negativa De Débito - Estadual",
-    "type": "ROBÔ",
-    "robot": "NÃO"
+    "city": "",
+    "name": "SEFAZ-AC",
+    "robot": "NÃO",
+    "state": "AC",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "SEFAZ-AC",
+    "robot": "NÃO",
+    "state": "AC",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AL",
+    "robot": "NÃO",
+    "state": "AL",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AM",
+    "robot": "NÃO",
+    "state": "AM",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos - Inscritos",
+    "city": "",
+    "name": "SEFAZ-AM",
+    "robot": "SIM",
+    "state": "AM",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AP",
+    "robot": "NÃO",
+    "state": "AP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-BA",
+    "robot": "NÃO",
+    "state": "BA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-CE",
+    "robot": "NÃO",
+    "state": "CE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-DF",
+    "robot": "NÃO",
+    "state": "DF",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "SEFAZ-DF",
+    "robot": "NÃO",
+    "state": "DF",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-ES",
+    "robot": "NÃO",
+    "state": "ES",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos - Inscritos",
+    "city": "",
+    "name": "SEFAZ-ES",
+    "robot": "SIM",
+    "state": "ES",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Cadin",
+    "city": "",
+    "name": "SEFAZ-GO",
+    "robot": "NÃO",
+    "state": "GO",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-GO",
+    "robot": "NÃO",
+    "state": "GO",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MA",
+    "robot": "NÃO",
+    "state": "MA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "SEFAZ-MA",
+    "robot": "NÃO",
+    "state": "MA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Cadin",
+    "city": "",
+    "name": "SEFAZ-MG",
+    "robot": "NÃO",
+    "state": "MG",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MG",
+    "robot": "NÃO",
+    "state": "MG",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos - Inscritos",
+    "city": "",
+    "name": "SEFAZ-MG",
+    "robot": "SIM",
+    "state": "MG",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MS",
+    "robot": "NÃO",
+    "state": "MS",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Cadin",
+    "city": "",
+    "name": "SEFAZ-MT",
+    "robot": "NÃO",
+    "state": "MT",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MT",
+    "robot": "NÃO",
+    "state": "MT",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "PROCURADORIA GERAL DO ESTADO DO CEARÁ",
+    "robot": "NÃO",
+    "state": "CE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "PROCURADORIA GERAL DO ESTADO DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "Rio de Janeiro",
+    "name": "PROCURADORIA GERAL DO MUNICIPIO DO RIO DE JANEIRO",
+    "robot": "NÃO",
+    "state": "RJ",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Registro de Empresa de Trabalho Temporário",
+    "city": "",
+    "name": "SECRETARIA DE RELAÇÕES DO TRABALHO - SRT",
+    "robot": "NÃO",
+    "state": "",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AC",
+    "robot": "NÃO",
+    "state": "AC",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "SEFAZ-AC",
+    "robot": "NÃO",
+    "state": "AC",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AL",
+    "robot": "NÃO",
+    "state": "AL",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AM",
+    "robot": "NÃO",
+    "state": "AM",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos - Inscritos",
+    "city": "",
+    "name": "SEFAZ-AM",
+    "robot": "SIM",
+    "state": "AM",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-AP",
+    "robot": "NÃO",
+    "state": "AP",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-BA",
+    "robot": "NÃO",
+    "state": "BA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-CE",
+    "robot": "NÃO",
+    "state": "CE",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-DF",
+    "robot": "NÃO",
+    "state": "DF",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "SEFAZ-DF",
+    "robot": "NÃO",
+    "state": "DF",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-ES",
+    "robot": "NÃO",
+    "state": "ES",
+    "type": "BPO"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos - Inscritos",
+    "city": "",
+    "name": "SEFAZ-ES",
+    "robot": "SIM",
+    "state": "ES",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Cadin",
+    "city": "",
+    "name": "SEFAZ-GO",
+    "robot": "NÃO",
+    "state": "GO",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-GO",
+    "robot": "NÃO",
+    "state": "GO",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MA",
+    "robot": "NÃO",
+    "state": "MA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos em Dívida Ativa",
+    "city": "",
+    "name": "SEFAZ-MA",
+    "robot": "NÃO",
+    "state": "MA",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Cadin",
+    "city": "",
+    "name": "SEFAZ-MG",
+    "robot": "NÃO",
+    "state": "MG",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MG",
+    "robot": "NÃO",
+    "state": "MG",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débitos - Inscritos",
+    "city": "",
+    "name": "SEFAZ-MG",
+    "robot": "SIM",
+    "state": "MG",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MS",
+    "robot": "NÃO",
+    "state": "MS",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa de Débito - Cadin",
+    "city": "",
+    "name": "SEFAZ-MT",
+    "robot": "NÃO",
+    "state": "MT",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-MT",
+    "robot": "NÃO",
+    "state": "MT",
+    "type": "ROBÔ"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Municipal",
+    "city": "",
+    "name": "SEFAZ-MT",
+    "robot": "NÃO",
+    "state": "MT",
+    "type": "MANUAL"
+  },
+  {
+    "certificate": "Certidão Negativa De Débito - Estadual",
+    "city": "",
+    "name": "SEFAZ-PA",
+    "robot": "NÃO",
+    "state": "PA",
+    "type": "ROBÔ"
   }
 ]
-
