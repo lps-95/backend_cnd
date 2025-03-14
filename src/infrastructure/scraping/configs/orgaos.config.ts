@@ -21,6 +21,8 @@ export interface ScraperConfig {
     cpfInput?: string;
     nameInput?: string;
     checkBoxSelector?: string;
+    cnpjRadio?: string;
+    cpfRadio?: string;
   };
 }
 
@@ -230,6 +232,48 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
       certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'TRIBUNAL DE CONTAS DA UNIÃO (TCU)',
+    url: 'https://contasirregulares.tcu.gov.br/ordsext/f?p=105:21:14664265515017::::P21_TIPO:CNPJ',
+    city: '',
+    state: '',
+    certificate: 'Certidão de Contas Julgadas Irregulares',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#P21_CNPJ_CJI',
+      cnpjRadio: '#P21_TIPO_0',
+      cpfRadio: '#P21_TIPO_1',
+      submitButton:
+        'button.t-Button.t-Button--icon.t-Button--iconLeft.t-Button--hot',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      certidaoLink: '',
+    },
+  },
+  {
+    name: 'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - CERTIDÃO NEGATIVA DE LICITANTES INIDÔNEOS',
+    url: 'https://contas.tcu.gov.br/ords/f?p=1660:3:110397710195631::::P3_TIPO_RELACAO:INIDONEO',
+    city: '',
+    state: '',
+    certificate: 'Certidão Negativa de Licitantes Inidôneos',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#P21_CNPJ_CJI',
+      cnpjRadio: '#P21_TIPO_0',
+      cpfRadio: '#P21_TIPO_1',
+      submitButton:
+        'button.t-Button.t-Button--icon.t-Button--iconLeft.t-Button--hot',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      certidaoLink: '',
     },
   },
 ];

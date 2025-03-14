@@ -9,12 +9,15 @@ import { JusticaFederalRJScraper } from './scrapers/justica-federal-rj.scraper';
 import { MpfScraper } from './scrapers/mpf.scraper';
 import { RfbScraper } from './scrapers/rfb.scraper';
 
+import { PrefeituraCuritibaScraper } from './scrapers/prefeitura-cwb.scraper';
 import { SecretariaFazendaScraper } from './scrapers/secretaria.scraper';
 import { SefazBaScraper } from './scrapers/sefaz-ba.scraper';
-import { SefazMgScraper } from './scrapers/sefaz-mg.scraper';
-import { SefazRjScraper } from './scrapers/sefaz-rj.scraper';
 import { SefazDfScraper } from './scrapers/sefaz-df.scraper';
 import { SefazEsScraper } from './scrapers/sefaz-es.scraper';
+import { SefazMgScraper } from './scrapers/sefaz-mg.scraper';
+import { SefazRjScraper } from './scrapers/sefaz-rj.scraper';
+import { TcuContas } from './scrapers/tcu.scraper';
+import { TCUInidoneosScraper } from './scrapers/tcu-inidoneo.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
@@ -53,6 +56,12 @@ export class ScraperFactory {
         return new SefazBaScraper(config.url);
       case 'SEFAZ-ES':
         return new SefazEsScraper(config.url);
+      case 'PREFEITURA DE CURITIBA':
+        return new PrefeituraCuritibaScraper(config.url);
+      case 'TRIBUNAL DE CONTAS DA UNIÃO (TCU)':
+        return new TcuContas(config.url);
+      case 'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - CERTIDÃO NEGATIVA DE LICITANTES INIDÔNEOS':
+        return new TCUInidoneosScraper(config.url);
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }
