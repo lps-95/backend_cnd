@@ -1,9 +1,12 @@
-import fs from 'fs-extra';
-import path from 'path';
-import { Page } from 'puppeteer';
+import { env } from '@/config/env';
+import axios from 'axios';
+import { Browser, Page } from 'puppeteer';
 import type { IScraper } from '../scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// 🔹 Configuração do 2Captcha
+const CAPTCHA_API_KEY = env.TWO_CAPTCHA_API_KEY;
 
 export class SefazMgScraper implements IScraper {
   constructor(private readonly url: string) {}
@@ -18,82 +21,223 @@ export class SefazMgScraper implements IScraper {
     await page.setViewport({ width: 1280, height: 720 });
     console.log('✅ Resolução da página ajustada.');
 
-    // 🔹 Garantir que o CNPJ esteja no formato correto
+    // 🔹 Sanitizar CNPJ
     const cnpjSanitizado = documento.replace(/\D/g, '');
 
-    // Inserir CNPJ
-    const cnpjInputSelector = '#cnpj';
-    try {
-      await page.waitForSelector(cnpjInputSelector, { timeout: 5000 });
+    // **Selecionar "CNPJ" no dropdown**
+    const tipoIdentificacaoSelector = 'select[name="tipoIdentificacao"]';
+    const identificacaoInputSelector = 'input[name="numeroIdentificacao"]';
+    const confirmarButtonSelector = 'a[onclick*="ACAO=CONFIRMAR"]';
 
+    try {
+      await page.waitForSelector(tipoIdentificacaoSelector, { timeout: 5000 });
+      console.log('📌 Selecionando CNPJ como tipo de identificação...');
+      await page.select(tipoIdentificacaoSelector, '3');
+
+      await page.waitForSelector(identificacaoInputSelector, { timeout: 5000 });
       console.log(`✍️ Inserindo CNPJ: ${cnpjSanitizado}`);
 
-      await page.click(cnpjInputSelector, { clickCount: 3 });
+      await page.click(identificacaoInputSelector, { clickCount: 3 });
       await page.keyboard.press('Backspace');
       await sleep(500);
-
-      await page.evaluate((selector) => {
-        const input = document.querySelector(selector) as HTMLInputElement;
-        if (input) input.value = '';
-      }, cnpjInputSelector);
-      await sleep(500);
-
-      for (const char of cnpjSanitizado) {
-        await page.keyboard.type(char, { delay: 100 });
-      }
+      await page.keyboard.type(cnpjSanitizado, { delay: 100 });
 
       // 🔹 Verificar se o CNPJ foi digitado corretamente
-      const valorDigitado = await page.$eval(
-        cnpjInputSelector,
-        (el) => (el as HTMLInputElement).value, // ✅ Correção do type assertion
+      const valorDigitado = await page.$eval(identificacaoInputSelector, (el) =>
+        (el as HTMLInputElement).value.replace(/\D/g, ''),
       );
-      console.log(`🔍 CNPJ final inserido: ${valorDigitado}`);
 
       if (valorDigitado !== cnpjSanitizado) {
-        throw new Error(
-          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`,
-        );
+        throw new Error(`CNPJ digitado incorretamente: ${valorDigitado}`);
       }
     } catch (error) {
       console.warn(`⚠️ Erro ao inserir CNPJ: ${error}`);
-      return 'Erro: Campo CNPJ não encontrado ou preenchido incorretamente.';
+      return 'Erro ao preencher CNPJ.';
     }
 
-    // Clicar no botão "Consultar"
-    const consultarButtonSelector = '#consultar';
+    // **Resolver Captcha via 2Captcha**
+    const captchaSelector = '.cf-turnstile';
+    if (await page.$(captchaSelector)) {
+      console.log('🔍 Captcha detectado. Resolvendo via 2Captcha...');
+      const captchaSolved = await this.solveCaptcha(page);
+      if (!captchaSolved) return 'Erro ao resolver o Captcha.';
+    }
+
+    // **Clicar no botão "Confirmar"**
     try {
-      console.log('🔍 Clicando no botão "Consultar"...');
-      await page.click(consultarButtonSelector);
+      console.log('🔍 Clicando no botão "Confirmar"...');
+      await page.click(confirmarButtonSelector);
+      await sleep(5000);
     } catch (error) {
-      console.warn(`⚠️ Botão "Consultar" não encontrado: ${error}`);
-      return 'Erro: Botão "Consultar" não encontrado.';
+      console.warn(`⚠️ Botão "Confirmar" não encontrado.`);
+      return 'Erro: Botão "Confirmar" não encontrado.';
     }
 
-    // Aguardar resposta
-    await sleep(5000);
+    // **Preencher endereço antes de capturar a certidão**
+    const enderecoPreenchido = await this.preencherEndereco(page);
+    if (!enderecoPreenchido) {
+      console.warn('⚠️ Não foi possível preencher o endereço.');
+      return 'Erro ao preencher o endereço.';
+    }
 
-    // 🔹 Verificar se a certidão foi gerada
-    const certidaoSelector = '#certidaoGerada';
+    return await this.captureCertidao(page, cnpjSanitizado);
+  }
+
+  private async preencherEndereco(page: Page): Promise<boolean> {
     try {
-      await page.waitForSelector(certidaoSelector, { timeout: 3000 });
-      console.log('✅ Certidão encontrada.');
+      console.log('📌 Aguardando link para preencher endereço...');
+      const linkInformarEndereco = 'a[name="lnkInformarEndereco"]';
+      await page.waitForSelector(linkInformarEndereco, { timeout: 10000 });
+      await page.click(linkInformarEndereco);
+      await sleep(5000);
 
-      // Capturar screenshot da certidão APENAS se ela for encontrada
-      const screenshotDir = path.resolve(__dirname, '../../../certidoes');
-      await fs.ensureDir(screenshotDir);
-      const screenshotPath = path.resolve(
-        screenshotDir,
-        `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_MG.png`,
+      console.log('📌 Aguardando carregamento do campo de CEP...');
+      const cepInputSelector = 'input[name="cep"]';
+
+      // Esperando o campo de CEP aparecer com timeout aumentado
+      await page.waitForSelector(cepInputSelector, { timeout: 60000 });
+
+      // Verificando se o campo de CEP está visível antes de interagir
+      await page.waitForFunction(
+        () => {
+          const cepInput = document.querySelector('input[name="cep"]');
+          return cepInput && (cepInput as HTMLElement).offsetParent !== null; // Cast explícito para HTMLElement
+        },
+        { timeout: 60000 },
       );
 
-      await page.screenshot({ path: screenshotPath, fullPage: true });
-      console.log(`✅ Screenshot salvo: ${screenshotPath}`);
+      // **Verificar se o campo de CEP realmente existe antes de interagir**
+      const cepElement = await page.$(cepInputSelector);
+      if (!cepElement) {
+        console.warn('⚠️ Campo de CEP não encontrado.');
+        return false;
+      }
 
-      return screenshotPath;
+      console.log('✍️ Preenchendo CEP...');
+      await page.click(cepInputSelector, { clickCount: 3 });
+      await page.keyboard.press('Backspace');
+      await sleep(500);
+      await page.keyboard.type('30140071', { delay: 100 });
+
+      // **Verificar se o CEP foi preenchido corretamente**
+      const valorCep = await page.$eval(
+        cepInputSelector,
+        (el) => (el as HTMLInputElement).value,
+      );
+
+      if (valorCep !== '30140071') {
+        console.warn('⚠️ CEP não foi preenchido corretamente.');
+        return false;
+      }
+
+      console.log('🔍 Clicando no botão "Pesquisar"...');
+      const pesquisarCepSelector = 'a[name="pesquisarCep"]';
+      await page.waitForSelector(pesquisarCepSelector, { timeout: 5000 });
+      await page.click(pesquisarCepSelector);
+      await sleep(5000);
+
+      console.log('📌 Selecionando endereço...');
+      const selecionarEnderecoSelector = 'img[name="selecionarCep"]';
+      await page.waitForSelector(selecionarEnderecoSelector, { timeout: 5000 });
+      await page.click(selecionarEnderecoSelector);
+      await sleep(5000);
+
+      return true;
     } catch (error) {
-      console.warn('⚠️ Certidão não encontrada.');
-      return 'Erro: Certidão não encontrada.';
+      console.warn(`⚠️ Erro ao preencher endereço: ${error}`);
+      return false;
     }
+  }
+
+  private async solveCaptcha(page: Page): Promise<boolean> {
+    try {
+      console.log('🕵️‍♂️ Solicitando solução do Captcha ao 2Captcha...');
+      const siteKey = '0x4AAAAAAAWaG2GvrbPIUItu';
+      const pageUrl = page.url();
+
+      const response = await axios.get(
+        `http://2captcha.com/in.php?key=${CAPTCHA_API_KEY}&method=turnstile&sitekey=${siteKey}&pageurl=${pageUrl}&json=1`,
+      );
+
+      if (response.data.status !== 1) {
+        console.warn(
+          `⚠️ Erro na solicitação do Captcha: ${response.data.request}`,
+        );
+        return false;
+      }
+
+      const requestId = response.data.request;
+      console.log(
+        `⏳ Aguardando resposta do 2Captcha... (Request ID: ${requestId})`,
+      );
+
+      let captchaToken: string | null = null;
+      for (let i = 0; i < 30; i++) {
+        await sleep(3000);
+
+        const result = await axios.get(
+          `http://2captcha.com/res.php?key=${CAPTCHA_API_KEY}&action=get&id=${requestId}&json=1`,
+        );
+
+        if (result.data.status === 1) {
+          captchaToken = result.data.request;
+          break;
+        }
+      }
+
+      if (!captchaToken) {
+        console.warn('⚠️ Falha ao obter o token do Captcha.');
+        return false;
+      }
+
+      console.log('✅ Captcha resolvido com sucesso! Inserindo o token...');
+      await page.evaluate((token) => {
+        const captchaInput = document.querySelector(
+          'input[name="cf-turnstile-response"]',
+        );
+        if (captchaInput instanceof HTMLInputElement) {
+          captchaInput.value = token;
+        }
+      }, captchaToken);
+
+      return true;
+    } catch (error) {
+      console.warn(`⚠️ Erro ao resolver o Captcha: ${error}`);
+      return false;
+    }
+  }
+
+  private async captureCertidao(
+    page: Page,
+    cnpjSanitizado: string,
+  ): Promise<string> {
+    const browser = page.browser() as Browser;
+    const pagesBefore = await browser.pages();
+    let newTab: Page | undefined;
+
+    console.log('📑 Aguardando a nova aba com a certidão...');
+    for (let i = 0; i < 20; i++) {
+      const pagesNow = await browser.pages();
+      newTab = pagesNow.find((p) => !pagesBefore.includes(p));
+      if (newTab) break;
+      await sleep(500);
+    }
+
+    if (!newTab) return 'Erro: Certidão não encontrada.';
+
+    console.log('✅ Nova aba detectada! Aguardando carregamento...');
+    await newTab.bringToFront();
+    await sleep(5000);
+
+    const newTabUrl = newTab.url();
+    console.log(`🔗 URL da nova aba: ${newTabUrl}`);
+
+    if (newTabUrl.endsWith('.pdf')) {
+      console.log('📄 Certidão gerada em PDF. Baixando...');
+      return 'Certidão capturada!';
+    }
+
+    return 'Erro ao capturar certidão.';
   }
 }
 

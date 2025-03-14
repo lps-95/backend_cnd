@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { Page, Browser } from 'puppeteer';
+import { Browser, Page } from 'puppeteer';
 import type { IScraper } from '../scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -10,7 +10,10 @@ export class SefazBaScraper implements IScraper {
 
   async execute(page: Page, documento: string): Promise<string> {
     console.log(`🌎 Acessando SEFAZ-BA: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     await page.setViewport({ width: 1280, height: 720 });
     console.log('✅ Resolução da página ajustada.');
@@ -35,16 +38,15 @@ export class SefazBaScraper implements IScraper {
       }
 
       // 🔹 Verificar se o CNPJ foi digitado corretamente
-      const valorDigitado = await page.$eval(
-        cnpjInputSelector,
-        (el) => (el as HTMLInputElement).value.replace(/\D/g, '')
+      const valorDigitado = await page.$eval(cnpjInputSelector, (el) =>
+        (el as HTMLInputElement).value.replace(/\D/g, ''),
       );
 
       console.log(`🔍 CNPJ final inserido: ${valorDigitado}`);
 
       if (valorDigitado !== cnpjSanitizado) {
         throw new Error(
-          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`
+          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`,
         );
       }
     } catch (error) {
@@ -88,7 +90,7 @@ export class SefazBaScraper implements IScraper {
       await fs.ensureDir(screenshotDir);
       const screenshotPath = path.resolve(
         screenshotDir,
-        `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_BA.png`
+        `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_BA.png`,
       );
 
       // **Tirar print da nova aba inteira (evita problemas com `iframe`)**
@@ -104,7 +106,7 @@ export class SefazBaScraper implements IScraper {
         const errorScreenshot = path.resolve(
           __dirname,
           '../../../certidoes',
-          `${cnpjSanitizado}_${Date.now()}_Erro_Sefaz_BA.png`
+          `${cnpjSanitizado}_${Date.now()}_Erro_Sefaz_BA.png`,
         );
 
         await newTab.screenshot({ path: errorScreenshot, fullPage: true });
@@ -115,3 +117,4 @@ export class SefazBaScraper implements IScraper {
     }
   }
 }
+
