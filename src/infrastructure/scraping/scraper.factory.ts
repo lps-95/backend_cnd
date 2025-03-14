@@ -14,6 +14,7 @@ import { SefazBaScraper } from './scrapers/sefaz-ba.scraper';
 import { SefazMgScraper } from './scrapers/sefaz-mg.scraper';
 import { SefazRjScraper } from './scrapers/sefaz-rj.scraper';
 import { SefazDfScraper } from './scrapers/sefaz-df.scraper';
+import { SefazEsScraper } from './scrapers/sefaz-es.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
@@ -50,6 +51,8 @@ export class ScraperFactory {
         return new SefazDfScraper(config.url);
       case 'SEFAZ-BA':
         return new SefazBaScraper(config.url);
+      case 'SEFAZ-ES':
+        return new SefazEsScraper(config.url);
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }
