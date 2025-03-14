@@ -195,7 +195,7 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
   },
 ];
 
-export const DEFAULT_PUPPETEER_OPTIONS = {
+export const DEFAULT_PLAYWRIGHT_OPTIONS = {
   headless: false,
   args: [
     '--no-sandbox',

@@ -1,7 +1,9 @@
-// src/infrastructure/scraping/scrapers/controladoria.scraper.ts
+import fs from 'fs-extra';
 import path from 'path';
-import { Page } from 'puppeteer';
+import type { Page } from 'playwright';
 import type { IScraper } from '../scraper.interface';
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class ControladoriaScraper implements IScraper {
   constructor(private readonly url: string) {}
@@ -11,17 +13,19 @@ export class ControladoriaScraper implements IScraper {
     await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
     console.log('✅ Página carregada! Preenchendo CNPJ...');
-    await page.waitForSelector('#cpfCnpj', { timeout: 20000 });
-    await page.type('#cpfCnpj', cnpj);
+    await page.waitForSelector('#cpfCnpj', { state: 'visible', timeout: 20000 });
+    // Utilizamos fill para limpar e inserir o CNPJ
+    await page.fill('#cpfCnpj', cnpj);
 
     const checkBoxSelector = 'td[role="cell"] input[type="checkbox"][value="8"]';
     try {
-      await page.waitForSelector(checkBoxSelector, { timeout: 5000 });
+      await page.waitForSelector(checkBoxSelector, { state: 'visible', timeout: 5000 });
       const checkbox = await page.$(checkBoxSelector);
       if (checkbox) {
         console.log('✅ Checkbox encontrado! Marcando...');
+        // Força o clique via evaluate
         await page.evaluate((el) => (el as HTMLInputElement).click(), checkbox);
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await page.waitForTimeout(1000);
       } else {
         console.warn('⚠️ Checkbox não encontrado, pode ser que não seja necessário.');
       }
@@ -39,9 +43,9 @@ export class ControladoriaScraper implements IScraper {
     }
 
     console.log('✅ Formulário enviado! Aguardando botão de impressão...');
-    const printButtonSelector = 'button[id^="btnEmitidaCertidao_"]'; // ajuste se necessário
+    const printButtonSelector = 'button[id^="btnEmitidaCertidao_"]';
     try {
-      await page.waitForSelector(printButtonSelector, { timeout: 20000 });
+      await page.waitForSelector(printButtonSelector, { state: 'visible', timeout: 20000 });
       console.log('✅ Botão de impressão da certidão encontrado! Clicando...');
       await page.click(printButtonSelector);
     } catch (error) {
@@ -49,8 +53,12 @@ export class ControladoriaScraper implements IScraper {
       throw new Error('Erro ao encontrar o botão de impressão da certidão.');
     }
 
-    await new Promise(resolve => setTimeout(resolve, 5000));
-    const screenshotPath = path.resolve(__dirname, '../../../certidoes', `${cnpj}_${Date.now()}_screenshot.png`);
+    await page.waitForTimeout(5000);
+    const screenshotPath = path.resolve(
+      __dirname,
+      '../../../certidoes',
+      `${cnpj}_${Date.now()}_screenshot.png`
+    );
     await page.screenshot({ path: screenshotPath, fullPage: true });
     console.log('✅ Screenshot salvo:', screenshotPath);
     return screenshotPath;

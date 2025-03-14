@@ -1,7 +1,7 @@
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
-import { DEFAULT_PUPPETEER_OPTIONS } from './orgaos.config';
+import { chromium, type Browser, type Page } from 'playwright';
+import { DEFAULT_PLAYWRIGHT_OPTIONS } from './orgaos.config';
 
 @Injectable()
 export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
@@ -10,7 +10,7 @@ export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
+    this.browser = await chromium.launch(DEFAULT_PLAYWRIGHT_OPTIONS);
   }
 
   async onModuleDestroy() {
@@ -25,7 +25,7 @@ export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
     try {
       page = await this.browser.newPage();
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-
+      await page.setViewportSize({ width: 1280, height: 720 });
       console.log('✅ Página carregada.');
 
       // Exemplo de scraping de elementos

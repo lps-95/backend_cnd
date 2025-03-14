@@ -1,5 +1,5 @@
 import { PrismaService } from '@/infrastructure/database/prisma.service';
-import { DEFAULT_PUPPETEER_OPTIONS } from '@/infrastructure/scraping/configs/orgaos.config';
+import { DEFAULT_PLAYWRIGHT_OPTIONS } from '@/infrastructure/scraping/configs/orgaos.config';
 import { ScraperFactory } from '@/infrastructure/scraping/scraper.factory';
 import {
   Injectable,
@@ -7,7 +7,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import puppeteer, { Browser, Page } from 'puppeteer';
+import { chromium, Browser, Page } from 'playwright';
 
 @Injectable()
 export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
@@ -17,7 +17,8 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
+    // Inicia o browser com as opções padrão do Playwright
+    this.browser = await chromium.launch(DEFAULT_PLAYWRIGHT_OPTIONS);
     this.logger.log('Browser iniciado com sucesso.');
   }
 
