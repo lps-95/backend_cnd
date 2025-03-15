@@ -17,7 +17,7 @@ export class MpfScraper implements IScraper {
     documento: string,
     certificate: string,
   ): Promise<string> {
-    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    console.log(`🌎 Acessando o site do MPF: ${this.config.url}`);
     await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,

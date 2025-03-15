@@ -1,8 +1,8 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../interfaces/scraper.interface';
 import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -10,7 +10,7 @@ export class RfbScraper implements IScraper {
   constructor(private readonly config: ScraperConfig) {}
 
   async execute(page: Page, cnpj: string): Promise<string> {
-    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    console.log(`🌎 Acessando o site da Receita Federal: ${this.config.url}`);
     await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,

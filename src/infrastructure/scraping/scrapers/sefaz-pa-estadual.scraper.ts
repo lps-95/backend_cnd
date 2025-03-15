@@ -6,7 +6,7 @@ export class SefazPaEstadualScraper implements IScraper {
   constructor(private readonly config: ScraperConfig) {}
 
   async execute(page: Page, cnpj: string): Promise<string> {
-    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    console.log(`🌎 Acessando o site da Sefaz-PA: ${this.config.url}`);
     await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,

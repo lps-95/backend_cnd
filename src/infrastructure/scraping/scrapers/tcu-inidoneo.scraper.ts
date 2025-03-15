@@ -14,7 +14,7 @@ export class TCUInidoneosScraper implements IScraper {
     cnpj: string,
     certificate: string,
   ): Promise<string> {
-    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    console.log(`🌎 Acessando o site da TCU - Inidôneo: ${this.config.url}`);
     await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,

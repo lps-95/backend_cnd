@@ -34,7 +34,7 @@ model Company {
   updated_at      DateTime          @updatedAt
   cnpj            String            @unique
   email           String?
-  state          String?
+  state           String?
   founded_at      DateTime?
   main_activity   String?
   phone           String?
@@ -102,6 +102,7 @@ model CndConsultation {
   requested_at DateTime           @default(now())
   completed_at DateTime?
   pdf          Bytes?
+  screenshot   Bytes?
   company      Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
   organ        Organ?             @relation(fields: [organ_id], references: [id])
 
