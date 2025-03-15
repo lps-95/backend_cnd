@@ -89,17 +89,14 @@ export class ScrapingService {
 
       return { certificateUrl };
     } catch (error) {
-      console.error(
-        `❌ Erro ao obter a CND: ${error instanceof Error ? error.message : JSON.stringify(error)}`,
-      );
-
-      // Atualiza a consulta como falha no banco
+      console.error('❌ Erro ao obter a CND:', error);
       await this.prisma.cndConsultation.update({
         where: { id: consultation.id },
         data: { status: ConsultationStatus.FAILED },
       });
-
-      throw new ForbiddenException('Erro ao processar a consulta da CND.');
+      throw new ForbiddenException(
+        `Erro ao processar a consulta da CND: ${error instanceof Error ? error.message : JSON.stringify(error)}`,
+      );
     }
   }
 

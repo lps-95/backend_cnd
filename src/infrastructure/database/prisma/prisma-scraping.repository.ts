@@ -37,7 +37,6 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
   ): Promise<string> {
     if (!this.browser) throw new Error('❌ Browser não inicializado.');
 
-    // Carrega o usuário com a relação employees e company
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { employees: { include: { company: true } } },
@@ -52,10 +51,11 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
 
     let page: Page | null = null;
     try {
-      // Cria uma nova página. Caso haja incompatibilidade de tipos, forçamos a conversão para Page.
-      page = (await this.browser.newPage()) as unknown as Page;
+      page = await this.browser.newPage();
       this.logger.log(`Iniciando scraper para ${organ} com CNPJ ${cnpj}`);
-      const certificatePath = await scraper.execute(page, cnpj, certificate);
+      const result = await scraper.execute(page, cnpj, certificate);
+      const certificatePath =
+        typeof result === 'string' ? result : result.toString('base64');
       return certificatePath;
     } catch (error) {
       this.logger.error('Erro durante o scraping:', error);

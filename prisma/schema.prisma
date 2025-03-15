@@ -78,7 +78,7 @@ model RefreshToken {
 
 model Organ {
   id              String            @id @default(uuid())
-  name            String
+  name            String            @unique
   url             String?
   created_at      DateTime          @default(now())
   updated_at      DateTime          @updatedAt
@@ -109,6 +109,20 @@ model CndConsultation {
   @@map("cnd_consultations")
 }
 
+model ScraperConfig {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  url         String
+  city        String?
+  state       String?
+  certificate Json
+  type        ScraperType
+  robot       RobotFlag
+  selectors   Json
+  created_at  DateTime    @default(now())
+  updated_at  DateTime    @updatedAt
+}
+
 /// 🟢 Enum para controle de permissões dentro da empresa
 enum UserRole {
   ADMIN
@@ -132,4 +146,15 @@ enum ConsultationStatus {
   FAILED
   IN_PROGRESS
   CANCELLED
+}
+
+enum ScraperType {
+  MANUAL
+  ROBÔ
+  BPO
+}
+
+enum RobotFlag {
+  SIM
+  NÃO
 }

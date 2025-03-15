@@ -1,5 +1,7 @@
+import { Orgao } from '@/application/organ/dtos/organ.enum';
+
 export interface ScraperConfig {
-  name: string;
+  name: Orgao;
   url: string;
   city: string;
   state: string;
@@ -28,7 +30,7 @@ export interface ScraperConfig {
 
 export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
   {
-    name: 'CAIXA ECONÔMICA FEDERAL',
+    name: Orgao.CAIXA_ECONOMICA_FEDERAL,
     url: 'https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf',
     city: '',
     state: '',
@@ -49,7 +51,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'CONTROLADORIA GERAL DA UNIÃO',
+    name: Orgao.CONTROLADORIA_GERAL_DA_UNIAO,
     url: 'https://certidoes.cgu.gov.br',
     city: '',
     state: '',
@@ -68,7 +70,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SECRETARIA DA FAZENDA - PR',
+    name: Orgao.FOMENTO_PARANA,
     url: 'http://www.cdw.fazenda.pr.gov.br/cdw/emissao/certidaoAutomatica',
     city: 'Curitiba',
     state: 'PR',
@@ -87,7 +89,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'IBAMA',
+    name: Orgao.IBAMA,
     url: 'https://servicos.ibama.gov.br/sicafiext/sistema.php',
     city: '',
     state: '',
@@ -105,7 +107,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-BA',
+    name: Orgao.SEFAZ_BA,
     url: 'https://servicos.sefaz.ba.gov.br/sistemas/DSCRE/Modulos/Publico/EmissaoCertidao.aspx',
     city: '',
     state: 'BA',
@@ -123,7 +125,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-DF',
+    name: Orgao.SEFAZ_DF,
     url: 'https://ww1.receita.fazenda.df.gov.br/cidadao/certidoes/Certidao',
     city: '',
     state: 'SP',
@@ -144,7 +146,25 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-MG',
+    name: Orgao.INSTITUTO_AMBIENTAL_DO_PARANA,
+    url: 'https://celepar7.pr.gov.br/cniap/requer.asp',
+    city: '',
+    state: 'SP',
+    certificate: 'Certidão Negativa de Débitos Ambientais',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultadoTabela tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: Orgao.SECRETARIA_FAZENDA,
     url: 'https://www2.fazenda.mg.gov.br/sol/ctrl/SOL/CDT/SERVICO_829?ACAO=INICIAR',
     city: '',
     state: 'MG',
@@ -162,7 +182,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-RJ',
+    name: Orgao.SEFAZ_RJ,
     url: 'https://crf-unificada-web.fazenda.rj.gov.br/crf-unificada-web/#/',
     city: '',
     state: 'RJ',
@@ -180,7 +200,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-ES',
+    name: Orgao.SEFAZ_ES,
     url: 'https://s2-internet.sefaz.es.gov.br/certidao/cnd',
     city: '',
     state: 'RJ',
@@ -198,7 +218,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'PREFEITURA DE CURITIBA',
+    name: Orgao.PREFEITURA_CURITIBA,
     url: 'https://cnd-cidadao.curitiba.pr.gov.br/Certidao/SolicitarCnpj',
     city: '',
     state: 'PR',
@@ -216,7 +236,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'RECEITA FEDERAL',
+    name: Orgao.RECEITA_FEDERAL,
     url: 'https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PJ/EmitirPGFN',
     city: '',
     state: '',
@@ -235,7 +255,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'TRIBUNAL DE CONTAS DA UNIÃO (TCU)',
+    name: Orgao.TCU,
     url: 'https://contasirregulares.tcu.gov.br/ordsext/f?p=105:21:14664265515017::::P21_TIPO:CNPJ',
     city: '',
     state: '',
@@ -256,7 +276,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - CERTIDÃO NEGATIVA DE LICITANTES INIDÔNEOS',
+    name: Orgao.TCU_INIDONEOS,
     url: 'https://contas.tcu.gov.br/ords/f?p=1660:3:110397710195631::::P3_TIPO_RELACAO:INIDONEO',
     city: '',
     state: '',
@@ -276,27 +296,8 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       certidaoLink: '',
     },
   },
-
   {
-    name: 'TRIBUNAL DE CONTAS DO ESTADO DO PARANÁ',
-    url: 'https://certidoes-apf.apps.tcu.gov.br', // Ajuste se for a URL correta
-    city: '',
-    state: 'PR',
-    certificate: 'Certidão Negativa de Licitantes Inidôneos',
-    type: 'ROBÔ',
-    robot: 'NÃO',
-    selectors: {
-      cnpjInput: '#numero-cnpj',
-      submitButton: 'button:has-text("Consultar")',
-      tableRows: '',
-      certificateNumber: '',
-      issuedDate: '',
-      validUntil: '',
-      certidaoLink: '',
-    },
-  },
-  {
-    name: 'TRIBUNAL REGIONAL DO TRABALHO DA 9ª REGIÃO - PR',
+    name: Orgao.TRT9_PR,
     url: 'https://pje.trt9.jus.br/certidoes/trabalhista/emissao',
     city: 'Curitiba',
     state: 'PR',
@@ -319,7 +320,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'TRIBUNAL SUPERIOR DO TRABALHO',
+    name: Orgao.TST,
     url: 'https://cndt-certidao.tst.jus.br/inicio.faces',
     city: '',
     state: '',
@@ -342,7 +343,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-AM',
+    name: Orgao.SEFAZ_AM,
     url: 'https://sistemas.sefaz.am.gov.br/GAE/mnt/dividaAtiva/certidaoNegativa/emitirCertidaoNegativaNaoContPortal.do',
     city: '',
     state: 'AM',
@@ -361,9 +362,8 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       // Se precisar de mais seletores, adicione aqui
     },
   },
-
   {
-    name: 'PROCURADORIA GERAL DO MUNICIPIO DO RIO DE JANEIRO',
+    name: Orgao.PROCURADORIA_RIO,
     url: 'http://www.consultadividaativa.rj.gov.br/RDGWEBLNX/servlet/StartCISPage?PAGEURL=/cisnatural/NatLogon.html&xciParameters.natsession=Solicitar_Certidao',
     city: 'Rio de Janeiro',
     state: 'RJ',
@@ -397,9 +397,8 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       validUntil: '',
     },
   },
-
   {
-    name: 'IBAMA - CR',
+    name: Orgao.IBAMA_CR,
     url: 'https://servicos.ibama.gov.br/ctf/publico/certificado_regularidade_consulta.php',
     city: '',
     state: '',
@@ -418,7 +417,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'PREFEITURA DE MANAUS',
+    name: Orgao.PREFEITURA_MANAUS,
     url: 'https://manausatende.manaus.am.gov.br/servicoJanela.php?servico=257', // ou a URL real
     city: 'Manaus',
     state: 'AM',
@@ -437,10 +436,8 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       captchaInput: '#_cfield',
     },
   },
-
-  // Exemplo de SEFAZ-PA (para os dois tipos, se o fluxo for o mesmo, pode ser implementado em uma única classe ou diferenciado se necessário)
   {
-    name: 'SEFAZ-PA - Estadual',
+    name: Orgao.SEFAZ_PA_ESTADUAL,
     url: 'https://app.sefa.pa.gov.br/emissao-certidao/template.action', // insira a URL correta
     city: '',
     state: 'PA',
@@ -458,7 +455,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-PA - Natureza não Tributária',
+    name: Orgao.SEFAZ_PB_ESTADUAL,
     url: 'https://www.sefaz.pb.gov.br/servirtual/certidoes/emissao-de-certidao-de-debitos-cidadao',
     city: '',
     state: 'PA',
@@ -476,44 +473,8 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-PB - Estadual',
-    url: 'URL_DA_SEFAZ_PB_ESTADUAL',
-    city: '',
-    state: 'PB',
-    certificate: 'Certidão Negativa De Débito - Estadual',
-    type: 'BPO',
-    robot: 'NÃO',
-    selectors: {
-      cnpjInput: '#cnpj',
-      submitButton: '#btnConsultar',
-      tableRows: '#resultado tbody tr',
-      certificateNumber: 'td:nth-child(1)',
-      issuedDate: 'td:nth-child(2)',
-      validUntil: 'td:nth-child(3)',
-      certidaoLink: 'a[href*="certidao"]',
-    },
-  },
-  {
-    name: 'SEFAZ-PB - Inscritos',
-    url: 'URL_DA_SEFAZ_PB_INSCRITOS',
-    city: '',
-    state: 'PB',
-    certificate: 'Certidão Negativa de Débitos - Inscritos',
-    type: 'ROBÔ',
-    robot: 'SIM',
-    selectors: {
-      cnpjInput: '#cnpj',
-      submitButton: '#btnConsultar',
-      tableRows: '#resultado tbody tr',
-      certificateNumber: 'td:nth-child(1)',
-      issuedDate: 'td:nth-child(2)',
-      validUntil: 'td:nth-child(3)',
-      certidaoLink: 'a[href*="certidao"]',
-    },
-  },
-  {
-    name: 'SEFAZ-PE - Estadual',
-    url: 'URL_DA_SEFAZ_PE_ESTADUAL',
+    name: Orgao.SEFAZ_PE_ESTADUAL,
+    url: 'https://efisco.sefaz.pe.gov.br/sfi_trb_gpf/PREmitirCertidaoNegativaNarrativaDebitoFiscal',
     city: '',
     state: 'PE',
     certificate: 'Certidão Negativa De Débito - Estadual',
@@ -530,8 +491,8 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-PE - Regularidade',
-    url: 'URL_DA_SEFAZ_PE_REGULARIDADE',
+    name: Orgao.SEFAZ_PE_REGULARIDADES,
+    url: 'https://efisco.sefaz.pe.gov.br/sfi_trb_gcc/PREmitirCertidaoRegularidadeFiscal',
     city: '',
     state: 'PE',
     certificate: 'Certificado de Regularidade',
@@ -548,7 +509,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-PI - Estadual',
+    name: Orgao.SEFAZ_PI_ESTADUAL,
     url: 'URL_DA_SEFAZ_PI_ESTADUAL',
     city: '',
     state: 'PI',
@@ -566,7 +527,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-PI - Dívida Ativa',
+    name: Orgao.SEFAZ_PI_DIVIDA_ATIVA,
     url: 'URL_DA_SEFAZ_PI_DÍVIDA_ATIVA',
     city: '',
     state: 'PI',
@@ -584,7 +545,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: 'SEFAZ-PR',
+    name: Orgao.SEFAZ_PR,
     url: 'URL_DA_SEFAZ_PR',
     city: '',
     state: 'PR',
@@ -601,6 +562,78 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       issuedDate: 'td:nth-child(2)',
       validUntil: 'td:nth-child(3)',
       certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: Orgao.JUSTICA_FEDERAL_RJ,
+    url: 'https://certidoes.trf2.jus.br/certidoes/#/principal/solicitar', // URL exemplo
+    city: 'Rio de Janeiro',
+    state: 'RJ',
+    certificate: 'Certidão Negativa de Débitos da Justiça Federal - RJ',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultadoTabela tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: Orgao.MINISTERIO_PUBLICO_FEDERAL,
+    url: 'https://aplicativos.mpf.mp.br/ouvidoria/app/cidadao/certidao', // URL exemplo
+    city: '',
+    state: '',
+    certificate: 'Certidão Negativa de Débitos do Ministério Público Federal',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultadoTabela tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: Orgao.SEFAZ_MG,
+    url: 'https://www2.fazenda.mg.gov.br/sol/ctrl/SOL/CDT/SERVICO_829?ACAO=INICIAR',
+    city: '',
+    state: 'MG',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultadoTabela tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: Orgao.TCE_PR,
+    url: 'https://crcap.tce.pr.gov.br/ConsultarImpedidos.aspx', // URL exemplo
+    city: '',
+    state: 'PR',
+    certificate: 'Certidão Negativa de Licitantes Inidôneos',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#numero-cnpj',
+      submitButton: 'button:has-text("Consultar")',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      certidaoLink: '',
     },
   },
 ];

@@ -13,5 +13,5 @@ export interface IScraper {
     cnpj: string,
     certificate: string,
     documento?: string,
-  ): Promise<string>;
+  ): Promise<string | Buffer>;
 }

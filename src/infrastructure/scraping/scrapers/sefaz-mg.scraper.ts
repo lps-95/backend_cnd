@@ -12,7 +12,12 @@ const CAPTCHA_API_KEY = env.TWO_CAPTCHA_API_KEY;
 export class SefazMgScraper implements IScraper {
   constructor(private readonly config: ScraperConfig) {}
 
-  async execute(page: Page, cnpj: string): Promise<string> {
+  async execute(
+    page: Page,
+    cnpj: string,
+    certificate: string,
+    documento?: string,
+  ): Promise<Buffer> {
     console.log(`🌎 Acessando o site da Sefaz-MG: ${this.config.url}`);
     await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
@@ -57,7 +62,7 @@ export class SefazMgScraper implements IScraper {
       }
     } catch (error) {
       console.warn(`⚠️ Erro ao inserir CNPJ: ${error}`);
-      return 'Erro ao preencher CNPJ.';
+      throw new Error('Erro ao preencher CNPJ.');
     }
 
     // **Resolver Captcha via 2Captcha (se houver)**
@@ -65,7 +70,7 @@ export class SefazMgScraper implements IScraper {
     if (await page.$(captchaSelector)) {
       console.log('🔍 Captcha detectado. Resolvendo via 2Captcha...');
       const captchaSolved = await this.solveCaptcha(page);
-      if (!captchaSolved) return 'Erro ao resolver o Captcha.';
+      if (!captchaSolved) throw new Error('Erro ao resolver o Captcha.');
     }
 
     // **Clicar no botão "Confirmar"**
@@ -75,17 +80,18 @@ export class SefazMgScraper implements IScraper {
       await sleep(5000);
     } catch (error) {
       console.warn(`⚠️ Botão "Confirmar" não encontrado.`);
-      return 'Erro: Botão "Confirmar" não encontrado.';
+      throw new Error('Erro: Botão "Confirmar" não encontrado.');
     }
 
     // **Preencher endereço antes de capturar a certidão**
     const enderecoPreenchido = await this.preencherEndereco(page);
     if (!enderecoPreenchido) {
       console.warn('⚠️ Não foi possível preencher o endereço.');
-      return 'Erro ao preencher o endereço.';
+      throw new Error('Erro ao preencher o endereço.');
     }
 
-    return await this.captureCertidao(page, cnpjSanitizado);
+    // Captura a certidão e retorna o buffer
+    return await this.captureCertidao(page);
   }
 
   private async preencherEndereco(page: Page): Promise<boolean> {
@@ -215,10 +221,7 @@ export class SefazMgScraper implements IScraper {
     }
   }
 
-  private async captureCertidao(
-    page: Page,
-    cnpjSanitizado: string,
-  ): Promise<string> {
+  private async captureCertidao(page: Page): Promise<Buffer> {
     try {
       // Captura a certidão via iframe usando FrameLocator
       const iframeLocator = page.frameLocator(
@@ -227,23 +230,15 @@ export class SefazMgScraper implements IScraper {
       await iframeLocator.locator('body').waitFor({ timeout: 15000 });
       console.log('✅ Certidão iframe encontrada.');
 
-      const screenshotDir = path.resolve(__dirname, '../../../certidoes');
-      await fs.ensureDir(screenshotDir);
-      const screenshotPath = path.resolve(
-        screenshotDir,
-        `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_MG.png`,
-      );
-
-      await iframeLocator.locator('body').screenshot({ path: screenshotPath });
-      console.log(`✅ Screenshot salvo: ${screenshotPath}`);
-
-      return screenshotPath;
+      // Captura o screenshot e retorna o Buffer
+      const screenshotBuffer = await iframeLocator.locator('body').screenshot();
+      console.log('✅ Screenshot capturada com sucesso.');
+      return screenshotBuffer;
     } catch (error) {
       console.warn('⚠️ Certidão não encontrada.');
       const html = await page.content();
       console.log('DEBUG: Conteúdo da página:', html.substring(0, 1000));
-      return 'Erro: Certidão não encontrada.';
+      throw new Error('Erro: Certidão não encontrada.');
     }
   }
 }
-
