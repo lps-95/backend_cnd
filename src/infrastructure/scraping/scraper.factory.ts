@@ -25,6 +25,13 @@ import { TCUInidoneosScraper } from './scrapers/tcu-inidoneo.scraper';
 import { TcuContas } from './scrapers/tcu.scraper';
 import { Trt9TrabalhistaScraper } from './scrapers/trt9-trabalhista.scraper';
 import { TstScraper } from './scrapers/tst.scraper';
+import { SefazPaEstadualScraper } from './scrapers/sefaz-pa-estadual.scraper';
+import { SefazPbEstadualScraper } from './scrapers/sefaz-pb-estadual.scraper';
+import { SefazPeEstadualScraper } from './scrapers/sefaz-pe-estadual.scraper';
+import { SefazPiDividaAtivaScraper } from './scrapers/sefaz-pi-divida-ativa.scraper';
+import { SefazPiEstadualScraper } from './scrapers/sefaz-pi-estadual.scraper';
+import { SefazPrScraper } from './scrapers/sefaz-pr-scraper';
+import { SefazPeRegularidadeScraper } from './scrapers/sefaz-pe-regularidades.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
@@ -83,25 +90,20 @@ export class ScraperFactory {
         return new IbamaCRScraper(config.url);
       case 'PREFEITURA DE MANAUS':
         return new PrefeituraManausScraper(config.url);
-      // Adicione os demais casos:
-      // case 'SEFAZ-PA - Estadual':
-      //   return new SefazPaScraper(config.url);
-      // case 'SEFAZ-PA - Natureza não Tributária':
-      //   return new SefazPaNaturezaScraper(config.url);
-      // case 'SEFAZ-PB - Estadual':
-      //   return new SefazPbEstadualScraper(config.url);
-      // case 'SEFAZ-PB - Inscritos':
-      //   return new SefazPbInscritosScraper(config.url);
-      // case 'SEFAZ-PE - Estadual':
-      //   return new SefazPeEstadualScraper(config.url);
-      // case 'SEFAZ-PE - Regularidade':
-      //   return new SefazPeRegularidadeScraper(config.url);
-      // case 'SEFAZ-PI - Estadual':
-      //   return new SefazPiEstadualScraper(config.url);
-      // case 'SEFAZ-PI - Dívida Ativa':
-      //   return new SefazPiDívidaAtivaScraper(config.url);
-      // case 'SEFAZ-PR':
-      //   return new SefazPrScraper(config.url);
+        case 'SEFAZ-PA - Estadual':
+          return new SefazPaEstadualScraper(config.url);
+        case 'SEFAZ-PB - Estadual':
+          return new SefazPbEstadualScraper(config.url);
+        case 'SEFAZ-PE - Estadual':
+          return new SefazPeEstadualScraper(config.url);
+        case 'SEFAZ-PE - Regularidade':
+          return new SefazPeRegularidadeScraper(config.url);
+        case 'SEFAZ-PI - Estadual':
+          return new SefazPiEstadualScraper(config.url);
+        case 'SEFAZ-PI - Dívida Ativa':
+          return new SefazPiDividaAtivaScraper(config.url);
+        case 'SEFAZ-PR':
+          return new SefazPrScraper(config.url);
 
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
