@@ -1,16 +1,17 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class SefazBaScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(page: Page, documento: string): Promise<string> {
-    console.log(`🌎 Acessando SEFAZ-BA: ${this.url}`);
-    await page.goto(this.url, {
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
@@ -18,7 +19,7 @@ export class SefazBaScraper implements IScraper {
     console.log('✅ Resolução da página ajustada.');
 
     // Sanitizar CNPJ: remove todos os caracteres não numéricos
-    const cnpjSanitizado = documento.replace(/\D/g, '');
+    const cnpjSanitizado = cnpj.replace(/\D/g, '');
 
     // Seletores reais do site
     const cnpjInputSelector = '#PHConteudo_TxtNumCNPJ';

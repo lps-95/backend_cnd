@@ -1,28 +1,35 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
-import { solveRecaptchaV2 } from '../solvers/recaptcha2captcha';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class TcuContas implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
   async execute(
     page: Page,
-    documento: string,
-    certificate: string, // Pode vir undefined; vamos tratar
+    cnpj: string,
+    certificate: string,
   ): Promise<string> {
-    console.log(`🌎 Acessando TCU (Contas Irregulares): ${this.url}`);
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     // 1) Acessar a URL
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Página carregada e resolução ajustada.');
 
     // 2) Determinar se o documento é CPF ou CNPJ
-    const docSanitizado = documento.replace(/\D/g, '');
+    const docSanitizado = cnpj.replace(/\D/g, '');
     let isCpf = false;
     if (docSanitizado.length === 11) {
       isCpf = true;
@@ -35,7 +42,10 @@ export class TcuContas implements IScraper {
 
     // 3) Selecionar o radio para "Contas julgadas irregulares" ou "com implicação eleitoral"
     // Se certificate não for string, usamos valor padrão
-    const certValue = (typeof certificate === 'string' && certificate) ? certificate : 'contas julgadas irregulares';
+    const certValue =
+      typeof certificate === 'string' && certificate
+        ? certificate
+        : 'contas julgadas irregulares';
     let finsEleitoraisSelector = '#P21_FINS_ELEITORAIS_0'; // valor padrão (N)
     if (certValue.toLowerCase().includes('eleitoral')) {
       finsEleitoraisSelector = '#P21_FINS_ELEITORAIS_1';
@@ -43,10 +53,15 @@ export class TcuContas implements IScraper {
     try {
       console.log(`🔘 Marcando: ${finsEleitoraisSelector}`);
       // Se o .check() não funcionar, tenta clicar no label correspondente
-      await page.click(`label[for="${finsEleitoraisSelector.replace('#','')}"]`, { force: true });
+      await page.click(
+        `label[for="${finsEleitoraisSelector.replace('#', '')}"]`,
+        { force: true },
+      );
       await sleep(500);
     } catch (error) {
-      console.warn(`⚠️ Erro ao selecionar radio "Contas Irregulares": ${error}`);
+      console.warn(
+        `⚠️ Erro ao selecionar radio "Contas Irregulares": ${error}`,
+      );
       // Continua mesmo se falhar essa parte
     }
 
@@ -68,7 +83,10 @@ export class TcuContas implements IScraper {
     // 5) Preencher o campo de documento (#P21_CNPJ_CJI)
     const inputSelector = '#P21_CNPJ_CJI';
     try {
-      await page.waitForSelector(inputSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(inputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo documento: ${docSanitizado}`);
       await page.fill(inputSelector, '');
       for (const char of docSanitizado) {
@@ -77,7 +95,7 @@ export class TcuContas implements IScraper {
       const valorDigitado = await page.inputValue(inputSelector);
       if (valorDigitado.replace(/\D/g, '') !== docSanitizado) {
         throw new Error(
-          `Documento digitado incorretamente. Esperado: ${docSanitizado}, Recebido: ${valorDigitado}`
+          `Documento digitado incorretamente. Esperado: ${docSanitizado}, Recebido: ${valorDigitado}`,
         );
       }
     } catch (error) {
@@ -87,9 +105,13 @@ export class TcuContas implements IScraper {
 
     // 6) Clicar no botão "Emitir"
     // Pode ser um botão com classes específicas ou ID
-    const emitirSelector = 'button.t-Button.t-Button--icon.t-Button--iconLeft.t-Button--hot';
+    const emitirSelector =
+      'button.t-Button.t-Button--icon.t-Button--iconLeft.t-Button--hot';
     try {
-      await page.waitForSelector(emitirSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(emitirSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log('🔍 Clicando no botão "Emitir"...');
     } catch (error) {
       console.warn(`⚠️ Botão "Emitir" não encontrado: ${error}`);
@@ -106,7 +128,7 @@ export class TcuContas implements IScraper {
     await fs.ensureDir(screenshotDir);
     const fallbackPath = path.resolve(
       screenshotDir,
-      `${docSanitizado}_${Date.now()}_TCU_Fallback.png`
+      `${docSanitizado}_${Date.now()}_TCU_Fallback.png`,
     );
     try {
       await page.screenshot({ path: fallbackPath, fullPage: true });
@@ -136,3 +158,4 @@ export class TcuContas implements IScraper {
     return fallbackPath;
   }
 }
+

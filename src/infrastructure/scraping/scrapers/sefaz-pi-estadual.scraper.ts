@@ -1,28 +1,43 @@
 import { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 export class SefazPiEstadualScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(page: Page, document: string, certificate: string): Promise<string> {
-    console.log('[SEFAZ-PI - Estadual] Iniciando scraper. Documento:', document);
+  async execute(page: Page, document: string): Promise<string> {
+    console.log(`🌎 Acessando SEFAZ-PI Estadual: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
-    await page.goto(this.url, { waitUntil: 'networkidle', timeout: 60000 });
-    console.log('[SEFAZ-PI - Estadual] Página carregada.');
+    console.log('[SEFAZ-PI] Página carregada.');
 
-    await page.fill('#inputCNPJ', document);
-    console.log('[SEFAZ-PI - Estadual] Documento preenchido.');
+    // Sanitiza o CPF/CNPJ
+    const documentSanitizado = document.replace(/\D/g, '');
 
-    await page.click('#btnConsultar');
-    console.log('[SEFAZ-PI - Estadual] Botão de consulta clicado.');
+    // Selecionar tipo de documento
+    const tipoDoc = documentSanitizado.length === 14 ? 'CNPJ' : 'CPF';
+    await page.selectOption('#tipoDocumento', { label: tipoDoc });
+    console.log(`[SEFAZ-PI] Tipo selecionado: ${tipoDoc}`);
 
-    await page.waitForSelector('.resultadoTabela', { timeout: 60000 });
-    console.log('[SEFAZ-PI - Estadual] Resultados encontrados.');
+    // Preencher campo de documento
+    await page.fill('#numeroDocumento', documentSanitizado);
+    console.log('[SEFAZ-PI] Documento preenchido.');
 
-    const screenshotPath = `screenshots/sefaz-pi-estadual-${Date.now()}.png`;
+    // Clicar no botão de pesquisa
+    await page.click('#btnPesquisar');
+    console.log('[SEFAZ-PI] Botão "Pesquisar" clicado.');
+
+    await page.waitForTimeout(5000);
+
+    // Captura um screenshot como fallback
+    const screenshotPath = `screenshots/sefaz-pi-${Date.now()}.png`;
     await page.screenshot({ path: screenshotPath, fullPage: true });
-    console.log(`[SEFAZ-PI - Estadual] Screenshot tirado: ${screenshotPath}`);
+    console.log(`✅ Screenshot salva: ${screenshotPath}`);
 
     return screenshotPath;
   }
 }
+

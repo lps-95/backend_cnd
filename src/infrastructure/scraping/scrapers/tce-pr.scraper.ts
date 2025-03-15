@@ -1,27 +1,31 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class TcePrScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    documento: string,
-    certificate: string,
-  ): Promise<string> {
-    console.log(`🌎 Acessando TCE-PR: ${this.url}`);
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     // 1) Acessar a página
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Página carregada e resolução ajustada.');
 
     // 2) Sanitizar o CNPJ
-    const cnpjSanitizado = documento.replace(/\D/g, '');
+    const cnpjSanitizado = cnpj.replace(/\D/g, '');
     if (cnpjSanitizado.length !== 14) {
       return 'Erro: Documento inválido. Esperado 14 dígitos para CNPJ.';
     }
@@ -29,7 +33,10 @@ export class TcePrScraper implements IScraper {
     // 3) Preencher o campo de CNPJ (#numero-cnpj)
     const cnpjSelector = '#numero-cnpj';
     try {
-      await page.waitForSelector(cnpjSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(cnpjSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo CNPJ: ${cnpjSanitizado}`);
       await page.fill(cnpjSelector, '');
       for (const char of cnpjSanitizado) {
@@ -38,7 +45,7 @@ export class TcePrScraper implements IScraper {
       const valorDigitado = await page.inputValue(cnpjSelector);
       if (valorDigitado.replace(/\D/g, '') !== cnpjSanitizado) {
         throw new Error(
-          `CNPJ incorreto. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`
+          `CNPJ incorreto. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`,
         );
       }
     } catch (error) {
@@ -97,7 +104,7 @@ export class TcePrScraper implements IScraper {
         // Salva o PDF
         const pdfPath = path.resolve(
           downloadDir,
-          `${cnpjSanitizado}_${Date.now()}_Certidao_TCEPR.pdf`
+          `${cnpjSanitizado}_${Date.now()}_Certidao_TCEPR.pdf`,
         );
         await download.saveAs(pdfPath);
         console.log(`✅ PDF baixado com sucesso: ${pdfPath}`);
@@ -107,7 +114,7 @@ export class TcePrScraper implements IScraper {
         // Fallback: screenshot
         const fallbackPath = path.resolve(
           downloadDir,
-          `${cnpjSanitizado}_${Date.now()}_TCEPR_Fallback.png`
+          `${cnpjSanitizado}_${Date.now()}_TCEPR_Fallback.png`,
         );
         await page.screenshot({ path: fallbackPath, fullPage: true });
         return 'Erro: Não foi possível baixar o PDF.';
@@ -118,3 +125,4 @@ export class TcePrScraper implements IScraper {
     }
   }
 }
+

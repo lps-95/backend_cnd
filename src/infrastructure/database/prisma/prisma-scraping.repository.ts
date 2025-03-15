@@ -1,3 +1,4 @@
+import { ScraperFactory } from '@/infrastructure/scraping/factories/scraper.factory';
 import {
   Injectable,
   Logger,
@@ -6,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { chromium, type Browser, type Page } from 'playwright';
 import { DEFAULT_PLAYWRIGHT_OPTIONS } from 'src/infrastructure/scraping/configs/orgaos.config';
-import { ScraperFactory } from 'src/infrastructure/scraping/scraper.factory';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

@@ -1,107 +1,89 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 import { solveRecaptchaV2 } from '../solvers/recaptcha2captcha';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class PrefeituraCuritibaScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    documento: string,
-    certificate: string,
-  ): Promise<string> {
-    console.log(`🌎 Acessando Prefeitura de Curitiba: ${this.url}`);
-    await page.goto(this.url, {
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(
+      `🌎 Acessando o site da Prefeitura de Curitiba: ${this.config.url}`,
+    );
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
+
+    console.log('✅ Página carregada! Ajustando visualização...');
     await page.setViewportSize({ width: 1280, height: 720 });
-    console.log('✅ Página carregada e resolução ajustada.');
 
-    // 1) Sanitizar CNPJ
-    const cnpjSanitizado = documento.replace(/\D/g, '');
+    // 1️⃣ Sanitizar CNPJ
+    const cnpjSanitizado = cnpj.replace(/\D/g, '');
 
-    // 2) Preencher o campo #DocumentoCnpj
+    // 2️⃣ Preencher campo de CNPJ
     try {
       await page.waitForSelector('#DocumentoCnpj', {
         state: 'visible',
         timeout: 5000,
       });
-      console.log(`✍️ Inserindo CNPJ: ${cnpjSanitizado}`);
-      await page.fill('#DocumentoCnpj', '');
-      for (const char of cnpjSanitizado) {
-        await page.keyboard.type(char, { delay: 100 });
-      }
-      const valorDigitado = await page.inputValue('#DocumentoCnpj');
-      if (valorDigitado.replace(/\D/g, '') !== cnpjSanitizado) {
-        throw new Error(
-          `CNPJ incorreto. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`,
-        );
-      }
+      await page.fill('#DocumentoCnpj', cnpjSanitizado);
+      console.log(`[Prefeitura Curitiba] CNPJ preenchido: ${cnpjSanitizado}`);
     } catch (error) {
-      console.warn(`⚠️ Erro ao inserir CNPJ: ${error}`);
-      return 'Erro: Campo CNPJ não encontrado ou preenchido incorretamente.';
+      throw new Error('[Prefeitura Curitiba] ❌ Erro ao preencher CNPJ.');
     }
 
-    // 3) Resolver reCAPTCHA v2 via 2Captcha
+    // 3️⃣ Resolver reCAPTCHA v2 (caso presente)
     try {
       const twoCaptchaApiKey = process.env.TWO_CAPTCHA_API_KEY || '';
-      if (!twoCaptchaApiKey) {
-        console.warn(
-          '⚠️ 2Captcha API Key não configurada. Prosseguindo sem resolver captcha...',
-        );
-      } else {
-        // Ajuste a siteKey conforme a da página
-        const siteKey = '6LcAXtUqAAAAAMGc74x-0Yqc1JgUYSF-oFlR5zwe';
-        const pageUrl = page.url();
+      if (twoCaptchaApiKey) {
         console.log('🛑 Tentando resolver reCAPTCHA v2 via 2Captcha...');
+        const siteKey = '6LcAXtUqAAAAAMGc74x-0Yqc1JgUYSF-oFlR5zwe';
         const recaptchaToken = await solveRecaptchaV2(
           twoCaptchaApiKey,
           siteKey,
-          pageUrl,
+          page.url(),
         );
 
-        // Injetar token
-        await page.evaluate((token: string) => {
+        await page.evaluate((token) => {
           const recaptchaTextarea = document.getElementById(
             'g-recaptcha-response',
           ) as HTMLTextAreaElement;
-          if (recaptchaTextarea) {
-            recaptchaTextarea.value = token;
-          }
+          if (recaptchaTextarea) recaptchaTextarea.value = token;
         }, recaptchaToken);
         console.log('✅ Token reCAPTCHA injetado!');
         await sleep(1500);
+      } else {
+        console.warn(
+          '⚠️ 2Captcha API Key não configurada. Pulando reCAPTCHA...',
+        );
       }
     } catch (error) {
-      console.warn(`⚠️ Erro ao resolver reCAPTCHA: ${error}`);
+      console.warn(
+        '[Prefeitura Curitiba] ⚠️ Erro ao resolver reCAPTCHA:',
+        error,
+      );
     }
 
-    // 4) Clicar no botão "Gerar Certidão"
-    const gerarButtonSelector = '#btnSolicitar';
+    // 4️⃣ Clicar no botão "Gerar Certidão"
     try {
-      await page.waitForSelector(gerarButtonSelector, {
+      await page.waitForSelector('#btnSolicitar', {
         state: 'visible',
         timeout: 5000,
       });
-      console.log('🔍 Clicando em "Gerar Certidão"...');
+      await page.click('#btnSolicitar');
+      console.log('[Prefeitura Curitiba] ✅ Botão "Gerar Certidão" clicado!');
     } catch (error) {
-      console.warn(`⚠️ Botão "Gerar Certidão" não encontrado: ${error}`);
-      return 'Erro: Botão "Gerar Certidão" não encontrado.';
+      throw new Error(
+        '[Prefeitura Curitiba] ❌ Erro ao clicar no botão "Gerar Certidão".',
+      );
     }
 
-    // Pasta para salvar PDFs e screenshots
-    const downloadDir = path.resolve(__dirname, '../../../certidoes');
-    await fs.ensureDir(downloadDir);
-
-    // 5) Clicar e verificar se surge modal "Já existe certidão Emitida"
-    await page.click(gerarButtonSelector);
-    await sleep(1000);
-
+    // 5️⃣ Verifica se já existe certidão emitida e tenta visualizar
     const modalExistenteSelector = '#modalGerarEmitirCertidao';
     try {
       await page.waitForSelector(modalExistenteSelector, {
@@ -109,97 +91,48 @@ export class PrefeituraCuritibaScraper implements IScraper {
         timeout: 3000,
       });
       console.log(
-        'ℹ️ Detectado modal de "Já existe certidão Emitida". Escolhendo visualizar...',
+        'ℹ️ Certidão já emitida detectada. Clicando em "Visualizar Certidão Existente"...',
       );
-      // Botão "Visualizar Certidão Existente"
-      const visualizarBtn = '#btnEmitirSegundaVia';
-      // Ou se quiser "Gerar Nova Certidão": const gerarNovaBtn = '#btnGerarNovaCertidao';
-      try {
-        await page.click(visualizarBtn);
-        await sleep(1000);
-      } catch (error) {
-        console.warn(
-          `⚠️ Não foi possível clicar em "Visualizar Certidão Existente": ${error}`,
-        );
-      }
+      await page.click('#btnEmitirSegundaVia');
+      await sleep(1000);
     } catch {
-      console.log(
-        'ℹ️ Não apareceu modal de "Já existe certidão". Prosseguindo fluxo normal...',
-      );
+      console.log('ℹ️ Nenhuma certidão existente detectada. Prosseguindo...');
     }
 
-    // 6) Esperar listagem de certidões e clicar no botão "Visualizar"
-    const visualizarCertidaoSelector =
-      '.btn.btn-success[data-action="imprimir"]';
+    // 6️⃣ Esperar botão "Visualizar" e clicar
     try {
-      await page.waitForSelector(visualizarCertidaoSelector, {
+      await page.waitForSelector('.btn.btn-success[data-action="imprimir"]', {
         state: 'visible',
         timeout: 10000,
       });
-      console.log('🔍 Encontrado botão "Visualizar" na listagem. Clicando...');
-      await page.click(visualizarCertidaoSelector);
-      await sleep(1000);
+      await page.click('.btn.btn-success[data-action="imprimir"]');
+      console.log('[Prefeitura Curitiba] ✅ Botão "Visualizar" clicado!');
     } catch (error) {
-      console.warn(
-        `⚠️ Não foi possível localizar o botão "Visualizar": ${error}`,
+      throw new Error(
+        '[Prefeitura Curitiba] ❌ Erro ao clicar no botão "Visualizar".',
       );
-      const fallbackListPath = path.resolve(
-        downloadDir,
-        `${cnpjSanitizado}_${Date.now()}_ListagemFallback.png`,
-      );
-      await page.screenshot({ path: fallbackListPath, fullPage: true });
-      return 'Erro: Não foi possível localizar o botão "Visualizar".';
     }
 
-    // 7) Esperar modal final com botão "Baixar"
-    const baixarButtonSelector =
-      '.btn.btnEventoPmc.bootstrap4-dialog-button.btn-block:has-text("Baixar")';
-    try {
-      await page.waitForSelector(baixarButtonSelector, {
-        state: 'visible',
-        timeout: 5000,
-      });
-      console.log('🔍 Botão "Baixar" encontrado no modal final. Clicando...');
-    } catch (error) {
-      console.warn(`⚠️ Botão "Baixar" não detectado: ${error}`);
-      // Tira screenshot como fallback
-      const fallbackPath = path.resolve(
-        downloadDir,
-        `${cnpjSanitizado}_${Date.now()}_ModalFallback.png`,
-      );
-      await page.screenshot({ path: fallbackPath, fullPage: true });
-      return 'Erro: Botão "Baixar" não encontrado.';
-    }
+    // 7️⃣ Tentar baixar a certidão
+    const downloadDir = path.resolve(__dirname, '../../../certidoes');
+    await fs.ensureDir(downloadDir);
 
-    // 8) Tentar download ao clicar em "Baixar"
     try {
       const [download] = await Promise.all([
-        page.waitForEvent('download', { timeout: 10000 }).catch(() => null),
-        page.click(baixarButtonSelector),
+        page.waitForEvent('download', { timeout: 10000 }),
+        page.click(
+          '.btn.btnEventoPmc.bootstrap4-dialog-button.btn-block:has-text("Baixar")',
+        ),
       ]);
-      if (download) {
-        const pdfPath = path.resolve(
-          downloadDir,
-          `${cnpjSanitizado}_${Date.now()}_Certidao_Curitiba.pdf`,
-        );
-        await download.saveAs(pdfPath);
-        console.log(`✅ PDF baixado com sucesso: ${pdfPath}`);
-        return pdfPath;
-      } else {
-        console.warn(
-          '⚠️ Download não disparado ao clicar em "Baixar". Tentando fallback...',
-        );
-        // Se não gerou download, tirar screenshot
-        const fallbackPath = path.resolve(
-          downloadDir,
-          `${cnpjSanitizado}_${Date.now()}_NoDownload_Curitiba.png`,
-        );
-        await page.screenshot({ path: fallbackPath, fullPage: true });
-        return 'Erro: Não foi possível baixar a certidão.';
-      }
+      const pdfPath = path.resolve(
+        downloadDir,
+        `${cnpjSanitizado}_${Date.now()}_Certidao_Curitiba.pdf`,
+      );
+      await download.saveAs(pdfPath);
+      console.log(`✅ Certidão baixada com sucesso: ${pdfPath}`);
+      return pdfPath;
     } catch (error) {
-      console.warn(`⚠️ Erro ao clicar em "Baixar": ${error}`);
-      return 'Erro: Falha ao baixar o PDF.';
+      throw new Error('[Prefeitura Curitiba] ❌ Erro ao baixar a certidão.');
     }
   }
 }

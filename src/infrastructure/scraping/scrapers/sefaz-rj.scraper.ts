@@ -1,17 +1,20 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { IScraper } from '../interfaces/scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class SefazRjScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  // Parâmetros: page, cnpj e certificate
-  async execute(page: Page, cnpj: string, certificate: string): Promise<string> {
-    console.log(`🌎 Acessando SEFAZ-RJ: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Resolução da página ajustada.');
 
@@ -49,7 +52,10 @@ export class SefazRjScraper implements IScraper {
     }
 
     try {
-      await page.waitForSelector(inputSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(inputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo documento: ${documentoSanitizado}`);
 
       // Limpa o campo
@@ -71,7 +77,10 @@ export class SefazRjScraper implements IScraper {
 
       const maxTentativas = 10;
       let tentativas = 0;
-      while (valorSemMascara !== documentoSanitizado && tentativas < maxTentativas) {
+      while (
+        valorSemMascara !== documentoSanitizado &&
+        tentativas < maxTentativas
+      ) {
         await sleep(500);
         valorDigitado = await page.inputValue(inputSelector);
         valorSemMascara = valorDigitado.replace(/\D/g, '');
@@ -80,10 +89,12 @@ export class SefazRjScraper implements IScraper {
       }
       if (valorSemMascara !== documentoSanitizado) {
         throw new Error(
-          `Campo não preenchido completamente. Esperado: ${documentoSanitizado}, Recebido: ${valorDigitado}`
+          `Campo não preenchido completamente. Esperado: ${documentoSanitizado}, Recebido: ${valorDigitado}`,
         );
       }
-      console.log('✅ Campo totalmente preenchido. Aguardando 2 segundos para estabilização.');
+      console.log(
+        '✅ Campo totalmente preenchido. Aguardando 2 segundos para estabilização.',
+      );
       await sleep(2000);
     } catch (error) {
       console.warn(`⚠️ Erro ao inserir documento: ${error}`);
@@ -103,7 +114,9 @@ export class SefazRjScraper implements IScraper {
       console.log('🔍 Clicando no botão "Enviar"...');
       await page.click(submitButtonSelector);
     } catch (error) {
-      console.warn(`⚠️ Botão "Enviar" não encontrado ou não clicável: ${error}`);
+      console.warn(
+        `⚠️ Botão "Enviar" não encontrado ou não clicável: ${error}`,
+      );
       return 'Erro: Botão "Enviar" não encontrado ou não habilitado.';
     }
 
@@ -113,29 +126,36 @@ export class SefazRjScraper implements IScraper {
     // Agora, clicar no botão "Baixar PDF" para baixar a certidão
     const baixarButtonSelector = 'button:has-text("Baixar PDF")';
     try {
-      await page.waitForSelector(baixarButtonSelector, { state: 'visible', timeout: 15000 });
+      await page.waitForSelector(baixarButtonSelector, {
+        state: 'visible',
+        timeout: 15000,
+      });
       console.log('✅ Botão "Baixar PDF" encontrado. Iniciando download...');
-      
+
       // Configura o download e espera o evento de download
       const downloadDir = path.resolve(__dirname, '../../../certidoes');
       await fs.ensureDir(downloadDir);
       const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 90000 }),
-        page.click(baixarButtonSelector)
+        page.click(baixarButtonSelector),
       ]);
-      
+
       const downloadPath = path.resolve(
         downloadDir,
-        `${documentoSanitizado}_${Date.now()}_Certidao_Sefaz_RJ.pdf`
+        `${documentoSanitizado}_${Date.now()}_Certidao_Sefaz_RJ.pdf`,
       );
       await download.saveAs(downloadPath);
       console.log(`✅ Certidão baixada com sucesso: ${downloadPath}`);
       return downloadPath;
     } catch (error) {
-      console.warn('⚠️ Botão "Baixar PDF" não encontrado ou erro ao baixar a certidão.', error);
+      console.warn(
+        '⚠️ Botão "Baixar PDF" não encontrado ou erro ao baixar a certidão.',
+        error,
+      );
       const html = await page.content();
       console.log('DEBUG: Conteúdo da página:', html.substring(0, 1000));
       return 'Erro: Certidão não encontrada.';
     }
   }
 }
+

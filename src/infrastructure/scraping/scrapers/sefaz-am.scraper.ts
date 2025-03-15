@@ -1,5 +1,6 @@
 import { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 function formatCNPJ(cnpj: string): string {
   const numeric = cnpj.replace(/\D/g, '');
@@ -10,17 +11,16 @@ function formatCNPJ(cnpj: string): string {
 }
 
 export class SefazAmScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    cnpj: string,
-    certificate: string,
-  ): Promise<string> {
-    console.log(`➡️ [SEFAZ-AM] Iniciando scraper com documento: ${cnpj}`);
-
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     // 1. Navega até a URL principal
-    await page.goto(this.url, { waitUntil: 'networkidle' });
+    await page.goto(this.config.url, { waitUntil: 'networkidle' });
     console.log('✅ Página SEFAZ-AM carregada.');
 
     // 2. Formata o CNPJ para o padrão com pontuação

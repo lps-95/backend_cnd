@@ -1,24 +1,31 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { IScraper } from '../interfaces/scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class RfbScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(page: Page, documento: string): Promise<string> {
-    console.log(`🌎 Acessando a Receita Federal: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Resolução da página ajustada.');
 
     // 1) Inserir CNPJ
     const cnpjInputSelector = '#NI';
-    const cnpjSanitizado = documento.replace(/\D/g, '');
+    const cnpjSanitizado = cnpj.replace(/\D/g, '');
     try {
-      await page.waitForSelector(cnpjInputSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(cnpjInputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo CNPJ: ${cnpjSanitizado}`);
 
       // Limpar o campo
@@ -38,7 +45,7 @@ export class RfbScraper implements IScraper {
 
       if (valorDigitado !== cnpjSanitizado) {
         throw new Error(
-          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`
+          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`,
         );
       }
     } catch (error) {
@@ -50,7 +57,10 @@ export class RfbScraper implements IScraper {
     const consultarButtonSelector = '#validar';
     try {
       console.log('🔍 Clicando no botão "Consultar"...');
-      await page.waitForSelector(consultarButtonSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(consultarButtonSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       await page.click(consultarButtonSelector);
     } catch (error) {
       console.warn(`⚠️ Botão "Consultar" não encontrado: ${error}`);
@@ -68,7 +78,7 @@ export class RfbScraper implements IScraper {
       await fs.ensureDir(screenshotDir);
       const screenshotPath = path.resolve(
         screenshotDir,
-        `${cnpjSanitizado}_${Date.now()}_Erro_Sem_Certidao.png`
+        `${cnpjSanitizado}_${Date.now()}_Erro_Sem_Certidao.png`,
       );
       await page.screenshot({ path: screenshotPath, fullPage: true });
       console.log(`📸 Screenshot salvo: ${screenshotPath}`);

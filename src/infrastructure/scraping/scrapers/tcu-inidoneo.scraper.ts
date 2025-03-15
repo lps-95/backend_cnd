@@ -1,27 +1,35 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class TCUInidoneosScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
   async execute(
     page: Page,
-    documento: string,
+    cnpj: string,
     certificate: string,
   ): Promise<string> {
-    console.log(`🌎 Acessando Certidão Negativa de Licitantes Inidôneos: ${this.url}`);
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     // 1) Acessar URL
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Página carregada e resolução ajustada.');
 
     // 2) Decidir se o documento é CPF ou CNPJ pelo tamanho
-    const docSanitizado = documento.replace(/\D/g, '');
+    const docSanitizado = cnpj.replace(/\D/g, '');
     let isCpf = false;
     if (docSanitizado.length === 11) {
       isCpf = true;
@@ -46,10 +54,14 @@ export class TCUInidoneosScraper implements IScraper {
     try {
       console.log(`🔘 Marcando tipo de relação: ${tipoRelacaoSelector}`);
       // Se .check() falhar, use clique no label:
-      await page.click(`label[for="${tipoRelacaoSelector.replace('#', '')}"]`, { force: true });
+      await page.click(`label[for="${tipoRelacaoSelector.replace('#', '')}"]`, {
+        force: true,
+      });
       await sleep(500);
     } catch (error) {
-      console.warn(`⚠️ Erro ao selecionar radio Inabilitado/Inidôneo: ${error}`);
+      console.warn(
+        `⚠️ Erro ao selecionar radio Inabilitado/Inidôneo: ${error}`,
+      );
     }
 
     // 4) Selecionar "CNPJ" ou "CPF"
@@ -70,7 +82,10 @@ export class TCUInidoneosScraper implements IScraper {
     // 5) Preencher o campo #P3_CNPJ_INI (mesmo se for CPF)
     const inputSelector = '#P3_CNPJ_INI';
     try {
-      await page.waitForSelector(inputSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(inputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo documento: ${docSanitizado}`);
       await page.fill(inputSelector, '');
       for (const char of docSanitizado) {
@@ -78,7 +93,9 @@ export class TCUInidoneosScraper implements IScraper {
       }
       const valorDigitado = await page.inputValue(inputSelector);
       if (valorDigitado.replace(/\D/g, '') !== docSanitizado) {
-        throw new Error(`Documento incorreto. Esperado: ${docSanitizado}, Recebido: ${valorDigitado}`);
+        throw new Error(
+          `Documento incorreto. Esperado: ${docSanitizado}, Recebido: ${valorDigitado}`,
+        );
       }
     } catch (error) {
       console.warn(`⚠️ Erro ao inserir documento: ${error}`);
@@ -89,7 +106,10 @@ export class TCUInidoneosScraper implements IScraper {
     // ID: #B12005977244035393323 ou seletor CSS
     const emitirButtonSelector = '#B12005977244035393323';
     try {
-      await page.waitForSelector(emitirButtonSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(emitirButtonSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log('🔍 Clicando no botão "Emitir"...');
     } catch (error) {
       console.warn(`⚠️ Botão "Emitir" não encontrado: ${error}`);
@@ -108,7 +128,7 @@ export class TCUInidoneosScraper implements IScraper {
     // 9) Tentar fallback de screenshot
     const fallbackPath = path.resolve(
       screenshotDir,
-      `${docSanitizado}_${Date.now()}_LicitantesInidoneos.png`
+      `${docSanitizado}_${Date.now()}_LicitantesInidoneos.png`,
     );
     try {
       await page.screenshot({ path: fallbackPath, fullPage: true });
@@ -137,3 +157,4 @@ export class TCUInidoneosScraper implements IScraper {
     return fallbackPath;
   }
 }
+

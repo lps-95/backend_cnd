@@ -1,7 +1,8 @@
 import { env } from '@/config/env';
 import axios from 'axios';
 import { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -9,16 +10,19 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const CAPTCHA_API_KEY = env.TWO_CAPTCHA_API_KEY;
 
 export class SefazMgScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(page: Page, documento: string): Promise<string> {
-    console.log(`🌎 Acessando SEFAZ-MG: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Resolução da página ajustada.');
 
     // 🔹 Sanitizar CNPJ
-    const cnpjSanitizado = documento.replace(/\D/g, '');
+    const cnpjSanitizado = cnpj.replace(/\D/g, '');
 
     // **Selecionar "CNPJ" no dropdown**
     const tipoIdentificacaoSelector = 'select[name="tipoIdentificacao"]';
@@ -26,11 +30,17 @@ export class SefazMgScraper implements IScraper {
     const confirmarButtonSelector = 'a[onclick*="ACAO=CONFIRMAR"]';
 
     try {
-      await page.waitForSelector(tipoIdentificacaoSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(tipoIdentificacaoSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log('📌 Selecionando CNPJ como tipo de identificação...');
       await page.selectOption(tipoIdentificacaoSelector, '3');
 
-      await page.waitForSelector(identificacaoInputSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(identificacaoInputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo CNPJ: ${cnpjSanitizado}`);
 
       await page.click(identificacaoInputSelector, { clickCount: 3 });
@@ -39,9 +49,8 @@ export class SefazMgScraper implements IScraper {
       await page.keyboard.type(cnpjSanitizado, { delay: 100 });
 
       // 🔹 Verificar se o CNPJ foi digitado corretamente
-      const valorDigitado = await page.$eval(
-        identificacaoInputSelector,
-        (el) => (el as HTMLInputElement).value.replace(/\D/g, '')
+      const valorDigitado = await page.$eval(identificacaoInputSelector, (el) =>
+        (el as HTMLInputElement).value.replace(/\D/g, ''),
       );
       if (valorDigitado !== cnpjSanitizado) {
         throw new Error(`CNPJ digitado incorretamente: ${valorDigitado}`);
@@ -83,17 +92,26 @@ export class SefazMgScraper implements IScraper {
     try {
       console.log('📌 Aguardando link para preencher endereço...');
       const linkInformarEndereco = 'a[name="lnkInformarEndereco"]';
-      await page.waitForSelector(linkInformarEndereco, { state: 'visible', timeout: 10000 });
+      await page.waitForSelector(linkInformarEndereco, {
+        state: 'visible',
+        timeout: 10000,
+      });
       await page.click(linkInformarEndereco);
       await sleep(5000);
 
       console.log('📌 Aguardando carregamento do campo de CEP...');
       const cepInputSelector = 'input[name="cep"]';
-      await page.waitForSelector(cepInputSelector, { state: 'visible', timeout: 60000 });
-      await page.waitForFunction(() => {
-        const cepInput = document.querySelector('input[name="cep"]');
-        return cepInput && (cepInput as HTMLElement).offsetParent !== null;
-      }, { timeout: 60000 });
+      await page.waitForSelector(cepInputSelector, {
+        state: 'visible',
+        timeout: 60000,
+      });
+      await page.waitForFunction(
+        () => {
+          const cepInput = document.querySelector('input[name="cep"]');
+          return cepInput && (cepInput as HTMLElement).offsetParent !== null;
+        },
+        { timeout: 60000 },
+      );
 
       const cepElement = await page.$(cepInputSelector);
       if (!cepElement) {
@@ -108,7 +126,10 @@ export class SefazMgScraper implements IScraper {
       await page.keyboard.type('30140071', { delay: 100 });
 
       // Verificar se o CEP foi preenchido corretamente
-      const valorCep = await page.$eval(cepInputSelector, (el) => (el as HTMLInputElement).value);
+      const valorCep = await page.$eval(
+        cepInputSelector,
+        (el) => (el as HTMLInputElement).value,
+      );
       if (valorCep !== '30140071') {
         console.warn('⚠️ CEP não foi preenchido corretamente.');
         return false;
@@ -116,13 +137,19 @@ export class SefazMgScraper implements IScraper {
 
       console.log('🔍 Clicando no botão "Pesquisar"...');
       const pesquisarCepSelector = 'a[name="pesquisarCep"]';
-      await page.waitForSelector(pesquisarCepSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(pesquisarCepSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       await page.click(pesquisarCepSelector);
       await sleep(5000);
 
       console.log('📌 Selecionando endereço...');
       const selecionarEnderecoSelector = 'img[name="selecionarCep"]';
-      await page.waitForSelector(selecionarEnderecoSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(selecionarEnderecoSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       await page.click(selecionarEnderecoSelector);
       await sleep(5000);
 
@@ -140,21 +167,25 @@ export class SefazMgScraper implements IScraper {
       const pageUrl = page.url();
 
       const response = await axios.get(
-        `http://2captcha.com/in.php?key=${CAPTCHA_API_KEY}&method=turnstile&sitekey=${siteKey}&pageurl=${pageUrl}&json=1`
+        `http://2captcha.com/in.php?key=${CAPTCHA_API_KEY}&method=turnstile&sitekey=${siteKey}&pageurl=${pageUrl}&json=1`,
       );
       if (response.data.status !== 1) {
-        console.warn(`⚠️ Erro na solicitação do Captcha: ${response.data.request}`);
+        console.warn(
+          `⚠️ Erro na solicitação do Captcha: ${response.data.request}`,
+        );
         return false;
       }
 
       const requestId = response.data.request;
-      console.log(`⏳ Aguardando resposta do 2Captcha... (Request ID: ${requestId})`);
+      console.log(
+        `⏳ Aguardando resposta do 2Captcha... (Request ID: ${requestId})`,
+      );
 
       let captchaToken: string | null = null;
       for (let i = 0; i < 30; i++) {
         await sleep(3000);
         const result = await axios.get(
-          `http://2captcha.com/res.php?key=${CAPTCHA_API_KEY}&action=get&id=${requestId}&json=1`
+          `http://2captcha.com/res.php?key=${CAPTCHA_API_KEY}&action=get&id=${requestId}&json=1`,
         );
         if (result.data.status === 1) {
           captchaToken = result.data.request;
@@ -169,7 +200,9 @@ export class SefazMgScraper implements IScraper {
 
       console.log('✅ Captcha resolvido com sucesso! Inserindo o token...');
       await page.evaluate((token) => {
-        const captchaInput = document.querySelector('input[name="cf-turnstile-response"]');
+        const captchaInput = document.querySelector(
+          'input[name="cf-turnstile-response"]',
+        );
         if (captchaInput instanceof HTMLInputElement) {
           captchaInput.value = token;
         }
@@ -182,10 +215,15 @@ export class SefazMgScraper implements IScraper {
     }
   }
 
-  private async captureCertidao(page: Page, cnpjSanitizado: string): Promise<string> {
+  private async captureCertidao(
+    page: Page,
+    cnpjSanitizado: string,
+  ): Promise<string> {
     try {
       // Captura a certidão via iframe usando FrameLocator
-      const iframeLocator = page.frameLocator('iframe[title="Emissão de Certidão"]');
+      const iframeLocator = page.frameLocator(
+        'iframe[title="Emissão de Certidão"]',
+      );
       await iframeLocator.locator('body').waitFor({ timeout: 15000 });
       console.log('✅ Certidão iframe encontrada.');
 
@@ -193,7 +231,7 @@ export class SefazMgScraper implements IScraper {
       await fs.ensureDir(screenshotDir);
       const screenshotPath = path.resolve(
         screenshotDir,
-        `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_MG.png`
+        `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_MG.png`,
       );
 
       await iframeLocator.locator('body').screenshot({ path: screenshotPath });
@@ -208,3 +246,4 @@ export class SefazMgScraper implements IScraper {
     }
   }
 }
+

@@ -1,7 +1,8 @@
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 import { solveCloudflareTurnstile } from '../solvers/turnstile-solver';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,15 +26,15 @@ async function selectMatOption(
 }
 
 export class SefazDfScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
   async execute(
     page: Page,
-    documento: string,
+    cnpj: string,
     certificate: string,
   ): Promise<string> {
-    console.log(`🌎 Acessando SEFAZ-DF: ${this.url}`);
-    await page.goto(this.url, {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
@@ -41,7 +42,7 @@ export class SefazDfScraper implements IScraper {
     console.log('✅ Resolução da página ajustada.');
 
     // Sanitiza o CNPJ
-    const cnpjSanitizado = documento.replace(/\D/g, '');
+    const cnpjSanitizado = cnpj.replace(/\D/g, '');
 
     // 1) Expandir o painel “Emissão de Certidão”
     const emissaoCertidaoSelector =

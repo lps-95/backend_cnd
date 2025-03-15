@@ -1,24 +1,20 @@
 // src/infrastructure/scraping/scrapers/trt9-trabalhista.scraper.ts
+import { env } from '@/config/env';
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 import { solveRecaptchaV2 } from '../solvers/recaptcha2captcha';
-import { env } from '@/config/env';
-import { solveCaptcha } from '@/infrastructure/scraping/solvers/captcha-2captcha-solver';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class Trt9TrabalhistaScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    documento: string,
-    certificate: string,
-  ): Promise<string> {
-    console.log(`🌎 Acessando TRT-9 (Certidão Trabalhista): ${this.url}`);
-    await page.goto(this.url, {
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
@@ -26,7 +22,7 @@ export class Trt9TrabalhistaScraper implements IScraper {
     console.log('✅ Página carregada e resolução ajustada.');
 
     // Sanitiza o documento removendo caracteres não numéricos
-    const docSanitizado = documento.replace(/\D/g, '');
+    const docSanitizado = cnpj.replace(/\D/g, '');
 
     // Define qual radio deve ser marcado com base no tamanho do documento
     let radioLabelSelector = '';

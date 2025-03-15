@@ -1,21 +1,19 @@
 import { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 export class SefazPbEstadualScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    document: string,
-    certificate: string,
-  ): Promise<string> {
-    console.log(
-      '[SEFAZ-PB - Estadual] Iniciando scraper. Documento:',
-      document,
-    );
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     // 1. Acessa a página principal e aguarda carregar
-    await page.goto(this.url, { waitUntil: 'load', timeout: 60000 });
+    await page.goto(this.config.url, { waitUntil: 'load', timeout: 60000 });
     console.log('[SEFAZ-PB - Estadual] Página carregada.');
 
     // 2. Espera um tempo extra para garantir que os iframes sejam carregados
@@ -44,7 +42,7 @@ export class SefazPbEstadualScraper implements IScraper {
     console.log('[SEFAZ-PB - Estadual] Iframe INTERNO acessado.');
 
     // 5. Preenche o formulário e submete os dados
-    const digits = document.replace(/\D/g, '');
+    const digits = cnpj.replace(/\D/g, '');
     let tipoDocumentoValue =
       digits.length === 14 ? '2' : digits.length === 11 ? '3' : '1';
 
@@ -55,7 +53,7 @@ export class SefazPbEstadualScraper implements IScraper {
     await frameInterno.check(
       `input[name="rdbTpDocumento"][value="${tipoDocumentoValue}"]`,
     );
-    await frameInterno.fill('input[name="edtNrDocumento"]', document);
+    await frameInterno.fill('input[name="edtNrDocumento"]', cnpj);
     await frameInterno.click('button.g-recaptcha.botoes');
 
     console.log('[SEFAZ-PB - Estadual] Botão "Submeter" clicado.');

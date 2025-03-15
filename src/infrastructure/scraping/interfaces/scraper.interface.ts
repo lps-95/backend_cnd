@@ -8,5 +8,10 @@ export interface IScraper {
    * @param certificate Tipo de certidão.
    * @returns Uma string (ex.: caminho do screenshot ou link do certificado).
    */
-  execute(page: Page, cnpj: string, certificate: string): Promise<string>;
+  execute(
+    page: Page,
+    cnpj: string,
+    certificate: string,
+    documento?: string,
+  ): Promise<string>;
 }

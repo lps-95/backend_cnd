@@ -18,18 +18,26 @@ export class ScrapingController {
   @UseGuards(JwtAuthGuard)
   @Post('cnd')
   async getCnd(
-    @CurrentUser() user: IUser, // Dados do usuário extraídos do JWT
-    @Body('organ') organ: string, // Apenas o órgão é enviado no body
+    @CurrentUser() user: IUser,
+    @Body('organ') organ: string,
     @Body('certificate') certificate: string,
   ) {
     console.log(
-      `📌 Recebida solicitação de scraping para usuário ${user.id} no órgão ${organ}`,
+      `📌 [Scraping] Solicitação de CND - Usuário: ${user.id}, Órgão: ${organ}`,
     );
 
     if (!organ || typeof organ !== 'string') {
       console.error('❌ Órgão inválido ou não informado.');
       throw new HttpException(
         'Órgão inválido ou não informado.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (!certificate || typeof certificate !== 'string') {
+      console.error('❌ Certificado inválido ou não informado.');
+      throw new HttpException(
+        'Certificado inválido ou não informado.',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -41,7 +49,9 @@ export class ScrapingController {
         certificate,
       );
 
-      console.log(`✅ Scraping finalizado com sucesso para o órgão ${organ}.`);
+      console.log(
+        `✅ [Scraping] CND gerada com sucesso para o órgão ${organ}.`,
+      );
 
       return {
         status: 'success',
@@ -50,11 +60,13 @@ export class ScrapingController {
       };
     } catch (error) {
       console.error(
-        `❌ Erro no scraping: ${error instanceof Error ? error.message : error}`,
+        `❌ [Erro no Scraping] ${error instanceof Error ? error.message : error}`,
       );
 
       throw new HttpException(
-        'Erro ao processar a consulta da CND.',
+        error instanceof Error
+          ? error.message
+          : 'Erro ao processar a consulta da CND.',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }

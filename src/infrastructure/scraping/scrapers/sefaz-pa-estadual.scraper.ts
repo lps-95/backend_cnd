@@ -1,22 +1,26 @@
 import { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 export class SefazPaEstadualScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    idNumber: string, // número do CPF/CNPJ recebido do token
-    certificate: string, // não utilizado neste exemplo, mas pode ser utilizado se necessário
-  ): Promise<string> {
-    console.log('[SEFAZ-PA Estadual] Iniciando scraper. Documento:', idNumber);
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     // Ativando logs do navegador para debug
     page.on('console', (msg) => console.log('[BROWSER LOG]', msg.text()));
     page.on('request', (request) => console.log('[REQUEST]', request.url()));
 
     // 1. Acessa a página
-    await page.goto(this.url, { waitUntil: 'networkidle', timeout: 60000 });
+    await page.goto(this.config.url, {
+      waitUntil: 'networkidle',
+      timeout: 60000,
+    });
     console.log('[SEFAZ-PA Estadual] Página carregada.');
 
     // 2. Aguarda que o formulário de validação seja carregado
@@ -24,7 +28,7 @@ export class SefazPaEstadualScraper implements IScraper {
     console.log('[SEFAZ-PA Estadual] Formulário de validação identificado.');
 
     // 3. Determina o tipo de identificação
-    const digits = idNumber.replace(/\D/g, '');
+    const digits = cnpj.replace(/\D/g, '');
     const isCPF = digits.length <= 11;
     const optionValue = isCPF ? '1' : '2';
 
@@ -41,10 +45,10 @@ export class SefazPaEstadualScraper implements IScraper {
     });
 
     // 6. Preenche o campo de identificação
-    await page.fill('#identificacao', idNumber);
+    await page.fill('#identificacao', cnpj);
     console.log(
       '[SEFAZ-PA Estadual] Campo de identificação preenchido com:',
-      idNumber,
+      cnpj,
     );
 
     // 7. Clica no botão "Continuar"

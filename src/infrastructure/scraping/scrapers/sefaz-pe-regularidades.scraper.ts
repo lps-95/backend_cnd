@@ -1,16 +1,23 @@
 import { Page } from 'playwright';
-import type { IScraper } from '../scraper.interface';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 export class SefazPeRegularidadeScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(page: Page, document: string, certificate: string): Promise<string> {
-    console.log('[SEFAZ-PE - Regularidade] Iniciando scraper. Documento:', document);
-
-    await page.goto(this.url, { waitUntil: 'networkidle', timeout: 60000 });
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando o site da Caixa: ${this.config.url}`);
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
+    await page.goto(this.config.url, {
+      waitUntil: 'networkidle',
+      timeout: 60000,
+    });
     console.log('[SEFAZ-PE - Regularidade] Página carregada.');
 
-    await page.fill('#inputCNPJ', document);
+    await page.fill('#inputCNPJ', cnpj);
     console.log('[SEFAZ-PE - Regularidade] Documento preenchido.');
 
     await page.click('#btnConsultar');
@@ -21,8 +28,11 @@ export class SefazPeRegularidadeScraper implements IScraper {
 
     const screenshotPath = `screenshots/sefaz-pe-regularidade-${Date.now()}.png`;
     await page.screenshot({ path: screenshotPath, fullPage: true });
-    console.log(`[SEFAZ-PE - Regularidade] Screenshot tirado: ${screenshotPath}`);
+    console.log(
+      `[SEFAZ-PE - Regularidade] Screenshot tirado: ${screenshotPath}`,
+    );
 
     return screenshotPath;
   }
 }
+
