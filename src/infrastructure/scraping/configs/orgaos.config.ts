@@ -361,6 +361,248 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       // Se precisar de mais seletores, adicione aqui
     },
   },
+
+  {
+    name: 'PROCURADORIA GERAL DO MUNICIPIO DO RIO DE JANEIRO',
+    url: 'http://www.consultadividaativa.rj.gov.br/RDGWEBLNX/servlet/StartCISPage?PAGEURL=/cisnatural/NatLogon.html&xciParameters.natsession=Solicitar_Certidao',
+    city: 'Rio de Janeiro',
+    state: 'RJ',
+    certificate: 'Certidão Negativa De Débito - Municipal',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      /**
+       * Abaixo alguns seletores importantes, de acordo com o HTML fornecido.
+       * Ajuste conforme a necessidade real.
+       */
+      // Select para escolher "Pessoa Juridica"
+      checkBoxSelector: '#CDYN_35',
+
+      // Campo de Razão Social
+      nameInput: '#F_67',
+
+      // Campo de CNPJ
+      cnpjInput: '#F_73',
+
+      // Campo de captcha
+      captchaInput: '#F_128',
+
+      // Botão "Avançar"
+      submitButton: '#B_136',
+
+      // Você pode ou não precisar destes abaixo, mas os deixamos conforme a interface:
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+    },
+  },
+
+  {
+    name: 'IBAMA - CR',
+    url: 'https://servicos.ibama.gov.br/ctf/publico/certificado_regularidade_consulta.php',
+    city: '',
+    state: '',
+    certificate: 'Certificado de Regularidade',
+    type: 'ROBÔ',
+    robot: 'SIM',
+    selectors: {
+      cnpjInput: '#num_cpf_cnpj',
+      submitButton: '#btnPesquisa',
+      // Os demais seletores podem ser adicionados se necessário para outros usos.
+      tableRows: '.resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certificado"]',
+    },
+  },
+  {
+    name: 'PREFEITURA DE MANAUS',
+    url: 'https://manausatende.manaus.am.gov.br/servicoJanela.php?servico=257', // ou a URL real
+    city: 'Manaus',
+    state: 'AM',
+    certificate: 'Certidão Negativa De Débito - Municipal',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      // Ajuste se precisar
+      cnpjInput: '#vNRFILTRO',
+      submitButton: 'input[name="BTNCONSULTAR"]',
+      tableRows: '.ResultadoCertidao tr', // ou outro seletor do resultado
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      captcha: '#captchaImage img',
+      captchaInput: '#_cfield',
+    },
+  },
+
+  // Exemplo de SEFAZ-PA (para os dois tipos, se o fluxo for o mesmo, pode ser implementado em uma única classe ou diferenciado se necessário)
+  {
+    name: 'SEFAZ-PA - Estadual',
+    url: 'https://app.sefa.pa.gov.br/emissao-certidao/template.action', // insira a URL correta
+    city: '',
+    state: 'PA',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '.resultadoTabela tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PA - Natureza não Tributária',
+    url: 'URL_DA_SEFAZ_PA_NAO_TRIBUTARIA',
+    city: '',
+    state: 'PA',
+    certificate: 'Certidão Negativa de Débito - Natureza não Tributária',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '.resultadoTabela tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PB - Estadual',
+    url: 'URL_DA_SEFAZ_PB_ESTADUAL',
+    city: '',
+    state: 'PB',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'BPO',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PB - Inscritos',
+    url: 'URL_DA_SEFAZ_PB_INSCRITOS',
+    city: '',
+    state: 'PB',
+    certificate: 'Certidão Negativa de Débitos - Inscritos',
+    type: 'ROBÔ',
+    robot: 'SIM',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PE - Estadual',
+    url: 'URL_DA_SEFAZ_PE_ESTADUAL',
+    city: '',
+    state: 'PE',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PE - Regularidade',
+    url: 'URL_DA_SEFAZ_PE_REGULARIDADE',
+    city: '',
+    state: 'PE',
+    certificate: 'Certificado de Regularidade',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certificado"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PI - Estadual',
+    url: 'URL_DA_SEFAZ_PI_ESTADUAL',
+    city: '',
+    state: 'PI',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PI - Dívida Ativa',
+    url: 'URL_DA_SEFAZ_PI_DÍVIDA_ATIVA',
+    city: '',
+    state: 'PI',
+    certificate: 'Certidão Negativa de Débitos em Dívida Ativa',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: 'SEFAZ-PR',
+    url: 'URL_DA_SEFAZ_PR',
+    city: '',
+    state: 'PR',
+    certificate: 'Certidão Negativa de Débito - Cadin',
+    type: 'MANUAL',
+    robot: 'NÃO',
+    selectors: {
+      // Neste caso, provavelmente o fluxo exige intervenção manual,
+      // então os seletores podem ser definidos para auxiliar na extração ou exibição.
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {
