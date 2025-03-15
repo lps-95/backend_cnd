@@ -22,7 +22,6 @@ export class TstScraper implements IScraper {
     console.log('✅ Página carregada.');
 
     // Aguarda 2 segundos e clica no primeiro botão "Emitir Certidão"
-    // Seleciona pelo valor e pela classe, pegando o primeiro botão encontrado
     const firstButtonSelector =
       'input[type="submit"].botao[value="Emitir Certidão"]';
     await sleep(2000);
@@ -39,7 +38,7 @@ export class TstScraper implements IScraper {
       return 'Erro: Não foi possível clicar no primeiro botão "Emitir Certidão".';
     }
 
-    // Após clicar, aguarda a renderização do formulário com o campo de CPF/CNPJ
+    // Aguarda a renderização do formulário com o campo de CPF/CNPJ
     const inputSelector = 'input#gerarCertidaoForm\\:cpfCnpj';
     try {
       await page.waitForSelector(inputSelector, {
@@ -51,7 +50,7 @@ export class TstScraper implements IScraper {
       return 'Erro: Campo de documento não encontrado.';
     }
 
-    // Preenche o campo com o documento (CPF ou CNPJ), removendo caracteres não numéricos
+    // Preenche o campo com o documento, removendo caracteres não numéricos
     const docSanitizado = documento.replace(/\D/g, '');
     console.log(`✍️ Utilizando documento: ${docSanitizado}`);
     await page.fill(inputSelector, docSanitizado);
@@ -72,12 +71,32 @@ export class TstScraper implements IScraper {
       console.log('✅ Token reCAPTCHA fallback injetado!');
     }
 
+    // Verifica se o CAPTCHA está presente e aguarda que ele seja removido
+    const captchaSelector = 'img#idImgBase64';
+    try {
+      if (await page.isVisible(captchaSelector)) {
+        console.log('🔎 CAPTCHA detectado, aguardando resolução...');
+        // Aguarda até que o CAPTCHA seja removido ou fique oculto (timeout de 30 segundos)
+        await page.waitForSelector(captchaSelector, {
+          state: 'hidden',
+          timeout: 30000,
+        });
+        console.log('✅ CAPTCHA resolvido ou removido.');
+      }
+    } catch (error) {
+      console.warn('⚠️ CAPTCHA não foi resolvido a tempo:', error);
+      console.log('🔧 Removendo CAPTCHA manualmente...');
+      await page.evaluate(() => {
+        const captcha = document.querySelector('img#idImgBase64');
+        if (captcha) captcha.remove();
+      });
+    }
+
     // Clica no botão "Emitir Certidão" do formulário para submeter os dados
-    // (usando o mesmo seletor, mas agora ele deve referenciar o botão do formulário)
     const submitButtonSelector =
       'input[type="submit"].botao[value="Emitir Certidão"]';
     try {
-      // Aqui, usamos o locator sem o .first() pois agora deve haver apenas um botão visível (o do formulário)
+      // Se o botão não estiver visível devido ao CAPTCHA, tentamos clicar mesmo forçando
       await page.waitForSelector(submitButtonSelector, {
         state: 'visible',
         timeout: 10000,

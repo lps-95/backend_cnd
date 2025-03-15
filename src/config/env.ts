@@ -19,6 +19,9 @@ const envSchema = z.object({
   TWO_CAPTCHA_API_KEY: z.string().optional(),
 });
 
+// config.ts
+
+
 // Faz o parse das variáveis de ambiente usando process.env
 const parsedEnv = envSchema.safeParse(process.env);
 

@@ -1,4 +1,4 @@
-// playwright-extensions.d.ts
+// src/types/playwright-extensions.d.ts
 import 'playwright-core';
 
 declare module 'playwright-core' {
@@ -6,4 +6,3 @@ declare module 'playwright-core' {
     [Symbol.asyncDispose](): Promise<void>;
   }
 }
-
