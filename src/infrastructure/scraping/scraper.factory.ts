@@ -21,6 +21,7 @@ import { TCUInidoneosScraper } from './scrapers/tcu-inidoneo.scraper';
 import { TcuContas } from './scrapers/tcu.scraper';
 import { Trt9TrabalhistaScraper } from './scrapers/trt9-trabalhista.scraper';
 import { TstScraper } from './scrapers/tst.scraper';
+import { SefazAmScraper } from './scrapers/sefaz-am.scraper';
 
 export class ScraperFactory {
   static getScraper(organ: string): IScraper {
@@ -71,6 +72,8 @@ export class ScraperFactory {
         return new Trt9TrabalhistaScraper(config.url);
       case 'TRIBUNAL SUPERIOR DO TRABALHO':
         return new TstScraper(config.url);
+      case 'SEFAZ-AM':
+        return new SefazAmScraper(config.url);
       default:
         throw new Error(`❌ Scraper not implemented for organ: ${organ}`);
     }

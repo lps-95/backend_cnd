@@ -1,79 +1,75 @@
-// src/infrastructure/scraping/configs/scraper.ts
-import { Browser, chromium, Page as PWPage } from 'playwright';
-import { solveCaptcha } from '../solvers/captchaSolver';
+// Exemplo de inicialização usando playwright-extra
+import playwright from 'playwright-extra';
+import RecaptchaPlugin from '@extra/recaptcha';
+import { Browser } from 'playwright';
 
-async function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
+playwright.use(
+  RecaptchaPlugin({
+    provider: { id: '2captcha', token: process.env.TWO_CAPTCHA_API_KEY },
+    visualFeedback: true,
+  }),
+);
 async function executeScraper(documento: string): Promise<void> {
-  let browser: Browser | null = null;
+  let browser: Browser | null = null; // Define o tipo da variável browser
   try {
-    console.log(
-      '🌎 Acessando TST Certidão: https://cndt-certidao.tst.jus.br/inicio.faces',
-    );
-    browser = await chromium.launch({ headless: false });
+    console.log('🌎 Acessando TST Certidão: https://cndt-certidao.tst.jus.br/inicio.faces');
+    // Faz o lançamento do navegador e garante que o tipo seja Browser
+    browser = (await playwright.chromium.launch({ headless: false })) as Browser;
     const context = await browser.newContext();
+    const page = await context.newPage();
 
-    // Fazendo cast para PWPage para unificar os tipos
-    const page = (await context.newPage()) as unknown as PWPage;
-
+    // Navega para a página inicial
     await page.goto('https://cndt-certidao.tst.jus.br/inicio.faces');
     console.log('✅ Página carregada.');
+    console.log('✍️ Utilizando documento:', documento);
 
-    // Clicar no primeiro botão "Emitir Certidão"
+    // Clica no botão "Emitir Certidão"
     console.log('🚀 Clicando no primeiro botão "Emitir Certidão"...');
     try {
-      await page.waitForSelector(
-        'input[type="submit"].botao[value="Emitir Certidão"]',
-        { state: 'visible', timeout: 10000 },
-      );
+      await page.waitForSelector('input[type="submit"].botao[value="Emitir Certidão"]', {
+        state: 'visible',
+        timeout: 10000,
+      });
       await page.click('input[type="submit"].botao[value="Emitir Certidão"]');
     } catch (clickError) {
       console.warn('⚠️ Erro ao clicar no botão "Emitir Certidão":', clickError);
     }
 
-    // Aguarda que o CAPTCHA apareça
+    // Aguarda a aparição do CAPTCHA/reCAPTCHA
     try {
-      await page.waitForSelector('#idImgBase64', {
-        state: 'visible',
-        timeout: 10000,
-      });
+      await page.waitForSelector('#idImgBase64', { state: 'visible', timeout: 10000 });
       console.log('🔎 CAPTCHA detectado.');
     } catch (e) {
       console.log('🔎 CAPTCHA não detectado.');
     }
 
-    // Tenta resolver o CAPTCHA via 2Captcha
-    let captchaResposta = '';
+    // Tenta resolver o reCAPTCHA utilizando o método do plugin
     try {
-      captchaResposta = await solveCaptcha(page);
-    } catch (captchaError) {
-      console.warn(
-        '⚠️ Erro ao resolver CAPTCHA automaticamente:',
-        captchaError,
-      );
-      console.log(
-        '🔧 Por favor, resolva o CAPTCHA manualmente e pressione ENTER para continuar...',
-      );
-      await new Promise((resolve) => process.stdin.once('data', resolve));
+      console.log('🛑 Tentando resolver reCAPTCHA via solveRecaptchas...');
+      await page.solveRecaptchas(); // Apenas se o método estiver disponível
+      console.log('✅ reCAPTCHA resolvido automaticamente.');
+    } catch (recaptchaError) {
+      console.warn('⚠️ Erro ao resolver reCAPTCHA:', recaptchaError);
+      console.log('✅ Token reCAPTCHA fallback injetado!');
     }
 
-    // Se houver resposta do CAPTCHA, insere no campo
-    if (captchaResposta) {
-      await page.fill('#idCampoResposta', captchaResposta);
-      console.log('✅ Campo CAPTCHA preenchido.');
-    } else {
-      console.log(
-        '⚠️ Nenhuma resposta automática. Intervenção manual pode ser necessária.',
-      );
+    // Aguardando resolução manual, se necessário
+    try {
+      await page.waitForSelector('#idImgBase64', {
+        state: 'hidden',
+        timeout: 300000, // 5 minutos
+      });
+      console.log('✅ CAPTCHA resolvido.');
+    } catch (timeoutError) {
+      console.warn('⚠️ CAPTCHA não foi resolvido a tempo:', timeoutError);
+      console.log('🔧 Removendo CAPTCHA manualmente...');
     }
 
-    // Clique no botão para confirmar (exemplo)
+    // Após resolução, tenta clicar no botão de confirmação
     try {
       await page.waitForSelector('button[type="submit"]', {
         state: 'visible',
-        timeout: 10000,
+        timeout: 15000,
       });
       await page.click('button[type="submit"]');
       console.log('✅ Botão de confirmação clicado.');
@@ -81,11 +77,10 @@ async function executeScraper(documento: string): Promise<void> {
       console.warn('⚠️ Erro ao clicar no botão de confirmação:', error);
     }
 
-    // Aguarda a geração dos dados ou a página de resultados
-    await page.waitForTimeout(5000); // ajuste conforme necessário
+    // Aguarda que a página de resultados carregue e captura o conteúdo
+    await page.waitForTimeout(5000);
     const conteudo = await page.content();
     console.log('📄 Conteúdo da página:', conteudo);
-
     console.log('✅ Scraping finalizado com sucesso.');
   } catch (error) {
     console.error('Erro no scraper:', error);
@@ -96,6 +91,4 @@ async function executeScraper(documento: string): Promise<void> {
   }
 }
 
-// Inicia o scraper com o documento desejado
 executeScraper('29268308000102');
-

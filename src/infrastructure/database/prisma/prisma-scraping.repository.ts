@@ -17,7 +17,8 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    // Se ocorrer erro referente a [Symbol.asyncDispose], verifique se "skipLibCheck" está ativado no tsconfig.json.
+    // Inicializa o browser com as opções padrão definidas em DEFAULT_PLAYWRIGHT_OPTIONS.
+    // Caso apareça erro relacionado a [Symbol.asyncDispose], verifique se "skipLibCheck" está ativado no tsconfig.json.
     this.browser = await chromium.launch(DEFAULT_PLAYWRIGHT_OPTIONS);
     this.logger.log('Browser iniciado com sucesso.');
   }
@@ -51,7 +52,7 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
 
     let page: Page | null = null;
     try {
-      // Força a conversão para Page para contornar problemas de tipo
+      // Cria uma nova página. Caso haja incompatibilidade de tipos, forçamos a conversão para Page.
       page = (await this.browser.newPage()) as unknown as Page;
       this.logger.log(`Iniciando scraper para ${organ} com CNPJ ${cnpj}`);
       const certificatePath = await scraper.execute(page, cnpj, certificate);

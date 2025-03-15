@@ -341,6 +341,26 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       certidaoLink: '',
     },
   },
+  {
+    name: 'SEFAZ-AM',
+    url: 'https://sistemas.sefaz.am.gov.br/GAE/mnt/dividaAtiva/certidaoNegativa/emitirCertidaoNegativaNaoContPortal.do',
+    city: '',
+    state: 'AM',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'BPO',
+    robot: 'NÃO',
+    selectors: {
+      // Ajuste caso precise usar o "name" ou "id" do input
+      cnpjInput: '#nrDocumento', // ou 'input[name="nrDocumento"]'
+      checkBoxSelector: '#csCompleto', // se quiser marcar a CND completa
+      submitButton: 'button[type="submit"][name="method"][value="emitir"]',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      // Se precisar de mais seletores, adicione aqui
+    },
+  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {
