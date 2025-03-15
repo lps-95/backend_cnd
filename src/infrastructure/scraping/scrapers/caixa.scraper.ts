@@ -1,8 +1,8 @@
-import { solveCaptcha } from '@/infrastructure/scraping/solvers/captcha-2captcha-solver';
 import fs from 'fs-extra';
 import path from 'path';
 import type { Page } from 'playwright';
 import type { IScraper } from '../scraper.interface';
+import { solveCaptcha } from '../solvers/captcha-2captcha-solver';
 
 export class CaixaScraper implements IScraper {
   // URL injetada via construtor
@@ -10,11 +10,17 @@ export class CaixaScraper implements IScraper {
 
   async execute(page: Page, cnpj: string): Promise<string> {
     console.log(`🌎 Accessing Caixa site at: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
 
     console.log('✅ Page loaded! Filling in CNPJ...');
     const cnpjInputSelector = '#mainForm\\:txtInscricao1';
-    await page.waitForSelector(cnpjInputSelector, { state: 'visible', timeout: 20000 });
+    await page.waitForSelector(cnpjInputSelector, {
+      state: 'visible',
+      timeout: 20000,
+    });
     // Preenche o campo com o CNPJ
     await page.fill(cnpjInputSelector, cnpj);
 
@@ -22,7 +28,10 @@ export class CaixaScraper implements IScraper {
     const captchaSelector = '#captchaImg_N2';
     const captchaInputSelector = '#mainForm\\:txtCaptcha';
     try {
-      await page.waitForSelector(captchaSelector, { state: 'visible', timeout: 10000 });
+      await page.waitForSelector(captchaSelector, {
+        state: 'visible',
+        timeout: 10000,
+      });
       console.log('🛑 Captcha detected! Trying to solve...');
       const captchaPath = path.resolve(__dirname, '../../../temp/captcha.png');
       await fs.ensureDir(path.dirname(captchaPath));
@@ -39,7 +48,10 @@ export class CaixaScraper implements IScraper {
 
     console.log('🚀 Submitting form...');
     const submitButtonSelector = '#mainForm\\:btnConsultar';
-    await page.waitForSelector(submitButtonSelector, { state: 'visible', timeout: 5000 });
+    await page.waitForSelector(submitButtonSelector, {
+      state: 'visible',
+      timeout: 5000,
+    });
     await page.click(submitButtonSelector);
 
     // Aguarda um pouco para o botão de emissão de certidão aparecer
@@ -47,7 +59,10 @@ export class CaixaScraper implements IScraper {
 
     const certidaoButtonSelector = '[id^="btnEmitidaCertidao_"]';
     try {
-      await page.waitForSelector(certidaoButtonSelector, { state: 'visible', timeout: 30000 });
+      await page.waitForSelector(certidaoButtonSelector, {
+        state: 'visible',
+        timeout: 30000,
+      });
       console.log('✅ Certificate button found! Clicking...');
       await page.click(certidaoButtonSelector);
     } catch (error) {
@@ -62,7 +77,7 @@ export class CaixaScraper implements IScraper {
     await fs.ensureDir(screenshotDir);
     const screenshotPath = path.resolve(
       screenshotDir,
-      `${cnpj}_${Date.now()}_screenshot.png`
+      `${cnpj}_${Date.now()}_screenshot.png`,
     );
     await page.screenshot({ path: screenshotPath, fullPage: true });
     console.log('✅ Screenshot saved:', screenshotPath);

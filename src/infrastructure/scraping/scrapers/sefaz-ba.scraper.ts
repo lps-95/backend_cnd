@@ -10,11 +10,14 @@ export class SefazBaScraper implements IScraper {
 
   async execute(page: Page, documento: string): Promise<string> {
     console.log(`🌎 Acessando SEFAZ-BA: ${this.url}`);
-    await page.goto(this.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(this.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     await page.setViewportSize({ width: 1280, height: 720 });
     console.log('✅ Resolução da página ajustada.');
 
-    // Sanitizar CNPJ
+    // Sanitizar CNPJ: remove todos os caracteres não numéricos
     const cnpjSanitizado = documento.replace(/\D/g, '');
 
     // Seletores reais do site
@@ -22,10 +25,13 @@ export class SefazBaScraper implements IScraper {
     const submitButtonSelector = '#PHConteudo_btnImprimir';
 
     try {
-      await page.waitForSelector(cnpjInputSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(cnpjInputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(`✍️ Inserindo CNPJ: ${cnpjSanitizado}`);
 
-      // Limpa o campo
+      // Limpa o campo e aguarda um pouco
       await page.click(cnpjInputSelector, { clickCount: 3 });
       await page.keyboard.press('Backspace');
       await sleep(500);
@@ -36,15 +42,14 @@ export class SefazBaScraper implements IScraper {
       }
 
       // Verifica se o CNPJ foi digitado corretamente
-      const valorDigitado = await page.$eval(
-        cnpjInputSelector,
-        (el) => (el as HTMLInputElement).value.replace(/\D/g, '')
+      const valorDigitado = await page.$eval(cnpjInputSelector, (el) =>
+        (el as HTMLInputElement).value.replace(/\D/g, ''),
       );
       console.log(`🔍 CNPJ final inserido: ${valorDigitado}`);
 
       if (valorDigitado !== cnpjSanitizado) {
         throw new Error(
-          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`
+          `CNPJ digitado incorretamente. Esperado: ${cnpjSanitizado}, Recebido: ${valorDigitado}`,
         );
       }
     } catch (error) {
@@ -55,7 +60,10 @@ export class SefazBaScraper implements IScraper {
     // Clicar no botão "Imprimir"
     try {
       console.log('🔍 Clicando no botão "Imprimir" e aguardando nova aba...');
-      await page.waitForSelector(submitButtonSelector, { state: 'visible', timeout: 5000 });
+      await page.waitForSelector(submitButtonSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       await page.click(submitButtonSelector);
     } catch (error) {
       console.warn(`⚠️ Botão "Imprimir" não encontrado: ${error}`);
@@ -68,7 +76,9 @@ export class SefazBaScraper implements IScraper {
     let newTab: Page | undefined;
     for (let i = 0; i < 20; i++) {
       const pagesNow = context.pages();
-      newTab = pagesNow.find((p) => !pagesBefore.includes(p));
+      newTab = pagesNow.find((p) => !pagesBefore.includes(p)) as unknown as
+        | Page
+        | undefined;
       if (newTab) break;
       await sleep(500);
     }
@@ -87,13 +97,15 @@ export class SefazBaScraper implements IScraper {
     await fs.ensureDir(screenshotDir);
     const screenshotPath = path.resolve(
       screenshotDir,
-      `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_BA.png`
+      `${cnpjSanitizado}_${Date.now()}_Certidao_Sefaz_BA.png`,
     );
 
-    // Tirar screenshot da nova aba inteira
-    await newTab.screenshot({ path: screenshotPath, fullPage: true });
+    // Converte newTab para o tipo correto usando "as unknown as Page"
+    const newTabPage = newTab as unknown as Page;
+    await newTabPage.screenshot({ path: screenshotPath, fullPage: true });
     console.log(`✅ Screenshot salvo: ${screenshotPath}`);
 
     return screenshotPath;
   }
 }
+

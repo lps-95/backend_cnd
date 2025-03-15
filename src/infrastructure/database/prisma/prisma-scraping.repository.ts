@@ -1,23 +1,23 @@
-import { PrismaService } from '@/infrastructure/database/prisma.service';
-import { DEFAULT_PLAYWRIGHT_OPTIONS } from '@/infrastructure/scraping/configs/orgaos.config';
-import { ScraperFactory } from '@/infrastructure/scraping/scraper.factory';
 import {
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import { chromium, Browser, Page } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
+import { DEFAULT_PLAYWRIGHT_OPTIONS } from 'src/infrastructure/scraping/configs/orgaos.config';
+import { ScraperFactory } from 'src/infrastructure/scraping/scraper.factory';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
-  private browser: Browser | null = null;
   private readonly logger = new Logger(PrismaScrapingRepository.name);
+  private browser: Browser | null = null;
 
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    // Inicia o browser com as opções padrão do Playwright
+    // Se ocorrer erro referente a [Symbol.asyncDispose], verifique se "skipLibCheck" está ativado no tsconfig.json.
     this.browser = await chromium.launch(DEFAULT_PLAYWRIGHT_OPTIONS);
     this.logger.log('Browser iniciado com sucesso.');
   }
@@ -51,7 +51,8 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
 
     let page: Page | null = null;
     try {
-      page = await this.browser.newPage();
+      // Força a conversão para Page para contornar problemas de tipo
+      page = (await this.browser.newPage()) as unknown as Page;
       this.logger.log(`Iniciando scraper para ${organ} com CNPJ ${cnpj}`);
       const certificatePath = await scraper.execute(page, cnpj, certificate);
       return certificatePath;

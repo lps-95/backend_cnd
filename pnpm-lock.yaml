@@ -14,6 +14,9 @@ importers:
       '@casl/ability':
         specifier: ^6.7.3
         version: 6.7.3
+      '@extra/recaptcha':
+        specifier: 4.2.1-next.587
+        version: 4.2.1-next.587
       '@faker-js/faker':
         specifier: ^9.6.0
         version: 9.6.0
@@ -116,6 +119,9 @@ importers:
       playwright:
         specifier: 1.51.0
         version: 1.51.0
+      playwright-extra:
+        specifier: 4.3.6
+        version: 4.3.6(playwright-core@1.51.0)(playwright@1.51.0)
       puppeteer:
         specifier: 24.4.0
         version: 24.4.0(typescript@5.8.2)
@@ -124,7 +130,7 @@ importers:
         version: 3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))
       puppeteer-extra-plugin-stealth:
         specifier: 2.11.2
-        version: 2.11.2(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
+        version: 2.11.2(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
       redis:
         specifier: 4.7.0
         version: 4.7.0
@@ -745,6 +751,10 @@ packages:
   '@eslint/plugin-kit@0.2.7':
     resolution: {integrity: sha512-JubJ5B2pJ4k4yGxaNLdbjrnk9d/iDz6/q8wOilpIowd6PJPgaxCuHBnBszq7Ce2TyMrywm5r4PnKm6V3iiZF+g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@extra/recaptcha@4.2.1-next.587':
+    resolution: {integrity: sha512-X5nMy5feAa8CPWfbzVuqnNKULngdi7Jq9y6CT2mJ/+g7Q3Xl2JZ9xhxByGXDvqBEio/3yAyfqIbJ+o2zXkI6wA==}
+    engines: {node: '>=9.11.2'}
 
   '@faker-js/faker@9.6.0':
     resolution: {integrity: sha512-3vm4by+B5lvsFPSyep3ELWmZfE3kicDtmemVpuwl1yH7tqtnHdsA6hG8fbXedMVdkzgtvzWoRgjSB4Q+FHnZiw==}
@@ -1840,6 +1850,9 @@ packages:
   '@types/pug@2.0.10':
     resolution: {integrity: sha512-Sk/uYFOBAB7mb74XcpizmH0KOR2Pv3D2Hmrh1Dmy5BmK3MpdSa5kqZcg6EKBdklU0bFXX9gCfzvpnyUehrPIuA==}
 
+  '@types/puppeteer@5.4.3':
+    resolution: {integrity: sha512-3nE8YgR9DIsgttLW+eJf6mnXxq8Ge+27m5SU3knWmrlfl6+KOG0Bf9f7Ua7K+C4BnaTMAh3/UpySqdAYvrsvjg==}
+
   '@types/puppeteer@7.0.4':
     resolution: {integrity: sha512-ja78vquZc8y+GM2al07GZqWDKQskQXygCDiu0e3uO0DMRKqE0MjrFBFmTulfPYzLB6WnL7Kl2tFPy0WXSpPomg==}
     deprecated: This is a stub types definition. puppeteer provides its own type definitions, so you do not need this installed.
@@ -2140,6 +2153,10 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
+  agent-base@6.0.2:
+    resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
+    engines: {node: '>= 6.0.0'}
+
   agent-base@7.1.3:
     resolution: {integrity: sha512-jRR5wdylq8CkOe6hei19GGZnxM6rBGwFl3Bg0YItGDimvjGtAvdZk4Pu6Cl4u4Igsws4a1fd1Vq3ezrhn4KmFw==}
     engines: {node: '>= 14'}
@@ -2257,6 +2274,10 @@ packages:
 
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
+
+  automation-extra-plugin@4.2.1-next.587:
+    resolution: {integrity: sha512-1aW4DrRhd9WSkWvLrz2UXx65nDM0QtmAlH32wIMjUld+ouX2FjN3YySA2XeYzBC/yFf45keZryrmivPQDk2TiQ==}
+    engines: {node: '>=12'}
 
   axios@1.7.9:
     resolution: {integrity: sha512-LhLcE7Hbiryz8oMDdDptSrWowmB4Bl6RCt6sIJKpRB4XtVf0iEgewX3au/pJqm+Py1kCASkb/FFKjxQaLtxJvw==}
@@ -3507,6 +3528,10 @@ packages:
     resolution: {integrity: sha512-V5nVw1PAOgfI3Lmeaj2Exmeg7fenjhRUgz1lPSezy1CuhPYbgQtbQj4jZfEAEMlaL+vupsvhjqCyjzob0yxsmQ==}
     engines: {node: '>=10.19.0'}
 
+  https-proxy-agent@5.0.1:
+    resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
+    engines: {node: '>= 6'}
+
   https-proxy-agent@7.0.6:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
@@ -3638,6 +3663,10 @@ packages:
 
   is-plain-object@2.0.4:
     resolution: {integrity: sha512-h5PpgXkWitc38BBMYawTYMWJHFZJVnBquFE57xFpjB8pJFiF6gZ+bU+WyI/yqXiFR5mdLsgYNaPe8uao6Uv9Og==}
+    engines: {node: '>=0.10.0'}
+
+  is-plain-object@5.0.0:
+    resolution: {integrity: sha512-VRSzKkbMm5jMDoKLbltAkFQ5Qr7VDiTFGXxYFXXowVj387GeGNOCsOH6Msy00SGZ3Fp84b1Naa1psqgcCIEP5Q==}
     engines: {node: '>=0.10.0'}
 
   is-promise@2.2.2:
@@ -3862,6 +3891,9 @@ packages:
 
   jpeg-exif@1.1.4:
     resolution: {integrity: sha512-a+bKEcCjtuW5WTdgeXFzswSrdqi0jk4XlEtZlx5A94wCoBpFjfFTbo/Tra5SpNCl/YFZPvcV1dJc+TAYeg6ROQ==}
+
+  jpeg-js@0.4.4:
+    resolution: {integrity: sha512-WZzeDOEtTOBK4Mdsar0IqEU5sMr3vSV2RqkAIzUEV2BHnUfKGyswWFPFwK5EeDo93K3FohSHbLAjj0s1Wzd+dg==}
 
   js-beautify@1.15.4:
     resolution: {integrity: sha512-9/KXeZUKKJwqCXUdBxFJ3vPh467OCckSBmYDwSK/EtV090K+iMJ7zx2S3HLVDIWFQdqMIsZWbnaGiba18aWhaA==}
@@ -4666,6 +4698,23 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  playwright-core@1.8.0:
+    resolution: {integrity: sha512-3FDiIMabIkamEOPqdjHrPA1puIElx3iYIaln1k5G8ZyGRubmPE9AijHyTXYqkavgteUp+Kb8QOeE13nlnQ++Fg==}
+    engines: {node: '>=10.17.0'}
+    hasBin: true
+
+  playwright-extra@4.3.6:
+    resolution: {integrity: sha512-q2rVtcE8V8K3vPVF1zny4pvwZveHLH8KBuVU2MoE3Jw4OKVoBWsHI9CH9zPydovHHOCDxjGN2Vg+2m644q3ijA==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      playwright: '*'
+      playwright-core: '*'
+    peerDependenciesMeta:
+      playwright:
+        optional: true
+      playwright-core:
+        optional: true
+
   playwright@1.51.0:
     resolution: {integrity: sha512-442pTfGM0xxfCYxuBa/Pu6B2OqxqqaYq39JS8QDMGThUvIOCd6s0ANDog3uwA0cHavVlnTQzGCN7Id2YekDSXA==}
     engines: {node: '>=18'}
@@ -4677,6 +4726,10 @@ packages:
 
   png-js@1.0.0:
     resolution: {integrity: sha512-k+YsbhpA9e+EFfKjTCH3VW6aoKlyNYI6NYdTfDL4CIvFnvsuO84ttonmZE7rc+v23SLTH8XX+5w/Ak9v0xGY4g==}
+
+  pngjs@5.0.0:
+    resolution: {integrity: sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==}
+    engines: {node: '>=10.13.0'}
 
   postcss@8.5.3:
     resolution: {integrity: sha512-dle9A3yYxlBSrt8Fu+IpjGT8SY8hN0mlaA6GY8t0P5PjIOZemULz/E2Bnm/2dcUOena75OTNkHI76uZBNUUq3A==}
@@ -4726,6 +4779,9 @@ packages:
   prompts@2.4.2:
     resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
     engines: {node: '>= 6'}
+
+  proper-lockfile@4.1.2:
+    resolution: {integrity: sha512-TjNPblN4BwAWMXU8s9AEz4JmQxnD1NNL7bNOY/AKUzyamc379FWASUhc/K1pL2noVb+XmZKLL68cjzLsiOAMaA==}
 
   proto-list@1.2.4:
     resolution: {integrity: sha512-vtK/94akxsTMhe0/cbfpR+syPuszcuwhqVjJq26CuNDgFGj682oRBXOP5MJpv2r7JtE8MsiepGIqvvOTBwn2vA==}
@@ -4981,6 +5037,10 @@ packages:
 
   restructure@3.0.2:
     resolution: {integrity: sha512-gSfoiOEA0VPE6Tukkrr7I0RBdE0s7H1eFCDBk05l1KIQT1UIKNc5JZy6jdyW6eYH3aR3g5b3PuL77rq0hvwtAw==}
+
+  retry@0.12.0:
+    resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
+    engines: {node: '>= 4'}
 
   reusify@1.1.0:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
@@ -5801,6 +5861,18 @@ packages:
     resolution: {integrity: sha512-7KxauUdBmSdWnmpaGFg+ppNjKF8uNLry8LyzjauQDOVONfFLNKrKvQOxZ/VuTIcS/gge/YNahf5RIIQWTSarlg==}
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
 
+  ws@7.5.10:
+    resolution: {integrity: sha512-+dbF1tHwZpXcbOJdVOkzLDxZP1ailvSxM6ZweXTegylPny803bFhA+vqBYw4s31NSAk4S2Qz+AKXK9a4wkdjcQ==}
+    engines: {node: '>=8.3.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: ^5.0.2
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   ws@8.18.1:
     resolution: {integrity: sha512-RKW2aJZMXeMxVpnZ6bck+RswznaxmzdULiBr6KY7XkTnW8uvt0iT9H5DkHUChXrc+uurzwa0rVI16n/Xzjdz1w==}
     engines: {node: '>=10.0.0'}
@@ -6304,6 +6376,15 @@ snapshots:
     dependencies:
       '@eslint/core': 0.12.0
       levn: 0.4.1
+
+  '@extra/recaptcha@4.2.1-next.587':
+    dependencies:
+      automation-extra-plugin: 4.2.1-next.587
+      debug: 4.4.0
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
 
   '@faker-js/faker@9.6.0': {}
 
@@ -7444,6 +7525,10 @@ snapshots:
   '@types/pug@2.0.10':
     optional: true
 
+  '@types/puppeteer@5.4.3':
+    dependencies:
+      '@types/node': 22.13.10
+
   '@types/puppeteer@7.0.4(typescript@5.8.2)':
     dependencies:
       puppeteer: 24.4.0(typescript@5.8.2)
@@ -7886,6 +7971,12 @@ snapshots:
 
   acorn@8.14.1: {}
 
+  agent-base@6.0.2:
+    dependencies:
+      debug: 4.4.0
+    transitivePeerDependencies:
+      - supports-color
+
   agent-base@7.1.3: {}
 
   ajv-formats@2.1.1(ajv@8.17.1):
@@ -7980,6 +8071,19 @@ snapshots:
   async@3.2.6: {}
 
   asynckit@0.4.0: {}
+
+  automation-extra-plugin@4.2.1-next.587:
+    dependencies:
+      '@types/debug': 4.1.12
+      '@types/puppeteer': 5.4.3
+      debug: 4.4.0
+      deepmerge: 4.3.1
+      is-plain-object: 5.0.0
+      playwright-core: 1.8.0
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
 
   axios@1.7.9:
     dependencies:
@@ -9445,6 +9549,13 @@ snapshots:
       quick-lru: 5.1.1
       resolve-alpn: 1.2.1
 
+  https-proxy-agent@5.0.1:
+    dependencies:
+      agent-base: 6.0.2
+      debug: 4.4.0
+    transitivePeerDependencies:
+      - supports-color
+
   https-proxy-agent@7.0.6:
     dependencies:
       agent-base: 7.1.3
@@ -9579,6 +9690,8 @@ snapshots:
   is-plain-object@2.0.4:
     dependencies:
       isobject: 3.0.1
+
+  is-plain-object@5.0.0: {}
 
   is-promise@2.2.2:
     optional: true
@@ -9998,6 +10111,8 @@ snapshots:
       - ts-node
 
   jpeg-exif@1.1.4: {}
+
+  jpeg-js@0.4.4: {}
 
   js-beautify@1.15.4:
     dependencies:
@@ -11021,6 +11136,34 @@ snapshots:
 
   playwright-core@1.51.0: {}
 
+  playwright-core@1.8.0:
+    dependencies:
+      commander: 6.2.1
+      debug: 4.4.0
+      extract-zip: 2.0.1
+      https-proxy-agent: 5.0.1
+      jpeg-js: 0.4.4
+      mime: 2.6.0
+      pngjs: 5.0.0
+      progress: 2.0.3
+      proper-lockfile: 4.1.2
+      proxy-from-env: 1.1.0
+      rimraf: 3.0.2
+      ws: 7.5.10
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0):
+    dependencies:
+      debug: 4.4.0
+    optionalDependencies:
+      playwright: 1.51.0
+      playwright-core: 1.51.0
+    transitivePeerDependencies:
+      - supports-color
+
   playwright@1.51.0:
     dependencies:
       playwright-core: 1.51.0
@@ -11030,6 +11173,8 @@ snapshots:
   pluralize@8.0.0: {}
 
   png-js@1.0.0: {}
+
+  pngjs@5.0.0: {}
 
   postcss@8.5.3:
     dependencies:
@@ -11089,6 +11234,12 @@ snapshots:
     dependencies:
       kleur: 3.0.3
       sisteransi: 1.0.5
+
+  proper-lockfile@4.1.2:
+    dependencies:
+      graceful-fs: 4.2.11
+      retry: 0.12.0
+      signal-exit: 3.0.7
 
   proto-list@1.2.4:
     optional: true
@@ -11216,44 +11367,48 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  puppeteer-extra-plugin-stealth@2.11.2(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
+  puppeteer-extra-plugin-stealth@2.11.2(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
     dependencies:
       debug: 4.4.0
-      puppeteer-extra-plugin: 3.2.3(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
-      puppeteer-extra-plugin-user-preferences: 2.4.1(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
+      puppeteer-extra-plugin: 3.2.3(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
+      puppeteer-extra-plugin-user-preferences: 2.4.1(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
     optionalDependencies:
+      playwright-extra: 4.3.6(playwright-core@1.51.0)(playwright@1.51.0)
       puppeteer-extra: 3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))
     transitivePeerDependencies:
       - supports-color
 
-  puppeteer-extra-plugin-user-data-dir@2.4.1(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
+  puppeteer-extra-plugin-user-data-dir@2.4.1(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
     dependencies:
       debug: 4.4.0
       fs-extra: 10.1.0
-      puppeteer-extra-plugin: 3.2.3(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
+      puppeteer-extra-plugin: 3.2.3(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
       rimraf: 3.0.2
     optionalDependencies:
+      playwright-extra: 4.3.6(playwright-core@1.51.0)(playwright@1.51.0)
       puppeteer-extra: 3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))
     transitivePeerDependencies:
       - supports-color
 
-  puppeteer-extra-plugin-user-preferences@2.4.1(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
+  puppeteer-extra-plugin-user-preferences@2.4.1(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
     dependencies:
       debug: 4.4.0
       deepmerge: 4.3.1
-      puppeteer-extra-plugin: 3.2.3(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
-      puppeteer-extra-plugin-user-data-dir: 2.4.1(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
+      puppeteer-extra-plugin: 3.2.3(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
+      puppeteer-extra-plugin-user-data-dir: 2.4.1(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2)))
     optionalDependencies:
+      playwright-extra: 4.3.6(playwright-core@1.51.0)(playwright@1.51.0)
       puppeteer-extra: 3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))
     transitivePeerDependencies:
       - supports-color
 
-  puppeteer-extra-plugin@3.2.3(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
+  puppeteer-extra-plugin@3.2.3(playwright-extra@4.3.6(playwright-core@1.51.0)(playwright@1.51.0))(puppeteer-extra@3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))):
     dependencies:
       '@types/debug': 4.1.12
       debug: 4.4.0
       merge-deep: 3.0.3
     optionalDependencies:
+      playwright-extra: 4.3.6(playwright-core@1.51.0)(playwright@1.51.0)
       puppeteer-extra: 3.3.6(@types/puppeteer@7.0.4(typescript@5.8.2))(puppeteer-core@24.4.0)(puppeteer@24.4.0(typescript@5.8.2))
     transitivePeerDependencies:
       - supports-color
@@ -11404,6 +11559,8 @@ snapshots:
 
   restructure@3.0.2: {}
 
+  retry@0.12.0: {}
+
   reusify@1.1.0: {}
 
   rimraf@3.0.2:
@@ -11503,7 +11660,7 @@ snapshots:
 
   send@1.1.0:
     dependencies:
-      debug: 4.3.6
+      debug: 4.4.0
       destroy: 1.2.0
       encodeurl: 2.0.0
       escape-html: 1.0.3
@@ -12317,6 +12474,8 @@ snapshots:
     dependencies:
       imurmurhash: 0.1.4
       signal-exit: 3.0.7
+
+  ws@7.5.10: {}
 
   ws@8.18.1: {}
 

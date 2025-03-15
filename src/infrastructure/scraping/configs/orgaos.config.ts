@@ -295,6 +295,52 @@ export const SCRAPER_CONFIGS: ScraperConfig[] = [
       certidaoLink: '',
     },
   },
+  {
+    name: 'TRIBUNAL REGIONAL DO TRABALHO DA 9ª REGIÃO - PR',
+    url: 'https://pje.trt9.jus.br/certidoes/trabalhista/emissao',
+    city: 'Curitiba',
+    state: 'PR',
+    certificate: 'Certidão de Ações Trabalhistas',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      // Por exemplo:
+      // radioCnpj: '#mat-radio-6',  // "Raiz do CNPJ"
+      // radioCpf: '#mat-radio-7',   // "CPF"
+      // radioNome: '#mat-radio-8',  // "Nome completo"
+      // inputDocumento: '#mat-input-2',
+      // recaptchaSelector: '#g-recaptcha-response-1',
+      // emitirButton: 'button.mat-raised-button.mat-primary',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      certidaoLink: '',
+    },
+  },
+  {
+    name: 'TRIBUNAL SUPERIOR DO TRABALHO',
+    url: 'https://cndt-certidao.tst.jus.br/inicio.faces',
+    city: '',
+    state: '',
+    certificate: 'Certidão Negativa de Débitos Trabalhistas',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      // Por exemplo:
+      // radioCnpj: '#mat-radio-6',  // "Raiz do CNPJ"
+      // radioCpf: '#mat-radio-7',   // "CPF"
+      // radioNome: '#mat-radio-8',  // "Nome completo"
+      // inputDocumento: '#mat-input-2',
+      // recaptchaSelector: '#g-recaptcha-response-1',
+      // emitirButton: 'button.mat-raised-button.mat-primary',
+      tableRows: '',
+      certificateNumber: '',
+      issuedDate: '',
+      validUntil: '',
+      certidaoLink: '',
+    },
+  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {

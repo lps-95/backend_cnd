@@ -14,6 +14,6 @@ import { Module } from '@nestjs/common';
     },
   ],
   controllers: [ScrapingController],
-  exports: [ScrapingService],
+  exports: [ScrapingService, 'SCRAPING_REPOSITORY'],
 })
 export class ScrapingModule {}
