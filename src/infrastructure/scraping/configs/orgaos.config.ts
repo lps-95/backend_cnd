@@ -477,7 +477,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     url: 'https://efisco.sefaz.pe.gov.br/sfi_trb_gpf/PREmitirCertidaoNegativaNarrativaDebitoFiscal',
     city: '',
     state: 'PE',
-    certificate: 'Certidão Negativa De Débito - Estadual',
+    certificate: 'Certificado de Regularidade',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {

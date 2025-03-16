@@ -12,6 +12,7 @@ import {
   Param,
   Post,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { Response } from 'express';
@@ -26,15 +27,25 @@ export class ScrapingController {
   @UseGuards(JwtAuthGuard)
   @Post('cnd')
   async getCnd(
-    @CurrentUser() user: IUser,
+    @CurrentUser() user: IUser, // Usuário autenticado já contém o CNPJ
     @Body('organ') organ: string,
     @Body('certificate') certificate: string,
   ) {
+    // Obtendo o CNPJ diretamente do usuário autenticado
+    const cnpj = user.employees[0]?.company?.cnpj;
+
+    if (!cnpj) {
+      throw new UnauthorizedException('CNPJ não encontrado para o usuário.');
+    }
+
+    console.log('📩 Enviando CNPJ para ScrapingService:', cnpj);
+
     try {
       const { certificateUrl } = await this.scrapingService.getCndByUser(
         user.id,
         organ,
         certificate,
+        cnpj, // Enviando apenas o CNPJ
       );
 
       return {
@@ -43,14 +54,10 @@ export class ScrapingController {
         certificateUrl,
       };
     } catch (error) {
-      console.error(
-        `❌ [Erro no Scraping] ${error instanceof Error ? error.message : JSON.stringify(error)}`,
-      );
+      console.error(`❌ [Erro no Scraping]`, error);
 
       throw new HttpException(
-        error instanceof Error
-          ? error.message
-          : 'Erro ao processar a consulta da CND.',
+        error instanceof Error ? error.message : 'Erro desconhecido',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
@@ -90,7 +97,9 @@ export class ScrapingController {
       res.send(screenshotBuffer);
     } catch (error) {
       console.error(
-        `❌ [Erro ao buscar screenshot] ${error instanceof Error ? error.message : JSON.stringify(error)}`,
+        `❌ [Erro ao buscar screenshot] ${
+          error instanceof Error ? error.message : JSON.stringify(error)
+        }`,
       );
 
       throw new HttpException(

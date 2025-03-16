@@ -25,10 +25,12 @@ export class ScrapingService {
     userId: string,
     organ: string,
     certificate: string,
+    cnpj: string, // Recebendo o CNPJ já extraído
   ): Promise<{ certificateUrl: string }> {
     console.log(
       `🔍 Iniciando scraping para usuário ${userId} no órgão ${organ}`,
     );
+    console.log('📩 CNPJ recebido no ScrapingService:', cnpj);
 
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -69,19 +71,20 @@ export class ScrapingService {
         userId,
         organ,
         certificate,
+        cnpj, // Enviando apenas o CNPJ limpo
       );
 
       // Captura a screenshot da certidão
       const screenshotBuffer = await this.captureScreenshot(certificateUrl);
 
-      // Atualiza a consulta no banco, armazenando a screenshot como BLOB
+      // Atualiza a consulta no banco
       await this.prisma.cndConsultation.update({
         where: { id: consultation.id },
         data: {
           status: ConsultationStatus.COMPLETED,
           result_url: certificateUrl,
           completed_at: new Date(),
-          screenshot: screenshotBuffer, // 🟢 Salvando a imagem no banco (Bytes)
+          screenshot: screenshotBuffer,
         },
       });
 

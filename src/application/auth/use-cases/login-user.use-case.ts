@@ -51,6 +51,7 @@ export class LoginUserUseCase {
       email: user.email,
       employees: user.employees,
     };
+    console.log('🛠 Payload antes da geração do token:', payload);
     const accessToken = this.jwtService.sign(payload, { expiresIn: '1h' });
     const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
 
