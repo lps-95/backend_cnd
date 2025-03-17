@@ -2,7 +2,7 @@ import { Page } from 'playwright';
 import type { ScraperConfig } from '../configs/orgaos.config';
 import type { IScraper } from '../interfaces/scraper.interface';
 
-export class SefazPrScraper implements IScraper {
+export class SefazRnScraper implements IScraper {
   constructor(private readonly config: ScraperConfig) {}
 
   async execute(page: Page, document: string): Promise<string> {

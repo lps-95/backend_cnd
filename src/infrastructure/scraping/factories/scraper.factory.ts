@@ -24,19 +24,24 @@ import { SefazPaEstadualScraper } from '../scrapers/sefaz-pa-estadual.scraper';
 import { SefazPbEstadualScraper } from '../scrapers/sefaz-pb-estadual.scraper';
 import { SefazPeEstadualScraper } from '../scrapers/sefaz-pe-estadual.scraper';
 import { SefazPeRegularidadeScraper } from '../scrapers/sefaz-pe-regularidades.scraper';
-import { SefazPrDividaAtivaScraper } from '../scrapers/sefaz-pr-divida-ativa.scraper';
 import { SefazPiEstadualScraper } from '../scrapers/sefaz-pi-estadual.scraper';
-import { SefazPrScraper } from '../scrapers/sefaz-pr-scraper';
+import { SefazPrDividaAtivaScraper } from '../scrapers/sefaz-pr-divida-ativa.scraper';
 import { SefazRjScraper } from '../scrapers/sefaz-rj.scraper';
+import { SefazRnScraper } from '../scrapers/sefaz-rn-scraper';
 import { TcePrScraper } from '../scrapers/tce-pr.scraper';
 import { TCUInidoneosScraper } from '../scrapers/tcu-inidoneo.scraper';
 import { TcuContas } from '../scrapers/tcu.scraper';
 
+import { JwtService } from '@nestjs/jwt';
+import { SefazPrEstadualScraper } from '../scrapers/sefaz-pr-estadual.scraper';
 import { Trt9TrabalhistaScraper } from '../scrapers/trt9-trabalhista.scraper';
 import { TstScraper } from '../scrapers/tst.scraper';
 
 // Mapeamento correto dos scrapers
-const SCRAPER_MAP: Record<string, new (config: ScraperConfig) => IScraper> = {
+const SCRAPER_MAP: Record<
+  string,
+  new (config: ScraperConfig, jwtService?: JwtService) => IScraper
+> = {
   'CAIXA ECONÔMICA FEDERAL': CaixaScraper,
   'CONTROLADORIA GERAL DA UNIÃO': ControladoriaScraper,
   'FOMENTO PARANÁ': FomentoParanaScraper,
@@ -61,7 +66,8 @@ const SCRAPER_MAP: Record<string, new (config: ScraperConfig) => IScraper> = {
   'SEFAZ-PE - REGULARIDADES': SefazPeRegularidadeScraper,
   'SEFAZ-PI - ESTADUAL': SefazPiEstadualScraper,
   'SEFAZ-PR - DÍVIDA ATIVA': SefazPrDividaAtivaScraper,
-  'SEFAZ-PR': SefazPrScraper,
+  'SEFAZ-PR - CERTIDÃO NEGATIVA - ESTADUAL': SefazPrEstadualScraper,
+  'SEFAZ-PR': SefazRnScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - INIDONEO': TCUInidoneosScraper,
@@ -71,6 +77,7 @@ const SCRAPER_MAP: Record<string, new (config: ScraperConfig) => IScraper> = {
 };
 
 export class ScraperFactory {
+  constructor(private readonly jwtService: JwtService) {}
   static getScraper(organ: string): IScraper {
     const normalizedOrgan = organ.toUpperCase().trim();
 

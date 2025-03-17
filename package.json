@@ -110,7 +110,7 @@
     "start": "nest start",
     "start:debug": "nest start --debug --watch",
     "start:dev": "nest start --watch",
-    "seed:organs": "ts-node -r tsconfig-paths/register prisma/seedOrgans.ts",
+    "seed:organs": "ts-node -r tsconfig-paths/register ./src/seedOrgans.ts",
     "start:prod": "node dist/main",
     "test": "jest",
     "test:cov": "jest --coverage",

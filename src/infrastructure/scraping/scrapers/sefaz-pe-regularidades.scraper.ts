@@ -71,9 +71,10 @@ export class SefazPeRegularidadeScraper implements IScraper {
     console.log(`🏛️ Órgão: ${organ.name} (ID: ${organ.id})`);
 
     // Acessa o site da SEFAZ-PE
-    await page.goto(
-      'https://efisco.sefaz.pe.gov.br/sfi_trb_gcc/PREmitirCertidaoRegularidadeFiscal',
-    );
+    await page.goto(this.config.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
     console.log('🌎 Site carregado.');
 
     // Lida com diálogos caso apareçam
