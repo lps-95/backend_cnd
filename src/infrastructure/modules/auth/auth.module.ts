@@ -9,7 +9,6 @@ import { env } from '@/config/env';
 
 import { PoliciesGuard } from '@/infrastructure/auth/guards/policies.guard';
 import { InfraModule } from '@/infrastructure/database/infra.modules';
-import { CaslModule } from '@/tests/factories/casl/casl-ability.module';
 
 import { UsersModule } from '@/infrastructure/modules/users/user.module';
 
@@ -20,9 +19,11 @@ import { AuthController } from '@/interfaces/http/auth/auth.controller';
 
 import { RefreshTokenUseCase } from '@/application/auth/use-cases/refresh-token.use-case';
 import { JwtAuthGuard } from '@/infrastructure/auth/guards/jwt-guard.auth';
+import { PrismaCompanyRepository } from '@/infrastructure/database/prisma/prisma-company.repository';
 import { PrismaRefreshTokenRepository } from '@/infrastructure/database/prisma/prisma-refresh-token.repository';
 import { LocalStrategy } from '../../auth/strategies/local.strategy';
 import { AuthService } from '../../services/auth.service';
+import { CaslModule } from '../casl/casl.module';
 
 @Global()
 @Module({
@@ -39,11 +40,20 @@ import { AuthService } from '../../services/auth.service';
   providers: [
     {
       provide: APP_GUARD,
+      useClass: JwtAuthGuard, // Executa primeiro
+    },
+    {
+      provide: APP_GUARD,
       useClass: PoliciesGuard,
+    },
+    // Removido o provider explícito para Reflector
+    {
+      provide: 'COMPANY_REPOSITORY',
+      useClass: PrismaCompanyRepository,
     },
     {
       provide: 'REFRESH_TOKEN_REPOSITORY',
-      useClass: PrismaRefreshTokenRepository, // ou outro repositório que você tenha implementado
+      useClass: PrismaRefreshTokenRepository,
     },
     AuthService,
     JwtAuthGuard,
@@ -51,7 +61,6 @@ import { AuthService } from '../../services/auth.service';
     LoginUserUseCase,
     TokenService,
     LogoutUserUseCase,
-    RefreshTokenUseCase,
     RefreshTokenUseCase,
     RefreshTokenService,
     TokenBlacklistService,
@@ -63,7 +72,6 @@ import { AuthService } from '../../services/auth.service';
     LocalStrategy,
     JwtModule,
     LoginUserUseCase,
-    RefreshTokenUseCase,
     RefreshTokenUseCase,
     LogoutUserUseCase,
     RefreshTokenService,

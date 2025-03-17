@@ -1,44 +1,29 @@
 import { User } from '@/domain/entities/user.entity';
-import { CreateUserDTO } from '@/domain/interfaces/user.interface';
-import { faker } from '@faker-js/faker';
-import { hash } from 'bcryptjs';
+import * as bcrypt from 'bcryptjs';
 
 export class UserFactory {
-  /**
-   * Cria um usuário com dados padrão (sem hash de senha).
-   */
-  static createUser(): User {
-    return User.create({
-      id: faker.string.uuid(),
-      name: 'John Doe',
-      email: 'john.doe@example.com',
-      passwordHash: 'password123', // Exemplo; em produção, esse valor deve ser gerado pelo PasswordService
-      avatarUrl: 'https://example.com/avatar.jpg',
+  static async createUserWithHash({
+    email,
+    password,
+  }: {
+    email: string;
+    password: string;
+  }): Promise<User> {
+    const passwordHash = await bcrypt.hash(password, 10);
+    return {
+      id: 'user-id-mock',
+      email,
+      passwordHash,
+      name: 'Usuário Mock',
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
-    });
-  }
-
-  /**
-   * Cria um usuário, gerando o hash da senha.
-   * @param data Dados parciais para customizar o usuário.
-   */
-  static async createUserWithHash(
-    data?: Partial<CreateUserDTO>,
-  ): Promise<User> {
-    const plainPassword = data?.password ?? 'password123';
-    const hashedPassword = await hash(plainPassword, 10);
-
-    return User.create({
-      id: faker.string.uuid(),
-      name: data?.name ?? faker.person.fullName(),
-      email: data?.email ?? faker.internet.email(),
-      passwordHash: hashedPassword,
-      avatarUrl: data?.avatarUrl ?? null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
-    });
+      employees: [
+        {
+          companyId: 'mock-company-id',
+          role: 'ADMIN', // 🔥 Adicionando um papel válido
+        },
+      ],
+    } as User;
   }
 }

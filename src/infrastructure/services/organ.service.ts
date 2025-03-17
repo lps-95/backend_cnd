@@ -1,4 +1,3 @@
-// src/infrastructure/services/organ.service.ts
 import {
   CndConsultation,
   ConsultationStatus,
@@ -7,7 +6,7 @@ import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import axios from 'axios';
 import PDFKit from 'pdfkit';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
+import puppeteer, { Browser, Page } from 'puppeteer';
 import { RedisService } from './redis.service';
 
 @Injectable()
@@ -17,25 +16,41 @@ export class OrganService {
     private readonly redisService: RedisService,
   ) {}
 
-  async search(filter: { name?: string }): Promise<any> {
-    const cacheKey = `organs:${filter.name || 'all'}`;
+  async getOrgansByFilters(filter: {
+    name?: string;
+    state?: string;
+    city?: string;
+  }) {
+    const cacheKey = `organs:${JSON.stringify(filter)}`;
     const cached = await this.redisService.get(cacheKey);
+
     if (cached) {
       return JSON.parse(cached);
     }
-    const result = await this.prisma.organ.findMany({
+
+    const organs = await this.prisma.organ.findMany({
       where: {
-        name: {
-          contains: filter.name,
-          mode: 'insensitive',
-        },
+        ...(filter.name && {
+          name: { contains: filter.name, mode: 'insensitive' },
+        }),
+        ...(filter.state && {
+          state: { contains: filter.state, mode: 'insensitive' },
+        }),
+        ...(filter.city && {
+          city: { contains: filter.city, mode: 'insensitive' },
+        }),
       },
     });
-    // Armazena em cache por 60 segundos (convertendo o resultado para string)
-    await this.redisService.set(cacheKey, JSON.stringify(result));
-    return result;
+
+    // Cache por 60 segundos para otimizar desempenho
+    await this.redisService.set(cacheKey, JSON.stringify(organs));
+
+    return organs;
   }
 
+  /**
+   * Processa a consulta de CND buscando `company_id` do banco antes de continuar
+   */
   async processCndConsultation(
     organId: string,
     cnpj: string,
@@ -43,14 +58,28 @@ export class OrganService {
     const organ = await this.prisma.organ.findUnique({
       where: { id: organId },
     });
-    if (!organ) {
-      throw new InternalServerErrorException('Órgão não encontrado.');
-    }
+    if (!organ) throw new InternalServerErrorException('Órgão não encontrado.');
+
+    // 🔎 Busca o `company_id` baseado no CNPJ da empresa
+    const company = await this.prisma.company.findUnique({
+      where: { cnpj },
+      select: { id: true },
+    });
+
+    if (!company)
+      throw new InternalServerErrorException(
+        'Empresa não encontrada para o CNPJ fornecido.',
+      );
 
     if (organ.integrationType === 'SCRAPING') {
-      return this.scrapeAndGeneratePdf(organ.url ?? '', cnpj);
+      return this.scrapeAndGeneratePdf(
+        organ.url ?? '',
+        cnpj,
+        company.id,
+        organId,
+      );
     } else if (organ.integrationType === 'API') {
-      return this.callApi(organ.url ?? '', cnpj);
+      return this.callApi(organ.url ?? '', cnpj, company.id, organId);
     } else {
       throw new InternalServerErrorException(
         'Tipo de integração desconhecido.',
@@ -58,18 +87,23 @@ export class OrganService {
     }
   }
 
+  /**
+   * Realiza scraping e gera o PDF
+   */
   async scrapeAndGeneratePdf(
     organUrl: string,
     cnpj: string,
+    companyId: string,
+    organId: string,
   ): Promise<CndConsultation> {
     let browser: Browser | null = null;
     let page: Page | null = null;
+
     try {
       browser = await puppeteer.launch({ headless: true });
       page = await browser.newPage();
       await page.goto(organUrl, { waitUntil: 'domcontentloaded' });
 
-      // Ajuste os seletores conforme a estrutura real da página do órgão
       const status: string = await page.$eval('span.status-certidao', (el) =>
         (el.textContent || '').trim(),
       );
@@ -78,19 +112,19 @@ export class OrganService {
         (el) => (el as HTMLAnchorElement).href,
       );
 
-      if (!status || !documentLink) {
+      if (!status || !documentLink)
         throw new InternalServerErrorException(
           'Dados necessários não encontrados.',
         );
-      }
 
       const pdfBuffer = await this.generatePdf(status, documentLink, cnpj);
+
       return await this.createCndConsultation(
         status,
         documentLink,
         pdfBuffer,
-        organUrl,
-        cnpj,
+        companyId,
+        organId,
       );
     } catch (error: any) {
       throw new InternalServerErrorException(
@@ -98,36 +132,41 @@ export class OrganService {
         error.message,
       );
     } finally {
-      if (browser) {
-        await browser.close();
-      }
+      if (browser) await browser.close();
     }
   }
 
-  async callApi(organUrl: string, cnpj: string): Promise<CndConsultation> {
+  /**
+   * Chama a API do órgão para obter a certidão
+   */
+  async callApi(
+    organUrl: string,
+    cnpj: string,
+    companyId: string,
+    organId: string,
+  ): Promise<CndConsultation> {
     try {
       const response = await axios.get<{
         status: string;
         documentLink: string;
       }>(`${organUrl}?cnpj=${cnpj}`);
-      if (response.status !== 200) {
+      if (response.status !== 200)
         throw new InternalServerErrorException(
-          `Erro na API com código de status: ${response.status}`,
+          `Erro na API: ${response.status}`,
         );
-      }
+
       const { status, documentLink } = response.data;
-      if (!status || !documentLink) {
-        throw new InternalServerErrorException(
-          'Dados necessários não encontrados.',
-        );
-      }
+      if (!status || !documentLink)
+        throw new InternalServerErrorException('Dados da API não encontrados.');
+
       const pdfBuffer = await this.generatePdf(status, documentLink, cnpj);
+
       return await this.createCndConsultation(
         status,
         documentLink,
         pdfBuffer,
-        organUrl,
-        cnpj,
+        companyId,
+        organId,
       );
     } catch (error: any) {
       throw new InternalServerErrorException(
@@ -137,6 +176,9 @@ export class OrganService {
     }
   }
 
+  /**
+   * Gera um PDF com os dados da certidão
+   */
   private async generatePdf(
     status: string,
     documentLink: string,
@@ -157,18 +199,20 @@ export class OrganService {
     return Buffer.concat(buffers);
   }
 
+  /**
+   * Salva a consulta no banco de dados
+   */
   private async createCndConsultation(
     status: string,
     documentLink: string,
     pdfBuffer: Buffer,
-    organUrl: string,
-    cnpj: string,
+    companyId: string,
+    organId: string,
   ): Promise<CndConsultation> {
-    // Substitua os PLACEHOLDER pelos valores reais obtidos via JWT ou outro fluxo de autenticação.
     const consultation = await this.prisma.cndConsultation.create({
       data: {
-        company_id: 'PLACEHOLDER_COMPANY_ID',
-        organ_id: 'PLACEHOLDER_ORGAN_ID',
+        company_id: companyId,
+        organ_id: organId,
         status: status as ConsultationStatus,
         result_url: documentLink,
         requested_at: new Date(),
@@ -176,6 +220,7 @@ export class OrganService {
         pdf: pdfBuffer,
       },
     });
+
     return {
       id: consultation.id,
       companyId: consultation.company_id,

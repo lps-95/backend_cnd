@@ -34,7 +34,7 @@ export class Company {
     id: string;
     name: string;
     fantasyName: string;
-    cnpj: CNPJ | string; // Aceitar tanto um objeto CNPJ quanto uma string
+    cnpj: CNPJ | string;
     address: string;
     createdAt: Date;
     updatedAt: Date;
@@ -44,7 +44,7 @@ export class Company {
       id: data.id,
       name: data.name,
       fantasyName: data.fantasyName,
-      cnpj: typeof data.cnpj === 'string' ? CNPJ.create(data.cnpj) : data.cnpj, // Corrigido
+      cnpj: typeof data.cnpj === 'string' ? CNPJ.create(data.cnpj) : data.cnpj,
       address: data.address,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
@@ -66,5 +66,19 @@ export class Company {
       fantasyName: newFantasyName,
       updatedAt: new Date(),
     });
+  }
+
+  // Método para retornar todos os dados da Company como um objeto plain
+  toJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      fantasyName: this.fantasyName,
+      cnpj: this.cnpj.toString(), // ou, se tiver uma propriedade "value", use ela
+      address: this.address,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt,
+      deletedAt: this.deletedAt,
+    };
   }
 }

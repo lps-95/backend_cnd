@@ -28,11 +28,16 @@ export class AddEmployeeUseCase {
       `Usuário autenticado (${currentUserId}) com papel: ${currentUserRole}`,
     );
     // Cria a ability usando o papel real do usuário autenticado
-    const ability = this.caslAbilityFactory.createForUser({
-      id: currentUserId,
+    const ability = this.caslAbilityFactory.createForUser(
+      [
+        {
+          id: currentUserId,
+          companyId,
+          role: currentUserRole,
+        },
+      ],
       companyId,
-      role: currentUserRole,
-    });
+    );
     console.log('Regras da ability:', ability.rules);
     // Se o usuário atual não tem permissão para gerenciar empregados, lança exceção
     if (!ability.can('manage', 'Employee')) {

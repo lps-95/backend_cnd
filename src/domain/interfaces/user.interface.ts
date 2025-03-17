@@ -1,4 +1,4 @@
-import type { Employee, UserRole } from '@prisma/client';
+import type { UserRole } from '@prisma/client';
 import type { IEmployee } from './employee.interface';
 
 export interface CreateUserDTO {
@@ -24,5 +24,18 @@ export interface IUser {
 export interface JwtPayload {
   email: string;
   sub: string;
-  employees?: { companyId: string; role: UserRole }[]; // 🔥 Adicionamos `employees`
+  employees?: {
+    companyId: string;
+    role: UserRole;
+    company?: {
+      id: string;
+      name: string;
+      fantasyName: string;
+      cnpj: string;
+      address: string;
+      createdAt: Date;
+      updatedAt: Date;
+      deletedAt?: Date | null;
+    };
+  }[];
 }

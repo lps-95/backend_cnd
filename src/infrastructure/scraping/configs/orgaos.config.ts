@@ -510,7 +510,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
   },
   {
     name: Orgao.SEFAZ_PI_ESTADUAL,
-    url: 'URL_DA_SEFAZ_PI_ESTADUAL',
+    url: 'https://webas.sefaz.pi.gov.br/sefazautoatendimento/',
     city: '',
     state: 'PI',
     certificate: 'Certidão Negativa De Débito - Estadual',
@@ -527,10 +527,10 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
-    name: Orgao.SEFAZ_PI_DIVIDA_ATIVA,
-    url: 'URL_DA_SEFAZ_PI_DÍVIDA_ATIVA',
-    city: '',
-    state: 'PI',
+    name: Orgao.SEFAZ_PR_DIVIDA_ATIVA,
+    url: 'http://www.cdw.fazenda.pr.gov.br/cdw/emissao/certidaoAutomatica',
+    city: 'CURITIBA',
+    state: 'PR',
     certificate: 'Certidão Negativa de Débitos em Dívida Ativa',
     type: 'ROBÔ',
     robot: 'NÃO',
@@ -547,7 +547,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
   {
     name: Orgao.SEFAZ_PR,
     url: 'URL_DA_SEFAZ_PR',
-    city: '',
+    city: 'CURITIBA',
     state: 'PR',
     certificate: 'Certidão Negativa de Débito - Cadin',
     type: 'MANUAL',

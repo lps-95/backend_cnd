@@ -1,4 +1,3 @@
-// src/domain/value-objects/cnpj.vo.ts
 export class CNPJ {
   public readonly value: string;
 
@@ -39,5 +38,9 @@ export class CNPJ {
     );
     const secondCheck = sum2 % 11 < 2 ? 0 : 11 - (sum2 % 11);
     return secondCheck === digits[1];
+  }
+
+  toString(): string {
+    return this.value;
   }
 }

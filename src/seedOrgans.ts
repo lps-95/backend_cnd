@@ -1,4 +1,5 @@
 // prisma/seedOrgans.ts
+
 import { SCRAPER_CONFIGS } from '@/infrastructure/scraping/configs/orgaos.config';
 import { PrismaClient } from '@prisma/client';
 
@@ -36,7 +37,7 @@ async function main() {
         certificate: certificateStr,
         robot: parseRobot(config.robot),
         type: config.type,
-        integrationType: 'SCRAPING', 
+        integrationType: 'SCRAPING',
       },
     });
     console.log(`Upsert do órgão "${config.name}" concluído.`, result);

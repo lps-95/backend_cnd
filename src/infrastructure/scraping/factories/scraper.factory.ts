@@ -24,7 +24,7 @@ import { SefazPaEstadualScraper } from '../scrapers/sefaz-pa-estadual.scraper';
 import { SefazPbEstadualScraper } from '../scrapers/sefaz-pb-estadual.scraper';
 import { SefazPeEstadualScraper } from '../scrapers/sefaz-pe-estadual.scraper';
 import { SefazPeRegularidadeScraper } from '../scrapers/sefaz-pe-regularidades.scraper';
-import { SefazPiDividaAtivaScraper } from '../scrapers/sefaz-pi-divida-ativa.scraper';
+import { SefazPrDividaAtivaScraper } from '../scrapers/sefaz-pr-divida-ativa.scraper';
 import { SefazPiEstadualScraper } from '../scrapers/sefaz-pi-estadual.scraper';
 import { SefazPrScraper } from '../scrapers/sefaz-pr-scraper';
 import { SefazRjScraper } from '../scrapers/sefaz-rj.scraper';
@@ -60,7 +60,7 @@ const SCRAPER_MAP: Record<string, new (config: ScraperConfig) => IScraper> = {
   'SEFAZ-PE - ESTADUAL': SefazPeEstadualScraper,
   'SEFAZ-PE - REGULARIDADES': SefazPeRegularidadeScraper,
   'SEFAZ-PI - ESTADUAL': SefazPiEstadualScraper,
-  'SEFAZ-PI - DÍVIDA ATIVA': SefazPiDividaAtivaScraper,
+  'SEFAZ-PR - DÍVIDA ATIVA': SefazPrDividaAtivaScraper,
   'SEFAZ-PR': SefazPrScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,
