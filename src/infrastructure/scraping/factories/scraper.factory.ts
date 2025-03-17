@@ -34,6 +34,7 @@ import { TcuContas } from '../scrapers/tcu.scraper';
 
 import { JwtService } from '@nestjs/jwt';
 import { SefazPrEstadualScraper } from '../scrapers/sefaz-pr-estadual.scraper';
+import { SefinRoScraper } from '../scrapers/sefaz-ro-scraper';
 import { Trt9TrabalhistaScraper } from '../scrapers/trt9-trabalhista.scraper';
 import { TstScraper } from '../scrapers/tst.scraper';
 
@@ -68,6 +69,7 @@ const SCRAPER_MAP: Record<
   'SEFAZ-PR - DÍVIDA ATIVA': SefazPrDividaAtivaScraper,
   'SEFAZ-PR - CERTIDÃO NEGATIVA - ESTADUAL': SefazPrEstadualScraper,
   'SEFAZ-RN - CERTIDÃO NEGATIVA - ESTADUAL': SefazRnScraper,
+  'SEFAZ-RO - CERTIDÃO NEGATIVA - ESTADUAL': SefinRoScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - INIDONEO': TCUInidoneosScraper,
@@ -77,7 +79,6 @@ const SCRAPER_MAP: Record<
 };
 
 export class ScraperFactory {
-  constructor(private readonly jwtService: JwtService) {}
   static getScraper(organ: string): IScraper {
     const normalizedOrgan = organ.toUpperCase().trim();
 

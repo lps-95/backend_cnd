@@ -583,6 +583,26 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
+    name: Orgao.SEFAZ_RO_ESTADUAL,
+    url: 'https://portalcontribuinte.sefin.ro.gov.br/Publico/certidaoNegativa.jsp',
+    city: '',
+    state: 'RN',
+    certificate: 'Certidão Negativa de Débito',
+    type: 'MANUAL',
+    robot: 'NÃO',
+    selectors: {
+      // Neste caso, provavelmente o fluxo exige intervenção manual,
+      // então os seletores podem ser definidos para auxiliar na extração ou exibição.
+      cnpjInput: '#cnpj',
+      submitButton: '#btnConsultar',
+      tableRows: '#resultado tbody tr',
+      certificateNumber: 'td:nth-child(1)',
+      issuedDate: 'td:nth-child(2)',
+      validUntil: 'td:nth-child(3)',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
     name: Orgao.JUSTICA_FEDERAL_RJ,
     url: 'https://certidoes.trf2.jus.br/certidoes/#/principal/solicitar', // URL exemplo
     city: 'Rio de Janeiro',
