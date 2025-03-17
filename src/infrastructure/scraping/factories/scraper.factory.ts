@@ -37,6 +37,8 @@ import { SefazPrEstadualScraper } from '../scrapers/sefaz-pr-estadual.scraper';
 import { SefinRoScraper } from '../scrapers/sefaz-ro-scraper';
 import { Trt9TrabalhistaScraper } from '../scrapers/trt9-trabalhista.scraper';
 import { TstScraper } from '../scrapers/tst.scraper';
+import { SefazRrScraper } from '../scrapers/sefaz-rr.scraper';
+
 
 // Mapeamento correto dos scrapers
 const SCRAPER_MAP: Record<
@@ -70,6 +72,9 @@ const SCRAPER_MAP: Record<
   'SEFAZ-PR - CERTIDÃO NEGATIVA - ESTADUAL': SefazPrEstadualScraper,
   'SEFAZ-RN - CERTIDÃO NEGATIVA - ESTADUAL': SefazRnScraper,
   'SEFAZ-RO - CERTIDÃO NEGATIVA - ESTADUAL': SefinRoScraper,
+  'SEFAZ-RR - CERTIDÃO NEGATIVA - ESTADUAL': SefazRrScraper,
+  // 'SEFAZ-RO - CERTIDÃO NEGATIVA - ESTADUAL': SefinRoScraper,
+  // 'SEFAZ-RO - CERTIDÃO NEGATIVA - ESTADUAL': SefinRoScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - INIDONEO': TCUInidoneosScraper,

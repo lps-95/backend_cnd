@@ -674,6 +674,73 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       certidaoLink: '',
     },
   },
+  {
+    name: Orgao.SEFAZ_RR_ESTADUAL,
+    url: 'https://portalweb.sefaz.rr.gov.br/cnd/servlet/wp_siate_emitircndcentralservicopublica', // URL de exemplo
+    city: '',
+    state: 'RR',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpjInput',
+      submitButton: '#btnEmitir',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: 'input[name="captcha"]',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  // {
+  //   name: Orgao.SEFAZ_RS,
+  //   url: 'https://www.sefaz.rs.gov.br/sat/CertidaoSitFiscalSolic.aspx', // URL de exemplo
+  //   city: '',
+  //   state: 'RS',
+  //   certificate: [
+  //     'Certidão Negativa De Débito - Estadual',
+  //     'Certidão Positiva com Efeito de Negativa',
+  //   ],
+  //   type: 'ROBÔ',
+  //   robot: 'SIM',
+  //   selectors: {
+  //     cnpjInput: '#cnpjField',
+  //     submitButton: '#btnSubmit',
+  //     captcha: 'img[src^="data:image/png;base64,"]',
+  //     captchaInput: '#captchaText',
+  //     certidaoLink: 'a[href*="certidao"]',
+  //   },
+  // },
+  // {
+  //   name: Orgao.SEFAZ_SC,
+  //   url: 'https://www.sefaz.sc.gov.br/certidao', // URL de exemplo
+  //   city: '',
+  //   state: 'SC',
+  //   certificate: 'Certidão Negativa De Débito - Estadual',
+  //   type: 'ROBÔ',
+  //   robot: 'NÃO',
+  //   selectors: {
+  //     cnpjInput: '#cnpjInput',
+  //     submitButton: '#emitirCertidao',
+  //     captcha: 'img[src^="data:image/png;base64,"]',
+  //     captchaInput: '#captcha',
+  //     certidaoLink: 'a[href*="certidao"]',
+  //   },
+  // },
+  // {
+  //   name: Orgao.SEFAZ_SE,
+  //   url: 'https://www.sefaz.se.gov.br/SitePages/emissao_certidao_negativa.aspx', // URL de exemplo
+  //   city: '',
+  //   state: 'SE',
+  //   certificate: 'Certidão Negativa De Débito - Estadual',
+  //   type: 'ROBÔ',
+  //   robot: 'NÃO',
+  //   selectors: {
+  //     cnpjInput: '#cnpjInput',
+  //     submitButton: '#btnEmitir',
+  //     captcha: 'img[src^="data:image/png;base64,"]',
+  //     captchaInput: 'input[name="captcha"]',
+  //     certidaoLink: 'a[href*="certidao"]',
+  //   },
+  // },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {

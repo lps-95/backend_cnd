@@ -119,6 +119,9 @@ importers:
       passport-local:
         specifier: ^1.0.0
         version: 1.0.0
+      pdf-poppler:
+        specifier: 0.2.1
+        version: 0.2.1
       pdfkit:
         specifier: 0.16.0
         version: 0.16.0
@@ -4677,6 +4680,9 @@ packages:
 
   pause@0.0.1:
     resolution: {integrity: sha512-KG8UEiEVkR3wGEb4m5yZkVCzigAD+cVEJck2CzYZO37ZGJfctvVptVO192MwrtPhzONn6go8ylnOdMhKqi4nfg==}
+
+  pdf-poppler@0.2.1:
+    resolution: {integrity: sha512-ilrm02mfsha1pR1wmiVKNRIkjvSo70gorg3DIPOzCl6pFU5S39z+gTHLiwIKn808H4YVYVnm6JstUhGNfiGKXg==}
 
   pdfkit@0.16.0:
     resolution: {integrity: sha512-oXMxkIqXH4uTAtohWdYA41i/f6i2ReB78uhgizN8H4hJEpgR3/Xjy3iu2InNAuwCIabN3PVs8P1D6G4+W2NH0A==}
@@ -11142,6 +11148,8 @@ snapshots:
   pathval@2.0.0: {}
 
   pause@0.0.1: {}
+
+  pdf-poppler@0.2.1: {}
 
   pdfkit@0.16.0:
     dependencies:
