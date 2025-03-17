@@ -57,11 +57,21 @@ export class ScrapingService {
     if (!organData) throw new NotFoundException('Órgão não encontrado.');
 
     // Cria um registro de consulta antes do scraping
-    const consultation = await this.prisma.cndConsultation.create({
-      data: {
-        company_id: company.id,
-        organ_id: organData.id,
-        status: ConsultationStatus.IN_PROGRESS,
+    const consultation = await this.prisma.cndConsultation.upsert({
+      where: {
+        company_id_organ_id: {
+          company_id: company.id, // 🟢 Ajuste aqui
+          organ_id: organData.id, // 🟢 Ajuste aqui
+        },
+      },
+      update: {
+        updated_at: new Date(), // 🟢 Renomeado conforme padrão do banco
+        status: 'PENDING',
+      },
+      create: {
+        company_id: company.id, // 🟢 Ajuste aqui
+        organ_id: organData.id, // 🟢 Ajuste aqui
+        status: 'PENDING',
       },
     });
 

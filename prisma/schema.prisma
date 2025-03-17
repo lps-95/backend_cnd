@@ -101,6 +101,7 @@ model CndConsultation {
   result_url   String?
   requested_at DateTime           @default(now())
   completed_at DateTime?
+  updated_at   DateTime           @default(now()) @updatedAt
   pdf          Bytes?
   screenshot   Bytes?
   company      Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)

@@ -40,6 +40,7 @@ import { TstScraper } from '../scrapers/tst.scraper';
 import { SefazRrScraper } from '../scrapers/sefaz-rr.scraper';
 import { SefazRsScraper } from '../scrapers/sefaz-rs-estadual.scraper';
 import { SefazSeScraper } from '../scrapers/sefaz-se-scraper';
+import { SefazSpScraper } from '../scrapers/sefaz-sp.scraper';
 
 
 // Mapeamento correto dos scrapers
@@ -77,6 +78,7 @@ const SCRAPER_MAP: Record<
   'SEFAZ-RR - CERTIDÃO NEGATIVA - ESTADUAL': SefazRrScraper,
   'SEFAZ-RS - CERTIDÃO NEGATIVA - ESTADUAL': SefazRsScraper,
   'SEFAZ-SE - CERTIDÃO NEGATIVA - ESTADUAL': SefazSeScraper,
+  'SEFAZ-SP - CERTIDÃO NEGATIVA - ESTADUAL': SefazSpScraper,
   // 'SEFAZ-RO - CERTIDÃO NEGATIVA - ESTADUAL': SefinRoScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,

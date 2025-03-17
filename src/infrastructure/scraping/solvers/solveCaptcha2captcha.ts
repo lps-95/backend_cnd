@@ -1,60 +1,64 @@
+import { env } from '@/config/env';
 import axios from 'axios';
+import FormData from 'form-data';
 
 /**
- * Exemplo de função para resolver captcha via 2Captcha,
- * recebendo um Buffer (imagem) e retornando a string do Captcha.
+ * Envia a imagem do CAPTCHA para o 2Captcha e retorna a solução.
+ * @param imageBuffer Buffer da imagem do CAPTCHA.
+ * @returns Texto do CAPTCHA resolvido.
  */
-export async function solveCaptcha2Captcha(imageBuffer: Buffer): Promise<string> {
-  // 1) Converter buffer em base64
-  const base64Data = imageBuffer.toString('base64');
-
-  // 2) Enviar para o 2Captcha
-  //    Certifique-se de que `TWO_CAPTCHA_API_KEY` está definido em seu .env
-  const apiKey = process.env.TWO_CAPTCHA_API_KEY;
+export async function solveCaptchaImageWith2Captcha(
+  imageBuffer: Buffer,
+): Promise<string> {
+  const apiKey = env.TWO_CAPTCHA_API_KEY;
   if (!apiKey) {
-    throw new Error('Chave TWO_CAPTCHA_API_KEY não configurada nas variáveis de ambiente.');
+    throw new Error('Chave TWO_CAPTCHA_API_KEY não configurada.');
   }
 
-  const formData = new URLSearchParams();
+  console.log('📤 Enviando CAPTCHA para 2Captcha...');
+
+  // Criando FormData para envio como corpo da requisição
+  const formData = new FormData();
   formData.append('key', apiKey);
-  formData.append('method', 'base64');
-  formData.append('body', base64Data);
-  formData.append('json', '1'); // para receber resposta em JSON
+  formData.append('method', 'base64'); // Enviamos a imagem como Base64
+  formData.append('body', imageBuffer.toString('base64'));
+  formData.append('json', '1'); // Resposta em JSON
+  formData.append('regsense', '1'); // Sensível a maiúsculas/minúsculas
+  formData.append('numeric', '0'); // Permite letras e números
+  formData.append('min_len', '5');
+  formData.append('max_len', '5');
 
-  // Endpoint de envio
-  const uploadUrl = 'http://2captcha.com/in.php';
+  // Enviando a requisição para o 2Captcha
+  const response = await axios.post('http://2captcha.com/in.php', formData, {
+    headers: formData.getHeaders(),
+    maxContentLength: Infinity,
+    maxBodyLength: Infinity,
+  });
 
-  const uploadResponse = await axios.post(uploadUrl, formData);
-  if (uploadResponse.data.status !== 1) {
-    throw new Error(`Erro ao enviar Captcha: ${uploadResponse.data.request}`);
+  if (response.data.status !== 1) {
+    throw new Error(
+      `❌ Erro ao enviar CAPTCHA para 2Captcha: ${response.data.request}`,
+    );
   }
 
-  const captchaId = uploadResponse.data.request;
-  console.log(`✅ Captcha enviado. ID: ${captchaId}`);
+  const captchaId = response.data.request;
+  console.log(`✅ Tarefa criada no 2Captcha. ID: ${captchaId}`);
 
-  // 3) “Polling” para verificar se foi resolvido
-  const resultUrl = `http://2captcha.com/res.php?key=${apiKey}&action=get&id=${captchaId}&json=1`;
+  let solvedCaptcha = '';
+  for (let i = 0; i < 20; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 5000)); // Espera 5 segundos
 
-  let captchaSolution = '';
-  for (let attempt = 0; attempt < 20; attempt++) {
-    // Espera 5 segundos entre as tentativas
-    await new Promise((res) => setTimeout(res, 5000));
+    const resultResponse = await axios.get('http://2captcha.com/res.php', {
+      params: { key: apiKey, action: 'get', id: captchaId, json: 1 },
+    });
 
-    const resCheck = await axios.get(resultUrl);
-    if (resCheck.data.status === 1) {
-      captchaSolution = resCheck.data.request;
-      break;
-    } else if (resCheck.data.request !== 'CAPCHA_NOT_READY') {
-      // Se não for "CAPCHA_NOT_READY", é um erro real
-      throw new Error(`Erro na resolução do Captcha: ${resCheck.data.request}`);
+    if (resultResponse.data.status === 1) {
+      solvedCaptcha = resultResponse.data.request;
+      console.log(`✅ CAPTCHA resolvido: "${solvedCaptcha}"`);
+      return solvedCaptcha.trim();
     }
-    console.log(`🔎 Aguardando resolução do Captcha... Tentativa ${attempt + 1}`);
   }
 
-  if (!captchaSolution) {
-    throw new Error('Timeout ao aguardar resolução do Captcha.');
-  }
-
-  console.log(`✅ Captcha resolvido: ${captchaSolution}`);
-  return captchaSolution;
+  throw new Error('⏳ Timeout: Não foi possível resolver o CAPTCHA a tempo.');
 }
+

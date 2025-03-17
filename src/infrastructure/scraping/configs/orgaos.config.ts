@@ -692,7 +692,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
   },
   {
     name: Orgao.SEFAZ_RS_ESTADUAL,
-    url: 'https://www.sefaz.rs.gov.br/sat/CertidaoSitFiscalSolic.aspx', 
+    url: 'https://www.sefaz.rs.gov.br/sat/CertidaoSitFiscalSolic.aspx',
     city: '',
     state: 'RS',
     certificate: [
@@ -709,22 +709,22 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       certidaoLink: 'a[href*="certidao"]',
     },
   },
-  // {
-  //   name: Orgao.SEFAZ_SC,
-  //   url: 'https://www.sefaz.sc.gov.br/certidao', // URL de exemplo
-  //   city: '',
-  //   state: 'SC',
-  //   certificate: 'Certidão Negativa De Débito - Estadual',
-  //   type: 'ROBÔ',
-  //   robot: 'NÃO',
-  //   selectors: {
-  //     cnpjInput: '#cnpjInput',
-  //     submitButton: '#emitirCertidao',
-  //     captcha: 'img[src^="data:image/png;base64,"]',
-  //     captchaInput: '#captcha',
-  //     certidaoLink: 'a[href*="certidao"]',
-  //   },
-  // },
+  {
+    name: Orgao.SEFAZ_SP_ESTADUAL,
+    url: 'https://www.cadesp.fazenda.sp.gov.br/(S(2sppwg02rn4cx4wls3zgtpgr))/Pages/Cadastro/Consultas/ConsultaPublica/ConsultaPublica.aspx', // URL de exemplo
+    city: 'São Paulo',
+    state: 'SP',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpjInput',
+      submitButton: '#emitirCertidao',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: '#captcha',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
   {
     name: Orgao.SEFAZ_SE_ESTADUAL,
     url: 'https://www.sefaz.se.gov.br/SitePages/emissao_certidao_negativa.aspx', // URL de exemplo
