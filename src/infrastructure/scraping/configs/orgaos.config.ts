@@ -690,25 +690,25 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       certidaoLink: 'a[href*="certidao"]',
     },
   },
-  // {
-  //   name: Orgao.SEFAZ_RS,
-  //   url: 'https://www.sefaz.rs.gov.br/sat/CertidaoSitFiscalSolic.aspx', // URL de exemplo
-  //   city: '',
-  //   state: 'RS',
-  //   certificate: [
-  //     'Certidão Negativa De Débito - Estadual',
-  //     'Certidão Positiva com Efeito de Negativa',
-  //   ],
-  //   type: 'ROBÔ',
-  //   robot: 'SIM',
-  //   selectors: {
-  //     cnpjInput: '#cnpjField',
-  //     submitButton: '#btnSubmit',
-  //     captcha: 'img[src^="data:image/png;base64,"]',
-  //     captchaInput: '#captchaText',
-  //     certidaoLink: 'a[href*="certidao"]',
-  //   },
-  // },
+  {
+    name: Orgao.SEFAZ_RS_ESTADUAL,
+    url: 'https://www.sefaz.rs.gov.br/sat/CertidaoSitFiscalSolic.aspx', 
+    city: '',
+    state: 'RS',
+    certificate: [
+      'Certidão Negativa De Débito - Estadual',
+      'Certidão Positiva com Efeito de Negativa',
+    ],
+    type: 'ROBÔ',
+    robot: 'SIM',
+    selectors: {
+      cnpjInput: '#cnpjField',
+      submitButton: '#btnSubmit',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: '#captchaText',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
   // {
   //   name: Orgao.SEFAZ_SC,
   //   url: 'https://www.sefaz.sc.gov.br/certidao', // URL de exemplo
