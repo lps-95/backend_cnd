@@ -3,13 +3,13 @@ import { AddEmployeePermissionException } from '@/application/employee/exception
 import { UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { CaslAbilityFactory } from '@/infrastructure/casl/casl-ability.factory';
-import { Inject, Injectable } from '@nestjs/common';
+import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AddEmployeeUseCase {
   constructor(
-    @Inject('EMPLOYEE_REPOSITORY')
-    private readonly employeeRepository: IEmployeeRepository,
+    private readonly employeeRepository: PrismaEmployeeRepository,
     private readonly caslAbilityFactory: CaslAbilityFactory,
   ) {}
 

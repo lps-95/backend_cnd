@@ -1,6 +1,6 @@
 // src/infrastructure/database/prisma/prisma-employee.repository.ts
 
-import { Employee, type UserRole } from '@/domain/entities/employee.entity';
+import { Employee, UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, Logger } from '@nestjs/common';

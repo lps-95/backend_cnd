@@ -1,12 +1,13 @@
 import { UserRole } from '@/domain/entities/employee.entity';
-import type { User } from '@/domain/entities/user.entity';
+import { User } from '@/domain/entities/user.entity';
 import { CaslAbilityFactory } from '@/infrastructure/casl/casl-ability.factory';
 import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
 import {
   CanActivate,
   ExecutionContext,
-  Inject,
   Injectable,
+  ForbiddenException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
@@ -16,7 +17,6 @@ import { Action } from '../permissions';
 export class PoliciesGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    @Inject('CASL_ABILITY_FACTORY')
     private readonly caslAbilityFactory: CaslAbilityFactory,
     private readonly employeeRepository: PrismaEmployeeRepository,
   ) {}
@@ -37,32 +37,51 @@ export class PoliciesGuard implements CanActivate {
     const user = request.user as User;
     console.log('🚀 PoliciesGuard - Usuário recebido:', user);
 
-    // Se o usuário não está autenticado, bloqueia o acesso
-    if (!user) return false;
+    // Se o usuário não estiver autenticado, bloqueia o acesso
+    if (!user) {
+      throw new UnauthorizedException('Usuário não autenticado.');
+    }
 
-    // Tenta obter o companyId dos parâmetros, ou então usa o primeiro employee do usuário
+    // Obtém `companyId` dos parâmetros ou do primeiro vínculo do usuário
     const companyId =
       request.params.companyId ||
-      (user.employees && user.employees.length > 0
-        ? user.employees[0].companyId
-        : undefined);
+      (user.employees?.length ? user.employees[0].companyId : undefined);
+
+    if (!companyId) {
+      throw new ForbiddenException(
+        '🚫 Você não tem permissão para acessar esta empresa.',
+      );
+    }
+
     console.log('🚀 PoliciesGuard - CompanyId obtido:', companyId);
 
     // Busca funcionários do usuário no banco de dados
     const employees = await this.employeeRepository.findByUserId(user.id);
     console.log('🚀 PoliciesGuard - Employees retornados:', employees);
 
+    if (!employees.length) {
+      throw new ForbiddenException(
+        '🚫 Você não está associado a nenhuma empresa.',
+      );
+    }
+
     const ability = this.caslAbilityFactory.createForUser(
       employees.map((employee) => ({
         ...employee,
         updatedAt: new Date(),
       })),
-      companyId || '',
+      companyId,
     );
     console.log('🚀 PoliciesGuard - Abilities geradas:', ability.rules);
 
-    return requiredRoles.some((role) =>
+    const hasPermission = requiredRoles.some((role) =>
       ability.can(Action.Manage, role as any),
     );
+
+    if (!hasPermission) {
+      throw new ForbiddenException('🚫 Você não tem permissão para esta ação.');
+    }
+
+    return true;
   }
 }

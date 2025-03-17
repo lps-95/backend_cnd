@@ -1,30 +1,46 @@
+
+import { CndProcessingException } from '@/config/cnd-processing.exception';
 import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
-import { Processor } from '@nestjs/bullmq';
-import { Injectable, Logger } from '@nestjs/common';
+import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { Job } from 'bullmq';
 
 @Processor('cnd-consultation')
 @Injectable()
-export class CndConsultationProcessor {
+export class CndConsultationProcessor extends WorkerHost {
   private readonly logger = new Logger(CndConsultationProcessor.name);
 
   constructor(
+    @Inject(forwardRef(() => CndConsultationService))
     private readonly cndConsultationService: CndConsultationService,
-  ) {}
+  ) {
+    super();
+  }
 
-  // Remova o decorator @Process() e deixe apenas o método:
-  async handleJob(job: Job<any>): Promise<void> {
+  async process(job: Job<{ companyId: string; organId: string }>) {
     try {
       const { companyId, organId } = job.data;
       this.logger.log(
-        `Processando consulta para company ${companyId} e organ ${organId}`,
+        `📌 Processando consulta para companyId: ${companyId}, organId: ${organId}`,
       );
-      // Chama o service para processar a consulta
-      await this.cndConsultationService.enqueueConsultation(companyId, organId);
-    } catch (error) {
-      this.logger.error('Erro no processamento da consulta:', error);
-      throw error;
+
+      // Processa a consulta chamando o serviço
+      await this.cndConsultationService.processCndConsultation(
+        companyId,
+        organId,
+      );
+
+      this.logger.log('✅ Consulta processada com sucesso!');
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Erro no processamento da consulta: ${error.message}`,
+      );
+
+      // Dispara uma exceção personalizada
+      throw new CndProcessingException(
+        `Erro ao processar a consulta para ${job.data.companyId}`,
+        error,
+      );
     }
   }
 }
-

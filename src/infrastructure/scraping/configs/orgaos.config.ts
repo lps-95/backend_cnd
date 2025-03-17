@@ -725,22 +725,22 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
   //     certidaoLink: 'a[href*="certidao"]',
   //   },
   // },
-  // {
-  //   name: Orgao.SEFAZ_SE,
-  //   url: 'https://www.sefaz.se.gov.br/SitePages/emissao_certidao_negativa.aspx', // URL de exemplo
-  //   city: '',
-  //   state: 'SE',
-  //   certificate: 'Certidão Negativa De Débito - Estadual',
-  //   type: 'ROBÔ',
-  //   robot: 'NÃO',
-  //   selectors: {
-  //     cnpjInput: '#cnpjInput',
-  //     submitButton: '#btnEmitir',
-  //     captcha: 'img[src^="data:image/png;base64,"]',
-  //     captchaInput: 'input[name="captcha"]',
-  //     certidaoLink: 'a[href*="certidao"]',
-  //   },
-  // },
+  {
+    name: Orgao.SEFAZ_SE_ESTADUAL,
+    url: 'https://www.sefaz.se.gov.br/SitePages/emissao_certidao_negativa.aspx', // URL de exemplo
+    city: '',
+    state: 'SE',
+    certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpjInput',
+      submitButton: '#btnEmitir',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: 'input[name="captcha"]',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {

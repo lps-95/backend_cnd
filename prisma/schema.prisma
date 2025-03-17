@@ -106,6 +106,7 @@ model CndConsultation {
   company      Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
   organ        Organ?             @relation(fields: [organ_id], references: [id])
 
+  @@unique([company_id, organ_id])
   @@map("cnd_consultations")
 }
 

@@ -1,106 +1,65 @@
-import { CndConsultation } from '@/domain/entities/cnd-consultation.entity';
-import { ICndConsultationRepository } from '@/domain/repositories/cnd-consultation.repository';
 import { InjectQueue } from '@nestjs/bullmq';
-import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import type { Queue } from 'bullmq';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
+import { Queue } from 'bullmq';
+
+const prisma = new PrismaClient();
 
 @Injectable()
 export class CndConsultationService {
-  private readonly logger = new Logger(CndConsultationService.name);
+  constructor(@InjectQueue('cnd-consultation') private readonly queue: Queue) {} // ✅ Correção
 
-  constructor(
-    @InjectQueue('cnd-consultation') private readonly consultationQueue: Queue,
-    @Inject('CND_CONSULTATION_REPOSITORY')
-    private readonly cndConsultationRepository: ICndConsultationRepository,
-  ) {}
+  // 🔍 Recupera o PDF do banco de dados
+  async getPdfFromDatabase(consultationId: string): Promise<Buffer> {
+    const consulta = await prisma.cndConsultation.findUnique({
+      where: { id: consultationId },
+    });
 
-  /**
-   * Enfileira uma nova consulta de CND e cria o registro correspondente no banco.
-   */
-  async enqueueConsultation(
-    companyId: string,
-    organId: string,
-  ): Promise<CndConsultation> {
-    try {
-      // Define o status inicial como PENDING
-      const status = 'PENDING';
-      const resultUrl: string | null = null;
-      const requestedAt = new Date();
-      const completedAt: Date | null = null;
-      const id = `cnd-${Math.random().toString(36).substring(2)}`;
-
-      // Aqui o PDF ainda não foi gerado – ele será atualizado após o processamento
-      const pdfBuffer = Buffer.from('');
-
-      const consultation = new CndConsultation(
-        id,
-        companyId,
-        organId,
-        status,
-        resultUrl,
-        requestedAt,
-        completedAt,
-        pdfBuffer,
-      );
-
-      // Enfileira a tarefa para processamento assíncrono
-      // (A implementação do processador da fila deve atualizar o registro com o PDF gerado)
-      await this.consultationQueue.add('process-consultation', {
-        consultationId: id,
-        companyId,
-        organId,
-      });
-
-      // Cria o registro no banco
-      return await this.cndConsultationRepository.create(consultation);
-    } catch (error) {
-      this.logger.error('Erro ao enfileirar consulta de CND:', error);
-      throw new Error('Erro ao enfileirar consulta de CND.');
+    if (!consulta || !consulta.pdf) {
+      throw new NotFoundException('PDF não encontrado para esta consulta.');
     }
+
+    return Buffer.from(consulta.pdf);
   }
 
-  /**
-   * Retorna o histórico de consultas de CND de forma paginada.
-   */
-  async getConsultationHistory(page: number): Promise<CndConsultation[]> {
-    try {
-      const pageSize = 20;
-      const consultations = await this.cndConsultationRepository.findMany({
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { requestedAt: 'desc' },
-      });
-      return consultations;
-    } catch (error) {
-      this.logger.error('Erro ao obter histórico de consultas:', error);
-      throw new Error('Erro ao obter histórico de consultas.');
-    }
+  // 🛠️ Adiciona a consulta na fila
+  async enqueueConsultation(companyId: string, organId: string): Promise<void> {
+    console.log(
+      `📌 Enfileirando consulta para companyId: ${companyId}, organId: ${organId}`,
+    );
+
+    await this.queue.add(
+      'process-cnd',
+      { companyId, organId },
+      { removeOnComplete: true },
+    );
+
+    console.log('✅ Consulta enfileirada com sucesso!');
   }
 
-  /**
-   * Gera um PDF com base nos dados da consulta.
-   * Aqui você pode integrar uma lógica real de geração de PDF (por exemplo, com PDFKit).
-   */
-  async generatePdf(consultationId: string): Promise<Buffer> {
-    try {
-      const consultation =
-        await this.cndConsultationRepository.findById(consultationId);
-      if (!consultation) {
-        throw new NotFoundException('Consulta não encontrada');
-      }
+  // 🏗️ Processa a consulta
+  async processCndConsultation(companyId: string, organId: string) {
+    console.log(`🔎 Processando consulta para ${companyId} - ${organId}`);
 
-      // Exemplo simples de geração de PDF (você pode aprimorar conforme os dados da consulta)
-      const pdfContent = `Certidão Negativa de Débitos\n\nEmpresa: ${consultation.companyId}\nÓrgão: ${consultation.organId}\nStatus: ${consultation.status}\nData: ${consultation.requestedAt.toLocaleString()}`;
-      // Aqui, você pode utilizar PDFKit para gerar um PDF real.
-      // Para exemplo, estamos apenas convertendo a string para um Buffer.
-      return Buffer.from(pdfContent);
-    } catch (error) {
-      this.logger.error('Erro ao gerar PDF para a consulta:', error);
-      if (error instanceof NotFoundException) {
-        throw error;
-      } else {
-        throw new Error('Erro ao gerar PDF para a consulta.');
-      }
+    // Busca a consulta no banco
+    const consulta = await prisma.cndConsultation.findUnique({
+      where: {
+        company_id_organ_id: { company_id: companyId, organ_id: organId },
+      },
+    });
+
+    if (!consulta) {
+      throw new NotFoundException('Consulta de CND não encontrada.');
     }
+
+    // Atualiza o status da consulta no banco
+    await prisma.cndConsultation.update({
+      where: { id: consulta.id },
+      data: {
+        status: 'COMPLETED',
+      },
+    });
+
+    console.log('✅ Consulta processada com sucesso!');
   }
 }

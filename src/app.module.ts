@@ -11,6 +11,7 @@ import { EmployeeModule } from './infrastructure/modules/employee/employee.modul
 import { OrganModule } from './infrastructure/modules/organ/organ.module';
 import { UsersModule } from './infrastructure/modules/users/user.module';
 import { RedisService } from './infrastructure/services/redis.service';
+import { QueueModule } from './infrastructure/modules/queues/queue.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { RedisService } from './infrastructure/services/redis.service';
     CndModule,
     EmployeeModule,
     ScrapingModule,
+    QueueModule
   ],
   providers: [RedisService],
   exports: [RedisService],

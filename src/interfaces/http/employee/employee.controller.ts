@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -24,14 +25,15 @@ import {
   UpdateEmployeeDTO,
 } from '@/application/employee/dtos/employee.dto';
 import { UserRole } from '@/domain/entities/employee.entity';
-import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
+import { Roles } from '@/infrastructure/auth/decorators/role.decorator';
+import { JwtAuthGuard } from '@/infrastructure/auth/guards/jwt-guard.auth';
+import { PoliciesGuard } from '@/infrastructure/auth/guards/policies.guard';
 import { EmployeeService } from '@/infrastructure/services/employee.service';
 
 interface AuthenticatedRequest extends Request {
   user: {
     id: string;
     email: string;
-    // No token, vamos supor que o payload inclua um array de associações:
     employees?: { companyId: string; role: UserRole }[];
   };
 }
@@ -39,7 +41,8 @@ interface AuthenticatedRequest extends Request {
 @ApiTags('Employees')
 @ApiBearerAuth()
 @Controller('companies/:companyId/employees')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard, PoliciesGuard) // 🔐 Proteção Global
+@Roles(UserRole.ADMIN) // 🔒 Apenas ADMIN pode gerenciar empregados
 @UsePipes(new ValidationPipe({ transform: true }))
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
@@ -52,16 +55,12 @@ export class EmployeeController {
   })
   async create(
     @Param('companyId') companyId: string,
-    @Req() req: AuthenticatedRequest,
     @Body() createEmployeeDto: CreateEmployeeDTO,
+    @Req() req: AuthenticatedRequest,
   ) {
-    // Verifica se o usuário autenticado é ADMIN na empresa
-    const currentEmployee = req.user.employees?.find(
-      (emp) => emp.companyId === companyId,
-    );
-    if (!currentEmployee || currentEmployee.role !== UserRole.ADMIN) {
-      throw new Error('Você não tem permissão para adicionar empregados.');
-    }
+    // 🛡️ Verifica se o usuário autenticado é ADMIN na empresa
+    this.ensureUserHasCompanyPermission(req, companyId);
+
     return this.employeeService.addEmployee(companyId, createEmployeeDto);
   }
 
@@ -87,13 +86,9 @@ export class EmployeeController {
     @Body() updateEmployeeDto: UpdateEmployeeDTO,
     @Req() req: AuthenticatedRequest,
   ) {
-    // Verifica se o usuário autenticado é ADMIN na empresa
-    const currentEmployee = req.user.employees?.find(
-      (emp) => emp.companyId === companyId,
-    );
-    if (!currentEmployee || currentEmployee.role !== UserRole.ADMIN) {
-      throw new Error('Você não tem permissão para atualizar empregados.');
-    }
+    // 🛡️ Verifica se o usuário autenticado é ADMIN na empresa
+    this.ensureUserHasCompanyPermission(req, companyId);
+
     return this.employeeService.updateEmployee(employeeId, updateEmployeeDto);
   }
 
@@ -105,13 +100,27 @@ export class EmployeeController {
     @Param('employeeId') employeeId: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    // Verifica se o usuário autenticado é ADMIN na empresa
+    // 🛡️ Verifica se o usuário autenticado é ADMIN na empresa
+    this.ensureUserHasCompanyPermission(req, companyId);
+
+    return this.employeeService.deleteEmployee(employeeId);
+  }
+
+  /**
+   * 🛡️ Verifica se o usuário tem permissão para gerenciar a empresa
+   */
+  private ensureUserHasCompanyPermission(
+    req: AuthenticatedRequest,
+    companyId: string,
+  ) {
     const currentEmployee = req.user.employees?.find(
       (emp) => emp.companyId === companyId,
     );
+
     if (!currentEmployee || currentEmployee.role !== UserRole.ADMIN) {
-      throw new Error('Você não tem permissão para remover empregados.');
+      throw new ForbiddenException(
+        'Você não tem permissão para gerenciar empregados desta empresa.',
+      );
     }
-    return this.employeeService.deleteEmployee(employeeId);
   }
 }
