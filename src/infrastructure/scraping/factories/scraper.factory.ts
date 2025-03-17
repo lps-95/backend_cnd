@@ -67,7 +67,7 @@ const SCRAPER_MAP: Record<
   'SEFAZ-PI - ESTADUAL': SefazPiEstadualScraper,
   'SEFAZ-PR - DÍVIDA ATIVA': SefazPrDividaAtivaScraper,
   'SEFAZ-PR - CERTIDÃO NEGATIVA - ESTADUAL': SefazPrEstadualScraper,
-  'SEFAZ-PR': SefazRnScraper,
+  'SEFAZ-RN - CERTIDÃO NEGATIVA - ESTADUAL': SefazRnScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - INIDONEO': TCUInidoneosScraper,

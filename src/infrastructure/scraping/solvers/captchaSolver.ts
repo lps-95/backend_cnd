@@ -1,26 +1,21 @@
-// src/infrastructure/scraping/solvers/captchaSolver.ts
 import axios from 'axios';
-// Ajuste o caminho para o arquivo de configuração, conforme a sua estrutura:
-import { Page } from 'playwright'; // Certifique-se de importar do pacote "playwright"
-import { env } from '../../../config/env';
+import fs from 'fs-extra';
 
-export async function solveCaptcha(page: Page): Promise<string> {
-  // Captura o elemento do CAPTCHA e extrai a imagem em base64
-  const captchaElement = await page.$('#idImgBase64');
-  if (!captchaElement) {
-    throw new Error('Elemento do CAPTCHA não encontrado.');
-  }
-  const captchaSrc = await captchaElement.getAttribute('src');
-  if (!captchaSrc) {
-    throw new Error('Não foi possível obter a imagem do CAPTCHA.');
+export async function solveCaptcha(
+  imagePath: string,
+  apiKey: string,
+): Promise<string> {
+  // Verifica se o arquivo de imagem existe
+  if (!(await fs.pathExists(imagePath))) {
+    throw new Error(`Arquivo de CAPTCHA não encontrado: ${imagePath}`);
   }
 
-  // Remover o prefixo "data:image/png;base64,"
-  const base64Data = captchaSrc.split(',')[1];
+  // Converte a imagem para base64
+  const base64Data = await fs.readFile(imagePath, { encoding: 'base64' });
 
   // Prepara os dados para envio ao 2Captcha
   const formData = new URLSearchParams();
-  formData.append('key', env.TWO_CAPTCHA_API_KEY || '');
+  formData.append('key', apiKey);
   formData.append('method', 'base64');
   formData.append('body', base64Data);
   formData.append('json', '1');
@@ -43,7 +38,7 @@ export async function solveCaptcha(page: Page): Promise<string> {
     await new Promise((res) => setTimeout(res, 5000)); // espera 5 segundos entre as tentativas
 
     const res = await axios.get(
-      `http://2captcha.com/res.php?key=${env.TWO_CAPTCHA_API_KEY}&action=get&id=${captchaId}&json=1`,
+      `http://2captcha.com/res.php?key=${apiKey}&action=get&id=${captchaId}&json=1`,
     );
     if (res.data.status === 1) {
       captchaSolution = res.data.request;
