@@ -28,12 +28,19 @@ describe('CreateCompanyUseCase', () => {
   });
 
   it('deve criar uma empresa com sucesso', async () => {
-    // Aqui os dados podem vir de uma factory ou serem definidos diretamente
     const input: CreateCompanyDTO = {
       name: 'Tech Corp',
       fantasyName: 'Tech Solutions',
       cnpj: '12345678000195',
-      address: 'Rua Exemplo, 123',
+      slug: 'tech-corp',
+      address: {
+        rua: 'Rua Exemplo',
+        numero: '123',
+        bairro: 'Centro',
+        cidade: 'Cidade Exemplo',
+        estado: 'EX',
+        cep: '12345-678',
+      },
     };
 
     const creatorUserId = 'user-123';
@@ -49,7 +56,15 @@ describe('CreateCompanyUseCase', () => {
       name: 'Invalid Corp',
       fantasyName: 'Fake Solutions',
       cnpj: '123456789',
-      address: 'Rua Sem Nome, 456',
+      slug: 'invalid-corp',
+      address: {
+        rua: 'Rua Exemplo',
+        numero: '123',
+        bairro: 'Centro',
+        cidade: 'Cidade Exemplo',
+        estado: 'EX',
+        cep: '12345-678',
+      },
     };
 
     const creatorUserId = 'user-123';
@@ -63,7 +78,15 @@ describe('CreateCompanyUseCase', () => {
       name: 'Duplicate Corp',
       fantasyName: 'Duplicate Solutions',
       cnpj: '12.345.678/0001-95',
-      address: 'Av. Principal, 789',
+      slug: 'duplicate-corp',
+      address: {
+        rua: 'Rua Exemplo',
+        numero: '123',
+        bairro: 'Centro',
+        cidade: 'Cidade Exemplo',
+        estado: 'EX',
+        cep: '12345-678',
+      },
     };
 
     const creatorUserId = 'user-123';
@@ -80,7 +103,15 @@ describe('CreateCompanyUseCase', () => {
       name: '',
       fantasyName: 'No Name Solutions',
       cnpj: '12.345.678/0001-95',
-      address: 'Rua Qualquer, 987',
+      slug: 'no-name-corp',
+      address: {
+        rua: 'Rua Exemplo',
+        numero: '123',
+        bairro: 'Centro',
+        cidade: 'Cidade Exemplo',
+        estado: 'EX',
+        cep: '12345-678',
+      },
     };
 
     const creatorUserId = 'user-123';
@@ -94,7 +125,16 @@ describe('CreateCompanyUseCase', () => {
       name: 'Valid Corp',
       fantasyName: '',
       cnpj: '12.345.678/0001-95',
-      address: 'Av. Central, 654',
+      slug: 'valid-corp',
+      address: {
+        rua: 'Rua Exemplo',
+        numero: '123',
+        bairro: 'Centro',
+        cidade: 'Cidade Exemplo',
+        estado: 'EX',
+        cep: '12345-678',
+      },
+      
     };
 
     const creatorUserId = 'user-123';
