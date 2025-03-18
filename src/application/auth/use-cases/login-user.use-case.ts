@@ -54,7 +54,12 @@ export class LoginUserUseCase {
         return {
           companyId: emp.companyId,
           role: emp.role,
-          company: company!.toJSON(), // supondo que toJSON() retorne o objeto plain com os dados da company
+          company: company
+            ? {
+                ...company.toJSON(),
+                address: `${company.address.rua}, ${company.address.numero}, ${company.address.bairro}, ${company.address.cidade} - ${company.address.estado}, CEP: ${company.address.cep}`,
+              }
+            : undefined,
         };
       }),
     );

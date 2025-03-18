@@ -20,8 +20,15 @@ export class InMemoryCompanyRepository implements ICompanyRepository {
       id,
       name: data.name,
       fantasyName: data.fantasyName,
-      cnpj: data.cnpj, // Corrigido de cpfCnpj para cnpj
-      address: data.address,
+      cnpj: data.cnpj,
+      address: {
+        rua: data.address.rua,
+        numero: data.address.numero,
+        bairro: data.address.bairro,
+        cidade: data.address.cidade,
+        estado: data.address.estado,
+        cep: data.address.cep,
+      }, // Agora address é um objeto estruturado
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
@@ -37,7 +44,6 @@ export class InMemoryCompanyRepository implements ICompanyRepository {
   }
 
   findBySlug(slug: string): Promise<Company | null> {
-    // Implementação do método ausente
     const company = this.companies.find(
       (c) => c.name.toLowerCase().replace(/\s+/g, '-') === slug,
     );
@@ -56,7 +62,16 @@ export class InMemoryCompanyRepository implements ICompanyRepository {
       name: data.name ?? company.name,
       fantasyName: data.fantasyName ?? company.fantasyName,
       cnpj: data.cnpj ?? company.cnpj,
-      address: data.address ?? company.address,
+      address: data.address
+        ? {
+            rua: data.address.rua ?? company.address.rua,
+            numero: data.address.numero ?? company.address.numero,
+            bairro: data.address.bairro ?? company.address.bairro,
+            cidade: data.address.cidade ?? company.address.cidade,
+            estado: data.address.estado ?? company.address.estado,
+            cep: data.address.cep ?? company.address.cep,
+          }
+        : company.address, // Mantém o endereço anterior caso `address` não seja fornecido
       createdAt: company.createdAt,
       updatedAt: new Date(),
       deletedAt: company.deletedAt,

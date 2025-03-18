@@ -41,6 +41,7 @@ import { SefazRrScraper } from '../scrapers/sefaz-rr.scraper';
 import { SefazRsScraper } from '../scrapers/sefaz-rs-estadual.scraper';
 import { SefazSeScraper } from '../scrapers/sefaz-se-scraper';
 import { SefazSpScraper } from '../scrapers/sefaz-sp.scraper';
+import { SefazSpDebitosScraper } from '../scrapers/sefaz-sp-debitos.scraper';
 
 
 // Mapeamento correto dos scrapers
@@ -79,13 +80,14 @@ const SCRAPER_MAP: Record<
   'SEFAZ-RS - CERTIDÃO NEGATIVA - ESTADUAL': SefazRsScraper,
   'SEFAZ-SE - CERTIDÃO NEGATIVA - ESTADUAL': SefazSeScraper,
   'SEFAZ-SP - CERTIDÃO NEGATIVA - ESTADUAL': SefazSpScraper,
-  // 'SEFAZ-RO - CERTIDÃO NEGATIVA - ESTADUAL': SefinRoScraper,
+  'SEFAZ-SP - CERTIDÃO DEBITOS - ESTADUAL': SefazSpDebitosScraper,
   'SEFAZ-RJ': SefazRjScraper,
   'TCE-PR': TcePrScraper,
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU) - INIDONEO': TCUInidoneosScraper,
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU)': TcuContas,
   'TRIBUNAL SUPERIOR DO TRABALHO': TstScraper,
   'TRIBUNAL REGIONAL DO TRABALHO DA 9ª REGIÃO - PR': Trt9TrabalhistaScraper,
+  'TCE-SP - TRIBUNAL DE CONTAS' : 
 };
 
 export class ScraperFactory {

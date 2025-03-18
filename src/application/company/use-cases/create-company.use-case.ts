@@ -1,5 +1,3 @@
-// src/application/use-cases/company/create-company.use-case.ts
-import { CreateCompanyDTO } from '@/application/company/dtos/company.dto';
 import { Company } from '@/domain/entities/company.entity';
 import { UserRole } from '@/domain/entities/employee.entity';
 import { ICompanyRepository } from '@/domain/repositories/company.repository';
@@ -12,6 +10,7 @@ import {
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
+import type { CreateCompanyDTO } from '../dtos/company.dto';
 
 @Injectable()
 export class CreateCompanyUseCase {
@@ -32,6 +31,19 @@ export class CreateCompanyUseCase {
     if (!data.fantasyName.trim()) {
       throw new BadRequestException('Nome fantasia é obrigatório.');
     }
+    if (!data.cnpj.trim()) {
+      throw new BadRequestException('CNPJ é obrigatório.');
+    }
+    if (!data.address.rua.trim() || !data.address.numero.trim()) {
+      throw new BadRequestException('Endereço completo é obrigatório.');
+    }
+    if (!data.address.cidade.trim() || !data.address.estado.trim()) {
+      throw new BadRequestException('Cidade e estado são obrigatórios.');
+    }
+    if (!data.address.cep.trim()) {
+      throw new BadRequestException('CEP é obrigatório.');
+    }
+
     let cnpjValue: string;
     try {
       cnpjValue = CNPJ.create(data.cnpj).value;
@@ -45,28 +57,27 @@ export class CreateCompanyUseCase {
       throw new ConflictException('Empresa já cadastrada.');
     }
 
-    // Cria a empresa com os dados e o CNPJ padronizado
     const company = await this.companyRepository.create({
       ...data,
       cnpj: cnpjValue,
-      slug,
+      address: data.address,
     });
+    // 🔥 Salva endereço no formato correto
 
-    console.log(`Empresa criada com ID: ${company.id}`);
+    console.log(`✅ Empresa criada com ID: ${company.id}`);
 
     try {
-      // Associa o usuário criador à empresa com papel ADMIN
       const employee = await this.employeeRepository.addUserToCompany(
         creatorUserId,
         company.id,
         UserRole.ADMIN,
       );
+
       console.log(
-        `Usuário ${creatorUserId} associado à empresa ${company.id} como ADMIN.`,
-        employee,
+        `✅ Usuário ${creatorUserId} associado à empresa ${company.id} como ADMIN.`,
       );
     } catch (error) {
-      console.error('Erro ao associar usuário à empresa:', error);
+      console.error('❌ Erro ao associar usuário à empresa:', error);
       throw new InternalServerErrorException(
         'Erro ao associar usuário à empresa.',
       );

@@ -726,11 +726,43 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
     },
   },
   {
+    name: Orgao.SEFAZ_SP_DEBITO_ESTADUAL,
+    url: 'https://www.dividaativa.pge.sp.gov.br/sc/pages/consultas/consultarDebito.jsf', // URL de exemplo
+    city: 'São Paulo',
+    state: 'SP',
+    certificate: 'CertidãoDebítos Não Inscritos',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpjInput',
+      submitButton: '#emitirCertidao',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: '#captcha',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
     name: Orgao.SEFAZ_SE_ESTADUAL,
     url: 'https://www.sefaz.se.gov.br/SitePages/emissao_certidao_negativa.aspx', // URL de exemplo
     city: '',
     state: 'SE',
     certificate: 'Certidão Negativa De Débito - Estadual',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpjInput',
+      submitButton: '#btnEmitir',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: 'input[name="captcha"]',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
+  {
+    name: Orgao.TCE_SP,
+    url: 'https://www.tce.sp.gov.br/pesquisa-relacao-apenados',
+    city: '',
+    state: 'SP',
+    certificate: 'Certidão de Apenados de Impedimentos de Contrato/Licitação',
     type: 'ROBÔ',
     robot: 'NÃO',
     selectors: {
