@@ -18,10 +18,10 @@
 
 ### **🔹 Consultas de CND**
 
-- [ ] Deve ser possível **o usuário consultar uma CND** da sua empresa cadastrada e órgão público desejado.
-- [ ] Deve ser possível **o usuário ver seu histórico de consultas** realizadas.
-- [ ] Deve ser possível **o usuário baixar uma CND em PDF** após a consulta.
-- [ ] O sistema deve permitir **consultas assíncronas** (fila de processamento) para evitar bloqueios.
+- [x] Deve ser possível **o usuário consultar uma CND** da sua empresa cadastrada e órgão público desejado.
+- [x] Deve ser possível **o usuário ver seu histórico de consultas** realizadas.
+- [x] Deve ser possível **o usuário baixar uma CND em PDF** após a consulta.
+- [x] O sistema deve permitir **consultas assíncronas** (fila de processamento) para evitar bloqueios.
 - [ ] O sistema deve permitir **agendamento de consultas** para processamento posterior.
 
 ### **🔹 Gerenciamento de Órgãos Públicos**
@@ -32,7 +32,7 @@
 ### **🔹 Notificações e Logs**
 
 - [ ] Deve ser possível **o sistema notificar usuários** sobre alterações em órgãos públicos ou mudanças nas regras de consulta.
-- [x] O sistema deve armazenar **logs detalhados de ações administrativas** (cadastro/exclusão de órgãos, consultas realizadas, etc.).
+- [ ] O sistema deve armazenar **logs detalhados de ações administrativas** (cadastro/exclusão de órgãos, consultas realizadas, etc.).
 
 ---
 
@@ -51,15 +51,15 @@
 
 - [x] **A senha do usuário deve estar criptografada** (Bcrypt com salt seguro).
 - [x] **Os dados da aplicação devem ser persistidos em um banco PostgreSQL**.
-- [ ] **Todas as listas de dados devem ser paginadas com 20 itens por página**.
+- [x] **Todas as listas de dados devem ser paginadas com 20 itens por página**.
 - [x] **O usuário deve ser identificado por um JWT (JSON Web Token) após autenticação**.
 - [x] **O sistema deve implementar um mecanismo de cache (Redis) para otimizar consultas frequentes**.
 - [ ] **A API deve implementar um sistema de Rate Limiting para evitar abuso**.
 - [ ] **A infraestrutura deve ser escalável para suportar um grande número de usuários simultâneos**.
 - [ ] **O sistema deve enviar notificações push para usuários frequentes via Firebase Cloud Messaging ou OneSignal**.
 - [ ] **O sistema deve suportar WebSockets para atualizações em tempo real de consultas pendentes**.
-- [ ] **O sistema deve ser compatível com filas de processamento (RabbitMQ ou BullMQ) para consultas assíncronas**.
-- [ ] **O sistema deve suportar multi-regiões para otimizar desempenho em diferentes localidades**.
+- [x] **O sistema deve ser compatível com filas de processamento (RabbitMQ ou BullMQ) para consultas assíncronas**.
+- [x] **O sistema deve suportar multi-regiões para otimizar desempenho em diferentes localidades**.
 
 ---
 
