@@ -11,14 +11,19 @@ function parseRobot(robot: 'SIM' | 'NÃO'): boolean {
 
 async function main() {
   console.log('Iniciando seed dos órgãos...');
+  let createdCount = 0;
+  let updatedCount = 0;
+
   for (const config of SCRAPER_CONFIGS) {
-    // Converte array de certificate em string se necessário
     const certificateStr = Array.isArray(config.certificate)
       ? config.certificate.join(', ')
       : config.certificate;
 
-    // Faz o upsert
-    const result = await prisma.organ.upsert({
+    const exists = await prisma.organ.findUnique({
+      where: { name: config.name },
+    });
+
+    await prisma.organ.upsert({
       where: { name: config.name },
       update: {
         url: config.url,
@@ -27,7 +32,7 @@ async function main() {
         certificate: certificateStr,
         robot: parseRobot(config.robot),
         type: config.type,
-        integrationType: 'SCRAPING', // Se tiver enum, ajuste
+        integrationType: 'SCRAPING',
       },
       create: {
         name: config.name,
@@ -40,9 +45,19 @@ async function main() {
         integrationType: 'SCRAPING',
       },
     });
-    console.log(`Upsert do órgão "${config.name}" concluído.`, result);
+
+    if (exists) {
+      updatedCount += 1;
+      console.log(`Órgão atualizado: ${config.name}`);
+    } else {
+      createdCount += 1;
+      console.log(`Órgão cadastrado: ${config.name}`);
+    }
   }
+
   console.log('Seed dos órgãos finalizado!');
+  console.log(`Total de órgãos cadastrados: ${createdCount}`);
+  console.log(`Total de órgãos atualizados: ${updatedCount}`);
 }
 
 main()

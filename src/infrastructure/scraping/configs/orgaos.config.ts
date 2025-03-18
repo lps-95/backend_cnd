@@ -773,6 +773,22 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       certidaoLink: 'a[href*="certidao"]',
     },
   },
+  {
+    name: Orgao.PREFEITURA_BH,
+    url: 'https://cnd.pbh.gov.br/CNDOnline/',
+    city: '',
+    state: 'BH',
+    certificate: 'Certidão Negativa De Débito - Municipal',
+    type: 'ROBÔ',
+    robot: 'NÃO',
+    selectors: {
+      cnpjInput: '#cnpjInput',
+      submitButton: '#btnEmitir',
+      captcha: 'img[src^="data:image/png;base64,"]',
+      captchaInput: 'input[name="captcha"]',
+      certidaoLink: 'a[href*="certidao"]',
+    },
+  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {

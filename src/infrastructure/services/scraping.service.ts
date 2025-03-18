@@ -50,11 +50,13 @@ export class ScrapingService {
     console.log(`🏢 Empresa: ${company.name} (CNPJ: ${company.cnpj})`);
 
     // Busca o órgão no banco
-    const organData = await this.prisma.organ.findFirst({
+    const organData = await this.prisma.organ.findUnique({
       where: { name: organ },
     });
 
-    if (!organData) throw new NotFoundException('Órgão não encontrado.');
+    if (!organData) {
+      throw new NotFoundException(`Órgão "${organ}" não encontrado.`);
+    }
 
     // Cria um registro de consulta antes do scraping
     const consultation = await this.prisma.cndConsultation.upsert({

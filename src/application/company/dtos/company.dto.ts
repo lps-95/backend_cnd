@@ -1,4 +1,5 @@
-// src/application/dtos/company.dto.ts
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsDateString,
   IsEmail,
@@ -7,10 +8,12 @@ import {
   IsPhoneNumber,
   IsString,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
+/**
+ * DTO para Endereço da empresa
+ */
 export class AddressDTO {
   @ApiProperty({ example: 'Rua Exemplo', description: 'Rua da empresa' })
   @IsString()
@@ -43,6 +46,9 @@ export class AddressDTO {
   cep!: string;
 }
 
+/**
+ * DTO para criação de empresa
+ */
 export class CreateCompanyDTO {
   @ApiProperty({ example: 'Empresa Exemplo', description: 'Nome da empresa' })
   @IsString()
@@ -99,81 +105,86 @@ export class CreateCompanyDTO {
   representative?: string;
 
   @ApiProperty({ type: AddressDTO, description: 'Endereço completo' })
+  @ValidateNested()
+  @Type(() => AddressDTO)
   address!: AddressDTO;
+
+  @ApiPropertyOptional({ example: 'ACTIVE', enum: ['ACTIVE', 'INACTIVE'] })
+  @IsOptional()
+  status?: 'ACTIVE';
+
+  @ApiProperty({ example: 'empresa-exemplo', description: 'Slug da empresa' })
+  @IsString()
+  @IsNotEmpty({ message: 'Slug é obrigatório.' })
+  slug!: string; // ✅ Correto!
 }
 
+/**
+ * DTO para atualização de empresa
+ */
 export class UpdateCompanyDTO {
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   name?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   fantasyName?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   cnpj?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   inscricaoEstadual?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
-  rua?: string;
+  @ValidateNested()
+  @Type(() => AddressDTO)
+  address?: AddressDTO; // Agora address é um objeto aninhado, igual no CreateCompanyDTO
 
-  @IsOptional()
-  @IsString()
-  numero?: string;
-
-  @IsOptional()
-  @IsString()
-  bairro?: string;
-
-  @IsOptional()
-  @IsString()
-  cidade?: string;
-
-  @IsOptional()
-  @IsString()
-  estado?: string;
-
-  @IsOptional()
-  @IsString()
-  cep?: string;
-
+  @ApiPropertyOptional()
   @IsOptional()
   @IsEmail()
   email?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsPhoneNumber('BR')
   phone?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsPhoneNumber('BR')
   celular?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   website?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   main_activity?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsDateString()
   founded_at?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   representative?: string;
 
+  @ApiPropertyOptional({ example: 'ACTIVE', enum: ['ACTIVE', 'INACTIVE'] })
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE';
-
-  @ApiProperty({ type: AddressDTO, description: 'Endereço completo' })
-  address!: AddressDTO;
 }

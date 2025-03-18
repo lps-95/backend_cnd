@@ -71,6 +71,7 @@ export class PrismaCompanyRepository implements ICompanyRepository {
         } as any, // 👈 Necessário para o Prisma aceitar JSON
         email: data.email,
         phone: data.phone,
+        slug: data.slug,
         website: data.website,
         main_activity: data.main_activity,
         founded_at: data.founded_at ? new Date(data.founded_at) : null,

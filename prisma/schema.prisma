@@ -30,6 +30,7 @@ model Company {
   fantasyName     String
   cnpj            String            @unique
   address         Json // Agora é um campo JSON para armazenar um objeto de endereço
+  slug            String            @unique
   email           String?
   phone           String?
   website         String?

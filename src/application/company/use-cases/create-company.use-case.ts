@@ -44,9 +44,11 @@ export class CreateCompanyUseCase {
       throw new BadRequestException('CEP é obrigatório.');
     }
 
+    const rawCnpj = data.cnpj.replace(/\D/g, ''); // Remove tudo que não for número
+
     let cnpjValue: string;
     try {
-      cnpjValue = CNPJ.create(data.cnpj).value;
+      cnpjValue = CNPJ.create(rawCnpj).value;
     } catch (error) {
       throw new BadRequestException('CNPJ inválido.');
     }
@@ -61,13 +63,14 @@ export class CreateCompanyUseCase {
       ...data,
       cnpj: cnpjValue,
       address: data.address,
+      status: 'ACTIVE',
     });
     // 🔥 Salva endereço no formato correto
 
     console.log(`✅ Empresa criada com ID: ${company.id}`);
 
     try {
-      const employee = await this.employeeRepository.addUserToCompany(
+      await this.employeeRepository.addUserToCompany(
         creatorUserId,
         company.id,
         UserRole.ADMIN,

@@ -33,16 +33,17 @@ import { TCUInidoneosScraper } from '../scrapers/tcu-inidoneo.scraper';
 import { TcuContas } from '../scrapers/tcu.scraper';
 
 import { JwtService } from '@nestjs/jwt';
+import { PrefeituraBhScraper } from '../scrapers/prefeitura-bh.scraper';
 import { SefazPrEstadualScraper } from '../scrapers/sefaz-pr-estadual.scraper';
 import { SefinRoScraper } from '../scrapers/sefaz-ro-scraper';
-import { Trt9TrabalhistaScraper } from '../scrapers/trt9-trabalhista.scraper';
-import { TstScraper } from '../scrapers/tst.scraper';
 import { SefazRrScraper } from '../scrapers/sefaz-rr.scraper';
 import { SefazRsScraper } from '../scrapers/sefaz-rs-estadual.scraper';
 import { SefazSeScraper } from '../scrapers/sefaz-se-scraper';
-import { SefazSpScraper } from '../scrapers/sefaz-sp.scraper';
 import { SefazSpDebitosScraper } from '../scrapers/sefaz-sp-debitos.scraper';
-
+import { SefazSpScraper } from '../scrapers/sefaz-sp.scraper';
+import { TceSpScraper } from '../scrapers/tce-sp.scraper';
+import { Trt9TrabalhistaScraper } from '../scrapers/trt9-trabalhista.scraper';
+import { TstScraper } from '../scrapers/tst.scraper';
 
 // Mapeamento correto dos scrapers
 const SCRAPER_MAP: Record<
@@ -58,6 +59,7 @@ const SCRAPER_MAP: Record<
   'JUSTIÇA FEDERAL - RJ': JusticaFederalRJScraper,
   'MINISTÉRIO PÚBLICO FEDERAL': MpfScraper,
   'PREFEITURA DE MANAUS': PrefeituraManausScraper,
+  'PREFEITURA DE BH': PrefeituraBhScraper,
   'PROCURADORIA GERAL DO MUNICÍPIO DO RIO DE JANEIRO': PgmRioScraper,
   'PREFEITURA DE CURITIBA': PrefeituraCuritibaScraper,
   'RECEITA FEDERAL': RfbScraper,
@@ -87,7 +89,7 @@ const SCRAPER_MAP: Record<
   'TRIBUNAL DE CONTAS DA UNIÃO (TCU)': TcuContas,
   'TRIBUNAL SUPERIOR DO TRABALHO': TstScraper,
   'TRIBUNAL REGIONAL DO TRABALHO DA 9ª REGIÃO - PR': Trt9TrabalhistaScraper,
-  'TCE-SP - TRIBUNAL DE CONTAS' : 
+  'TCE-SP - TRIBUNAL DE CONTAS': TceSpScraper,
 };
 
 export class ScraperFactory {
