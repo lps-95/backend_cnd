@@ -1,25 +1,24 @@
-// src/infrastructure/scraping/scrapers/mpf.scraper.ts
-
 import { env } from '@/config/env';
 import fs from 'fs-extra';
 import path from 'path';
-import { Page } from 'puppeteer';
-import type { IScraper } from '../scraper.interface';
+import type { Page } from 'playwright';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 import { solveRecaptchaV2 } from '../solvers/recaptcha2captcha';
 
-// Função auxiliar para pausar a execução.
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class MpfScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
   async execute(
     page: Page,
-    documento: string, // Pode ser CPF (11 dígitos) ou CNPJ (14 dígitos)
-    certificate: string = 'Certidão Negativa',
+    cnpj: string,
+    documento: string,
+    certificate: string,
   ): Promise<string> {
-    console.log(`🌎 Acessando o site do MPF em: ${this.url}`);
-    await page.goto(this.url, {
+    console.log(`🌎 Acessando o site do MPF: ${this.config.url}`);
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
@@ -27,7 +26,10 @@ export class MpfScraper implements IScraper {
     // 1) Clicar no botão "Emitir Certidão"
     const emitirButtonSelector = '#botaoEmitir';
     try {
-      await page.waitForSelector(emitirButtonSelector, { timeout: 5000 });
+      await page.waitForSelector(emitirButtonSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(
         `✅ Elemento ${emitirButtonSelector} encontrado. Clicando...`,
       );
@@ -36,10 +38,10 @@ export class MpfScraper implements IScraper {
       console.warn(
         `❌ Elemento ${emitirButtonSelector} não encontrado. Tentando seletor alternativo...`,
       );
-      const [alternativeButton] = await (page as any).$x(
-        "//button[contains(., 'Emitir Certidão')]",
-      );
-      if (alternativeButton) {
+      const alternativeButton = await page
+        .locator(`xpath=//button[contains(., 'Emitir Certidão')]`)
+        .first();
+      if ((await alternativeButton.count()) > 0) {
         console.log(
           "✅ Botão alternativo 'Emitir Certidão' encontrado. Clicando...",
         );
@@ -58,7 +60,10 @@ export class MpfScraper implements IScraper {
       const pfRadioSelector = 'input[value="F"]';
       try {
         console.log('ℹ️ Marcando Pessoa Física conforme JWT...');
-        await page.waitForSelector(pfRadioSelector, { timeout: 3000 });
+        await page.waitForSelector(pfRadioSelector, {
+          state: 'visible',
+          timeout: 3000,
+        });
         await page.click(pfRadioSelector);
       } catch (error) {
         console.warn(
@@ -69,7 +74,10 @@ export class MpfScraper implements IScraper {
       const pjRadioSelector = 'input[value="J"]';
       try {
         console.log('ℹ️ Marcando Pessoa Jurídica conforme JWT...');
-        await page.waitForSelector(pjRadioSelector, { timeout: 3000 });
+        await page.waitForSelector(pjRadioSelector, {
+          state: 'visible',
+          timeout: 3000,
+        });
         await page.click(pjRadioSelector);
       } catch (error) {
         console.warn(
@@ -83,7 +91,10 @@ export class MpfScraper implements IScraper {
     let documentInputSelector = '#cpf';
     if (!isCpf) {
       try {
-        await page.waitForSelector('#cnpj', { timeout: 3000 });
+        await page.waitForSelector('#cnpj', {
+          state: 'visible',
+          timeout: 3000,
+        });
         documentInputSelector = '#cnpj';
         console.log('ℹ️ Utilizando campo CNPJ: #cnpj');
       } catch {
@@ -91,13 +102,17 @@ export class MpfScraper implements IScraper {
       }
     }
     try {
-      await page.waitForSelector(documentInputSelector, { timeout: 5000 });
+      await page.waitForSelector(documentInputSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       console.log(
         `✍️ Limpando e preenchendo o campo ${documentInputSelector} com: ${documento}`,
       );
       await page.click(documentInputSelector, { clickCount: 3 });
       await page.keyboard.press('Backspace');
-      await page.type(documentInputSelector, documento);
+      await page.fill(documentInputSelector, '');
+      await page.type(documentInputSelector, documento, { delay: 100 });
     } catch (error) {
       console.warn(
         `⚠️ Não foi possível encontrar ou preencher o campo: ${documentInputSelector}.`,
@@ -105,19 +120,17 @@ export class MpfScraper implements IScraper {
     }
 
     // 4) Resolver reCAPTCHA (se necessário)
-    let existingToken = await page
-      .$eval(
+    let existingToken = '';
+    try {
+      existingToken = await page.$eval(
         '#g-recaptcha-response',
         (el) => (el as HTMLTextAreaElement).value || '',
-      )
-      .catch(() => '');
-
+      );
+    } catch {}
     if (existingToken && existingToken.trim() !== '') {
       console.log(`ℹ️ Token reCAPTCHA já presente: ${existingToken.trim()}`);
     } else {
       let sitekey: string | null = null;
-
-      // Tenta encontrar a sitekey no elemento <div vc-recaptcha>
       try {
         sitekey = await page.$eval('div[vc-recaptcha]', (el) => {
           const raw = el.getAttribute('key') || '';
@@ -127,8 +140,6 @@ export class MpfScraper implements IScraper {
           console.log(`✅ Sitekey encontrada via vc-recaptcha: ${sitekey}`);
         }
       } catch {}
-
-      // Se não achar, tenta .g-recaptcha
       if (!sitekey) {
         try {
           sitekey = await page.$eval('.g-recaptcha', (el) => {
@@ -144,19 +155,15 @@ export class MpfScraper implements IScraper {
           );
         }
       }
-
       if (sitekey) {
         const apiKey = env.TWO_CAPTCHA_API_KEY;
         if (!apiKey) {
           throw new Error('❌ Chave de API 2Captcha não configurada.');
         }
-
         const pageUrl = page.url();
         console.log('🛑 Solicitando resolução do reCAPTCHA via 2Captcha...');
         const token = await solveRecaptchaV2(apiKey, sitekey, pageUrl);
         console.log(`✅ reCAPTCHA resolvido! Token: ${token}`);
-
-        // **Injetar token corretamente**
         try {
           await page.evaluate((tokenVal: string) => {
             const textarea = document.getElementById(
@@ -173,36 +180,6 @@ export class MpfScraper implements IScraper {
             `⚠️ Erro ao injetar token no #g-recaptcha-response: ${error}`,
           );
         }
-
-        // // **Forçar clique no checkbox do reCAPTCHA dentro do iframe**
-        // try {
-        //   const iframeElement = await page.waitForSelector(
-        //     'iframe[title="reCAPTCHA"]',
-        //     { timeout: 5000 },
-        //   );
-        //   const iframe = await iframeElement?.contentFrame();
-        //   if (!iframe)
-        //     throw new Error(
-        //       '❌ Não foi possível acessar o iframe do reCAPTCHA.',
-        //     );
-
-        //   console.log('🔘 Clicando no checkbox do reCAPTCHA...');
-        //   await iframe.waitForSelector('#recaptcha-anchor', { timeout: 5000 });
-        //   await iframe.click('#recaptcha-anchor');
-        //   await sleep(2000);
-
-        // Verificar se um desafio interativo foi acionado
-        //   const challengeFrame = await page.$(
-        //     'iframe[title="recaptcha challenge"]',
-        //   );
-        //   if (challengeFrame) {
-        //     console.warn(
-        //       '⚠️ Um desafio interativo foi detectado. Pode ser necessário resolvê-lo manualmente.',
-        //     );
-        //   }
-        // } catch {
-        //   console.warn('⚠️ Erro ao tentar clicar no checkbox do reCAPTCHA.');
-        // }
       }
     }
 
@@ -210,6 +187,10 @@ export class MpfScraper implements IScraper {
     const consultarButtonSelector =
       'button[ng-click="ctrl.consultaNome(formEmitirCertidao)"]';
     try {
+      await page.waitForSelector(consultarButtonSelector, {
+        state: 'visible',
+        timeout: 5000,
+      });
       await page.click(consultarButtonSelector);
       console.log('🚀 Botão "Consultar" clicado. Aguardando resultado...');
     } catch (error) {
@@ -223,13 +204,12 @@ export class MpfScraper implements IScraper {
     try {
       console.log('⏳ Aguardando botão "Emitir" para gerar certidão...');
       await page.waitForSelector(emitirCertidaoButtonSelector, {
-        timeout: 15000, // Aguardar até 15s caso demore para carregar
-        visible: true, // Garante que o botão está visível antes de tentar clicar
+        state: 'visible',
+        timeout: 15000,
       });
-
       console.log('✅ Botão "Emitir" encontrado. Clicando...');
       await page.click(emitirCertidaoButtonSelector);
-      await sleep(3000); // Pequeno delay para evitar problemas de carregamento
+      await sleep(3000);
     } catch (error) {
       console.warn(
         '⚠️ Botão "Emitir" não encontrado. Certifique-se de que a certidão foi gerada e o botão está visível.',
@@ -252,4 +232,3 @@ export class MpfScraper implements IScraper {
     return screenshotPath;
   }
 }
-

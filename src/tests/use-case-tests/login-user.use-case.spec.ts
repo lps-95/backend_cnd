@@ -1,9 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/unbound-method */
-// src/tests/use-case-tests/login-user.use-case.spec.ts
-import { LoginUserUseCase } from '@/application/auth/use-cases/login-user.use-case';
-
 import { InvalidCredentialsException } from '@/application/auth/exceptions/invalid-credentials.exception';
+import { LoginUserUseCase } from '@/application/auth/use-cases/login-user.use-case';
 import { UserDomainService } from '@/domain/services/user-domain.service';
 import { UsersService } from '@/infrastructure/services/user.service';
 import { JwtService } from '@nestjs/jwt';
@@ -16,11 +12,28 @@ describe('LoginUserUseCase', () => {
   let jwtService: JwtService;
   let inMemoryUserRepository: InMemoryUserRepository;
   let userDomainServiceMock: Partial<UserDomainService>;
+  let companyRepositoryMock: { findById: jest.Mock };
 
   beforeEach(async () => {
-    // Cria um mock para o UserDomainService, ignorando parâmetros não usados
+    // Cria um mock para o UserDomainService
     userDomainServiceMock = {
       validatePassword: jest.fn(),
+    };
+
+    // Cria um mock para o COMPANY_REPOSITORY que não usa o banco real
+    companyRepositoryMock = {
+      findById: jest.fn().mockResolvedValue({
+        toJSON: () => ({
+          id: 'company_id',
+          name: 'Empresa Exemplo',
+          fantasyName: 'Exemplo Ltda',
+          cnpj: '12345678901234',
+          address: 'Rua Exemplo, 123',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        }),
+      }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -42,6 +55,10 @@ describe('LoginUserUseCase', () => {
             sign: jest.fn((_payload, _options) => 'fake_token'),
           },
         },
+        {
+          provide: 'COMPANY_REPOSITORY',
+          useValue: companyRepositoryMock,
+        },
       ],
     }).compile();
 
@@ -55,11 +72,24 @@ describe('LoginUserUseCase', () => {
     const email = 'teste@teste.com';
     const password = '12345678';
 
-    // Cria um usuário com senha já hasheada
-    const user = await UserFactory.createUserWithHash({ email, password });
-    await inMemoryUserRepository.save(user);
+    const user = await UserFactory.createUserWithHash({
+      email,
+      password,
+    });
 
-    // Configura o mock para retornar true na validação da senha
+    // 🔥 Adiciona `employees` manualmente caso esteja undefined
+    const updatedUser = {
+      ...user,
+      employees: [
+        {
+          companyId: 'mock-company-id',
+          role: 'ADMIN',
+        },
+      ],
+    };
+
+    await inMemoryUserRepository.save(updatedUser);
+
     (userDomainServiceMock.validatePassword as jest.Mock).mockResolvedValue(
       true,
     );

@@ -22,8 +22,7 @@ import { Module } from '@nestjs/common';
     // Serviços
     EmployeeService,
     CaslAbilityFactory,
-    // Repositório de funcionários
-    { provide: 'EMPLOYEE_REPOSITORY', useClass: PrismaEmployeeRepository },
+    PrismaEmployeeRepository,
   ],
   exports: [
     AddEmployeeUseCase,
@@ -32,7 +31,7 @@ import { Module } from '@nestjs/common';
     ListEmployeesUseCase,
     EmployeeService,
     CaslAbilityFactory,
-    'EMPLOYEE_REPOSITORY',
+    PrismaEmployeeRepository,
   ],
 })
 export class EmployeeModule {}

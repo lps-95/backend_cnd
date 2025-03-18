@@ -1,23 +1,25 @@
-import { PrismaService } from '@/infrastructure/database/prisma.service';
-import { DEFAULT_PUPPETEER_OPTIONS } from '@/infrastructure/scraping/configs/orgaos.config';
-import { ScraperFactory } from '@/infrastructure/scraping/scraper.factory';
+import { ScraperFactory } from '@/infrastructure/scraping/factories/scraper.factory';
 import {
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import puppeteer, { Browser, Page } from 'puppeteer';
+import { chromium, type Browser, type Page } from 'playwright';
+import { DEFAULT_PLAYWRIGHT_OPTIONS } from 'src/infrastructure/scraping/configs/orgaos.config';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
-  private browser: Browser | null = null;
   private readonly logger = new Logger(PrismaScrapingRepository.name);
+  private browser: Browser | null = null;
 
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit() {
-    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
+    // Inicializa o browser com as opções padrão definidas em DEFAULT_PLAYWRIGHT_OPTIONS.
+    // Caso apareça erro relacionado a [Symbol.asyncDispose], verifique se "skipLibCheck" está ativado no tsconfig.json.
+    this.browser = await chromium.launch(DEFAULT_PLAYWRIGHT_OPTIONS);
     this.logger.log('Browser iniciado com sucesso.');
   }
 
@@ -35,7 +37,6 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
   ): Promise<string> {
     if (!this.browser) throw new Error('❌ Browser não inicializado.');
 
-    // Carrega o usuário com a relação employees e company
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { employees: { include: { company: true } } },
@@ -52,7 +53,9 @@ export class PrismaScrapingRepository implements OnModuleInit, OnModuleDestroy {
     try {
       page = await this.browser.newPage();
       this.logger.log(`Iniciando scraper para ${organ} com CNPJ ${cnpj}`);
-      const certificatePath = await scraper.execute(page, cnpj, certificate);
+      const result = await scraper.execute(page, cnpj, certificate);
+      const certificatePath =
+        typeof result === 'string' ? result : result.toString('base64');
       return certificatePath;
     } catch (error) {
       this.logger.error('Erro durante o scraping:', error);

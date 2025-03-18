@@ -27,26 +27,22 @@ model User {
 model Company {
   id              String            @id @default(uuid())
   name            String
-  address         String
-  created_at      DateTime          @default(now())
-  deleted_at      DateTime?
-  slug            String            @unique
-  updated_at      DateTime          @updatedAt
-  cnpj            String            @unique
-  email           String?
-  state          String?
-  founded_at      DateTime?
-  main_activity   String?
-  phone           String?
-  representative  String?
-  website         String?
   fantasyName     String
-  status          CompanyStatus     @default(ACTIVE)
-  creatorId       String? // <-- Novo campo
+  cnpj            String            @unique
+  address         Json // Agora é um campo JSON para armazenar um objeto de endereço
+  slug            String            @unique
+  email           String?
+  phone           String?
+  website         String?
+  main_activity   String?
+  founded_at      DateTime?
+  representative  String?
+  status          String            @default("ACTIVE")
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+  deleted_at      DateTime?
+  Employee        Employee[]
   CndConsultation CndConsultation[]
-  employees       Employee[]
-
-  @@map("companies")
 }
 
 /// 🟢 Relação entre Usuários e Empresas (RBAC Multi-Tenant)
@@ -78,7 +74,7 @@ model RefreshToken {
 
 model Organ {
   id              String            @id @default(uuid())
-  name            String
+  name            String            @unique
   url             String?
   created_at      DateTime          @default(now())
   updated_at      DateTime          @updatedAt
@@ -101,11 +97,28 @@ model CndConsultation {
   result_url   String?
   requested_at DateTime           @default(now())
   completed_at DateTime?
+  updated_at   DateTime           @default(now()) @updatedAt
   pdf          Bytes?
+  screenshot   Bytes?
   company      Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
   organ        Organ?             @relation(fields: [organ_id], references: [id])
 
+  @@unique([company_id, organ_id])
   @@map("cnd_consultations")
+}
+
+model ScraperConfig {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  url         String
+  city        String?
+  state       String?
+  certificate Json
+  type        ScraperType
+  robot       RobotFlag
+  selectors   Json
+  created_at  DateTime    @default(now())
+  updated_at  DateTime    @updatedAt
 }
 
 /// 🟢 Enum para controle de permissões dentro da empresa
@@ -131,4 +144,15 @@ enum ConsultationStatus {
   FAILED
   IN_PROGRESS
   CANCELLED
+}
+
+enum ScraperType {
+  MANUAL
+  ROBÔ
+  BPO
+}
+
+enum RobotFlag {
+  SIM
+  NÃO
 }

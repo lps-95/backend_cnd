@@ -1,7 +1,8 @@
-import { PrismaService } from '@/infrastructure/database/prisma.service';
+
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
-import { DEFAULT_PUPPETEER_OPTIONS } from './orgaos.config';
+import { chromium, type Browser, type Page } from 'playwright';
+import { DEFAULT_PLAYWRIGHT_OPTIONS } from './orgaos.config';
+import type { PrismaService } from 'src/infrastructure/database/prisma.service';
 
 @Injectable()
 export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
@@ -9,26 +10,27 @@ export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async onModuleInit() {
-    this.browser = await puppeteer.launch(DEFAULT_PUPPETEER_OPTIONS);
+  async onModuleInit(): Promise<void> {
+    this.browser = await chromium.launch(DEFAULT_PLAYWRIGHT_OPTIONS);
   }
 
-  async onModuleDestroy() {
+  async onModuleDestroy(): Promise<void> {
     if (this.browser) await this.browser.close();
   }
 
   async scrapeCertificate(url: string): Promise<void> {
-    if (!this.browser) throw new Error('❌ Browser não inicializado.');
+    if (!this.browser) {
+      throw new Error('❌ Browser não inicializado.');
+    }
 
-    let page: Page | null = null;
-
+    // Asseguramos que 'page' não será nulo com o operador de asserção (!)
+    const page = (await this.browser.newPage()) as unknown as Page;
     try {
-      page = await this.browser.newPage();
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-
+      await page.setViewportSize({ width: 1280, height: 720 });
       console.log('✅ Página carregada.');
 
-      // Exemplo de scraping de elementos
+      // Exemplo de scraping: extrai o texto de cada linha da tabela
       const elements = await page.$$eval('table tr', (rows) =>
         rows.map((row) => row.textContent?.trim()),
       );
@@ -38,7 +40,8 @@ export class CertificateScraper implements OnModuleInit, OnModuleDestroy {
       console.error('❌ Erro ao extrair certificado:', error);
       throw new Error('Erro ao processar scraping.');
     } finally {
-      if (page) await page.close();
+      // Fecha a página após o scraping
+      await page.close();
     }
   }
 }

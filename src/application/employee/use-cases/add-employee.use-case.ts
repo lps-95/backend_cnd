@@ -3,13 +3,13 @@ import { AddEmployeePermissionException } from '@/application/employee/exception
 import { UserRole } from '@/domain/entities/employee.entity';
 import { IEmployeeRepository } from '@/domain/repositories/employee.repository';
 import { CaslAbilityFactory } from '@/infrastructure/casl/casl-ability.factory';
-import { Inject, Injectable } from '@nestjs/common';
+import { PrismaEmployeeRepository } from '@/infrastructure/database/prisma/prisma-employee.repository';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AddEmployeeUseCase {
   constructor(
-    @Inject('EMPLOYEE_REPOSITORY')
-    private readonly employeeRepository: IEmployeeRepository,
+    private readonly employeeRepository: PrismaEmployeeRepository,
     private readonly caslAbilityFactory: CaslAbilityFactory,
   ) {}
 
@@ -28,11 +28,16 @@ export class AddEmployeeUseCase {
       `Usuário autenticado (${currentUserId}) com papel: ${currentUserRole}`,
     );
     // Cria a ability usando o papel real do usuário autenticado
-    const ability = this.caslAbilityFactory.createForUser({
-      id: currentUserId,
+    const ability = this.caslAbilityFactory.createForUser(
+      [
+        {
+          id: currentUserId,
+          companyId,
+          role: currentUserRole,
+        },
+      ],
       companyId,
-      role: currentUserRole,
-    });
+    );
     console.log('Regras da ability:', ability.rules);
     // Se o usuário atual não tem permissão para gerenciar empregados, lança exceção
     if (!ability.can('manage', 'Employee')) {

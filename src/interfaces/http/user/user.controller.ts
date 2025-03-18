@@ -10,6 +10,7 @@ import { ListUsersUseCase } from '@/application/user/use-cases/list-users.use-ca
 import { UpdateUserProfileUseCase } from '@/application/user/use-cases/update-user-profile.use-case';
 import { UserAlreadyExistsFilter } from '@/common/filters/user-already-exists-exceptions.filter';
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
+import { Public } from '@/infrastructure/auth/decorators/public.decorator';
 
 import { AuthGuard } from '@/infrastructure/auth/guards/auth.guard';
 
@@ -40,14 +41,15 @@ export class UsersController {
   ) {}
 
   @Post()
+  @Public()
   @ApiOperation({ summary: 'Cria um novo usuário' })
   @ApiBody({ type: CreateUserDTO })
   @UseFilters(UserAlreadyExistsFilter)
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso.' })
   @ApiResponse({ status: 400, description: 'Dados de entrada inválidos.' })
-  @UsePipes(new ZodValidationPipe(createUserSchema)) // Certifique-se de que está sendo aplicado corretamente
+  @UsePipes(new ZodValidationPipe(createUserSchema))
   async createUser(@Body() data: CreateUserDTO) {
-    console.log('Dados Recebidos:', data); // Debug
+    console.log('Dados Recebidos:', data);
     return this.createUserUseCase.execute(data);
   }
 

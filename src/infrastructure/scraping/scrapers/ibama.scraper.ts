@@ -1,53 +1,46 @@
-// src/infrastructure/scraping/scrapers/ibama.scraper.ts
-import { solveCaptcha } from '@/infrastructure/scraping/solvers/captcha-2captcha-solver';
 import fs from 'fs-extra';
 import path from 'path';
-import { Page } from 'puppeteer';
-import type { IScraper } from '../scraper.interface';
+import type { Page } from 'playwright';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
+import { solveCaptcha } from '../solvers/captcha-2captcha-solver';
 
 export class IbamaScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
   async execute(page: Page, cnpj: string): Promise<string> {
-    console.log(`🌎 Acessando site do IBAMA em: ${this.url}`);
-    await page.goto(this.url, {
+    console.log(`🌎 Acessando site do IBAMA em: ${this.config.url}`);
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
 
     console.log('✅ Página carregada! Tentando abrir o formulário...');
     try {
-      const openFormButtonSelector = '#lnk1';
-      await page.waitForSelector(openFormButtonSelector, { timeout: 20000 });
+      await page.waitForSelector('#lnk1', { state: 'visible', timeout: 20000 });
       console.log('✅ Botão encontrado! Clicando para abrir o formulário...');
-      await page.click(openFormButtonSelector);
+      await page.click('#lnk1');
     } catch (error) {
       console.error('❌ Erro ao tentar abrir o formulário.', error);
       throw new Error('Erro ao tentar abrir o formulário.');
     }
 
-    await page.waitForSelector('input#p_num_cpf_cnpj', { timeout: 20000 });
+    await page.waitForSelector('input#p_num_cpf_cnpj', {
+      state: 'visible',
+      timeout: 20000,
+    });
     console.log('✅ Formulário aberto! Preenchendo CNPJ...');
-    await page.type('input#p_num_cpf_cnpj', cnpj);
+    await page.fill('input#p_num_cpf_cnpj', cnpj);
 
     console.log('🔘 Localizando iframe do hCaptcha...');
-    await page.waitForSelector('iframe[src*="hcaptcha"]', { timeout: 10000 });
-    const iframeElement = await page.$('iframe[src*="hcaptcha"]');
-    if (!iframeElement) {
-      throw new Error('❌ Erro: iframe do hCaptcha não encontrado.');
-    }
-    const iframe = await iframeElement.contentFrame();
-    if (!iframe) {
-      throw new Error(
-        '❌ Erro: Não foi possível acessar o iframe do hCaptcha.',
-      );
-    }
+    const iframeLocator = page.frameLocator('iframe[src*="hcaptcha"]');
 
     console.log('🔘 Selecionando checkbox do hCaptcha...');
-    const captchaCheckboxSelector = 'div[role="checkbox"]';
     try {
-      await iframe.waitForSelector(captchaCheckboxSelector, { timeout: 10000 });
-      await iframe.click(captchaCheckboxSelector);
+      await iframeLocator
+        .locator('div[role="checkbox"]')
+        .waitFor({ state: 'visible', timeout: 10000 });
+      await iframeLocator.locator('div[role="checkbox"]').click();
       console.log('✅ Checkbox marcado!');
     } catch (error) {
       console.error('❌ Erro ao marcar checkbox do hCaptcha:', error);
@@ -56,22 +49,14 @@ export class IbamaScraper implements IScraper {
 
     console.log('🛑 Captcha encontrado! Tentando resolver...');
     const captchaPath = path.resolve(__dirname, '../../../temp/captcha.png');
-    const captchaElement = await iframe.$('img');
-    if (!captchaElement) throw new Error('❌ Captcha não encontrado.');
-    await captchaElement.screenshot({ path: captchaPath });
+    await iframeLocator.locator('img').screenshot({ path: captchaPath });
     const captchaText = await solveCaptcha(captchaPath);
     console.log(`✅ Captcha resolvido: "${captchaText}"`);
-    if (!captchaText || captchaText.length < 4) {
-      throw new Error('❌ Captcha inválido.');
-    }
-    await iframe.evaluate((captcha) => {
-      const captchaInput = document.querySelector(
-        '[name="h-captcha-response"]',
-      ) as HTMLInputElement;
-      if (captchaInput) {
-        captchaInput.value = captcha;
-      }
-    }, captchaText);
+    if (!captchaText) throw new Error('❌ Captcha inválido.');
+
+    await iframeLocator
+      .locator('[name="h-captcha-response"]')
+      .fill(captchaText);
 
     console.log('🚀 Submetendo formulário...');
     await page.click('button:has-text("Pesquisar")');
@@ -81,37 +66,30 @@ export class IbamaScraper implements IScraper {
         waitUntil: 'domcontentloaded',
         timeout: 90000,
       });
-    } catch (error) {
+    } catch {
       console.warn('⚠️ Timeout ao aguardar a nova página. Prosseguindo...');
     }
-    console.log('✅ Formulário enviado!');
 
-    const certidaoDownloadSelector = 'a[href*="certidao"]';
-    await page.waitForSelector(certidaoDownloadSelector, { timeout: 20000 });
+    console.log('✅ Formulário enviado!');
+    await page.waitForSelector('a[href*="certidao"]', {
+      state: 'visible',
+      timeout: 20000,
+    });
+
     console.log('📥 Botão de download encontrado! Baixando a certidão...');
+    const downloadDir = path.resolve(__dirname, '../../../certidoes');
+    await fs.ensureDir(downloadDir);
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 90000 }),
+      page.click('a[href*="certidao"]'),
+    ]);
+
     const downloadPath = path.resolve(
-      __dirname,
-      '../../../certidoes',
+      downloadDir,
       `${cnpj}_${Date.now()}_certidao.pdf`,
     );
-    const client = await page.target().createCDPSession();
-    await client.send('Page.setDownloadBehavior', {
-      behavior: 'allow',
-      downloadPath: path.dirname(downloadPath),
-    });
-    await page.click(certidaoDownloadSelector);
-
-    let downloadSuccess = false;
-    for (let i = 0; i < 10; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      if (fs.existsSync(downloadPath)) {
-        downloadSuccess = true;
-        break;
-      }
-    }
-    if (!downloadSuccess) {
-      throw new Error('❌ O arquivo PDF não foi baixado a tempo.');
-    }
+    await download.saveAs(downloadPath);
     console.log('✅ Certidão baixada com sucesso:', downloadPath);
     return downloadPath;
   }

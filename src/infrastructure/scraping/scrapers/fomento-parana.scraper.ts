@@ -1,130 +1,56 @@
-// src/infrastructure/scraping/scrapers/fomento-parana.scraper.ts
-import fs from 'fs-extra';
 import path from 'path';
-import { Frame, Page } from 'puppeteer';
-import type { IScraper } from '../scraper.interface';
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+import type { Page } from 'playwright';
+import type { ScraperConfig } from '../configs/orgaos.config';
+import type { IScraper } from '../interfaces/scraper.interface';
 
 export class FomentoParanaScraper implements IScraper {
-  constructor(private readonly url: string) {}
+  constructor(private readonly config: ScraperConfig) {}
 
-  async execute(
-    page: Page,
-    cnpj: string,
-    certificate?: string,
-  ): Promise<string> {
-    if (!certificate) {
-      certificate = 'Certidão Negativa De Débito - Municipal';
-      console.warn(
-        '⚠️ Tipo de certidão não informado. Usando valor padrão:',
-        certificate,
-      );
-    }
-
-    console.log(`🌎 Acessando site da Fomento Paraná em: ${this.url}`);
-    await page.goto(this.url, {
+  async execute(page: Page, cnpj: string): Promise<string> {
+    console.log(`🌎 Acessando site da Fomento Paraná: ${this.config.url}`);
+    await page.goto(this.config.url, {
       waitUntil: 'domcontentloaded',
       timeout: 60000,
     });
 
-    const cookieButtonSelector = 'button[aria-label="Continuar e fechar"]';
-    try {
-      await page.waitForSelector(cookieButtonSelector, { timeout: 5000 });
-      console.log(
-        '🔔 Cookie consent detectado. Clicando em "CONTINUAR E FECHAR"...',
-      );
-      await page.click(cookieButtonSelector);
-      await sleep(1000);
-    } catch (error) {
-      console.log('ℹ️ Nenhum consentimento de cookies detectado.');
+    // Aceita cookies se necessário
+    const cookieButton = await page.$(
+      'button[aria-label="Continuar e fechar"]',
+    );
+    if (cookieButton) {
+      await cookieButton.click();
+      await page.waitForTimeout(1000);
     }
 
+    // Localiza o iframe correto
     const iframeSelector = 'iframe';
-    try {
-      await page.waitForSelector(iframeSelector, { timeout: 15000 });
-    } catch (error) {
-      throw new Error('❌ iframe não encontrado.');
-    }
+    await page.waitForSelector(iframeSelector, {
+      state: 'attached',
+      timeout: 15000,
+    });
     const frames = page.frames();
-    let targetFrame: Frame | null = null;
-    for (const frame of frames) {
-      if (frame.url().includes('certidaoNegativa.do?action=iniciarProcesso')) {
-        targetFrame = frame;
-        break;
-      }
-    }
-    if (!targetFrame) {
-      throw new Error('❌ iframe com a URL esperada não encontrado.');
-    }
-    console.log('✅ iframe encontrado, acessando conteúdo do frame.');
+    const targetFrame = frames.find((frame) =>
+      frame.url().includes('certidaoNegativa.do?action=iniciarProcesso'),
+    );
+    if (!targetFrame) throw new Error('❌ iframe esperado não encontrado.');
 
-    const cpfCnpjSelector = '#cpfCnpj';
-    try {
-      await targetFrame.waitForSelector(cpfCnpjSelector, { timeout: 30000 });
-    } catch (error) {
-      const iframeElement = await page.$(iframeSelector);
-      const errorScreenshot = path.resolve(
-        __dirname,
-        '../../../temp/fomento_input_error.png',
-      );
-      if (iframeElement) {
-        await iframeElement.screenshot({ path: errorScreenshot });
-      } else {
-        await page.screenshot({ path: errorScreenshot, fullPage: true });
-      }
-      throw new Error(
-        `Elemento ${cpfCnpjSelector} não encontrado em 30s. Screenshot salvo em: ${errorScreenshot}`,
-      );
-    }
-    await targetFrame.type(cpfCnpjSelector, cnpj);
+    console.log('✅ iframe encontrado, acessando conteúdo...');
+    await targetFrame.fill('#cpfCnpj', cnpj);
 
-    const pesquisarSelector = '#btnPesquisar';
-    try {
-      await targetFrame.waitForSelector(pesquisarSelector, { timeout: 20000 });
-    } catch (error) {
-      const iframeElement = await page.$(iframeSelector);
-      const errorScreenshot = path.resolve(
-        __dirname,
-        '../../../temp/fomento_btn_error.png',
-      );
-      if (iframeElement) {
-        await iframeElement.screenshot({ path: errorScreenshot });
-      } else {
-        await page.screenshot({ path: errorScreenshot, fullPage: true });
-      }
-      throw new Error(
-        `Botão ${pesquisarSelector} não encontrado. Screenshot salvo em: ${errorScreenshot}`,
-      );
-    }
-    console.log('🚀 Clicando no botão Pesquisar...');
-    await targetFrame.evaluate((selector) => {
-      const btn = document.querySelector(selector) as HTMLElement;
-      if (btn) {
-        btn.scrollIntoView({ block: 'center' });
-        btn.click();
-      }
-    }, pesquisarSelector);
+    console.log('🚀 Pesquisando certidão...');
+    await targetFrame.click('#btnPesquisar');
+    await targetFrame.waitForSelector('#resultadoCertidao', {
+      state: 'visible',
+      timeout: 30000,
+    });
 
-    try {
-      await targetFrame.waitForSelector('#resultadoCertidao', {
-        timeout: 30000,
-      });
-      console.log('✅ Resultado encontrado na tela!');
-    } catch (error) {
-      console.warn(
-        '⚠️ Resultado não apareceu em 30s. Prosseguindo mesmo assim...',
-      );
-    }
-
-    const screenshotDir = path.resolve(__dirname, '../../../certidoes');
-    await fs.ensureDir(screenshotDir);
     const screenshotPath = path.resolve(
-      screenshotDir,
-      `${cnpj}_${Date.now()}_${certificate.replace(/\s+/g, '_')}.png`,
+      __dirname,
+      '../../../certidoes',
+      `${cnpj}_${Date.now()}_screenshot.png`,
     );
     await page.screenshot({ path: screenshotPath, fullPage: true });
-    console.log(`✅ Screenshot salvo: ${screenshotPath}`);
+    console.log('✅ Screenshot salvo:', screenshotPath);
 
     return screenshotPath;
   }

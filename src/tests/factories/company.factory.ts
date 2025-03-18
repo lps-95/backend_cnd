@@ -8,10 +8,17 @@ export class CompanyFactory {
   static createCompany(): Company {
     return Company.create({
       id: faker.string.uuid(),
-      name: faker.company.name(), // Alterado
-      fantasyName: faker.company.name(), // Alterado
+      name: faker.company.name(),
+      fantasyName: faker.company.name(),
       cnpj: faker.helpers.replaceSymbols('##.###.###/####-##'),
-      address: faker.location.streetAddress(),
+      address: {
+        rua: faker.location.street(),
+        numero: faker.string.numeric(3),
+        bairro: faker.location.city(),
+        cidade: faker.location.city(),
+        estado: faker.location.state(),
+        cep: faker.helpers.replaceSymbols('#####-###'),
+      }, // Agora address é um objeto válido!
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
@@ -24,11 +31,18 @@ export class CompanyFactory {
   static createCompanyWithOverrides(overrides?: Partial<Company>): Company {
     return Company.create({
       id: faker.string.uuid(),
-      name: overrides?.name || faker.company.name(), // Alterado
-      fantasyName: overrides?.fantasyName || faker.company.name(), // Alterado
+      name: overrides?.name || faker.company.name(),
+      fantasyName: overrides?.fantasyName || faker.company.name(),
       cnpj:
         overrides?.cnpj || faker.helpers.replaceSymbols('##.###.###/####-##'),
-      address: overrides?.address || faker.location.streetAddress(),
+      address: overrides?.address || {
+        rua: faker.location.street(),
+        numero: faker.string.numeric(3),
+        bairro: faker.location.city(),
+        cidade: faker.location.city(),
+        estado: faker.location.state(),
+        cep: faker.helpers.replaceSymbols('#####-###'),
+      }, // Agora address sempre será um objeto válido!
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: overrides?.deletedAt ?? null,

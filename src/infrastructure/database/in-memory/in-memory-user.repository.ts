@@ -33,7 +33,7 @@ export class InMemoryUserRepository implements IUserRepository {
   async create(data: CreateUserDTO): Promise<User> {
     const user = User.create({
       ...data,
-      passwordHash: await hash(data.password, 10), // assuming you have a hash function
+      passwordHash: await hash(data.password, 10),
     });
     this.users.push(user);
     return Promise.resolve(user);
@@ -46,7 +46,7 @@ export class InMemoryUserRepository implements IUserRepository {
     const updatedUser = User.create({
       ...user,
       ...data,
-      passwordHash: user.passwordHash, // Garantir compatibilidade
+      passwordHash: user.passwordHash,
       updatedAt: new Date(),
     });
 
@@ -61,7 +61,7 @@ export class InMemoryUserRepository implements IUserRepository {
     const deletedUser = User.create({
       ...user,
       deletedAt: new Date(),
-      passwordHash: user.passwordHash, // Garantir compatibilidade
+      passwordHash: user.passwordHash,
     });
 
     await this.save(deletedUser);

@@ -3,8 +3,9 @@
     "module": "CommonJS",
     "declaration": true,
     "typeRoots": [
-      "src/types",
-      "node_modules/@types"
+      "./src/types",
+      "./node_modules/@types",
+      "./src"
     ],
     "removeComments": true,
     "emitDecoratorMetadata": true,
@@ -19,6 +20,7 @@
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
+    "skipLibCheck": true,
     "types": [
       "jest",
       "node"
@@ -26,12 +28,16 @@
     "moduleResolution": "node",
     "esModuleInterop": true,
     "strict": true,
-    "baseUrl": "./",
+    "baseUrl": ".",
     "paths": {
       "@/*": [
-        "src/*"
+        "./src/*"
       ]
     },
     "resolveJsonModule": true
-  }
+  },
+  "include": [
+    "src/**/*",
+    "src/types/**/*.d.ts"
+  ]
 }

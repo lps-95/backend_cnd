@@ -1,8 +1,10 @@
 {
   "author": "",
   "dependencies": {
+    "2captcha": "3.0.5-2",
     "@2captcha/captcha-solver": "1.3.0",
     "@casl/ability": "^6.7.3",
+    "@extra/recaptcha": "4.2.1-next.587",
     "@faker-js/faker": "^9.6.0",
     "@nestjs-modules/mailer": "2.0.2",
     "@nestjs/bullmq": "^11.0.2",
@@ -19,10 +21,11 @@
     "@types/puppeteer": "7.0.4",
     "axios": "1.7.9",
     "bcryptjs": "^3.0.2",
-    "bullmq": "^5.41.9",
+    "bullmq": "^5.43.1",
     "cache-manager": "6.4.1",
     "cache-manager-ioredis": "2.1.0",
     "cheerio": "1.0.0",
+    "chokidar": "4.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "date-fns": "^4.1.0",
@@ -35,7 +38,11 @@
     "passport-google-oauth20": "2.0.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
+    "pdf-poppler": "0.2.1",
     "pdfkit": "0.16.0",
+    "playwright": "1.51.0",
+    "playwright-core": "1.51.0",
+    "playwright-extra": "4.3.6",
     "puppeteer": "24.4.0",
     "puppeteer-extra": "3.3.6",
     "puppeteer-extra-plugin-stealth": "2.11.2",
@@ -74,6 +81,7 @@
     "@types/swagger-ui-express": "4.1.8",
     "@typescript-eslint/eslint-plugin": "8.25.0",
     "@typescript-eslint/parser": "8.25.0",
+    "concurrently": "9.1.2",
     "eslint": "^9.21.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.3",
@@ -93,21 +101,7 @@
   },
   "license": "UNLICENSED",
   "name": "cnd-backend",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@nestjs/core",
-      "@prisma/client",
-      "@prisma/engines",
-      "@scarf/scarf",
-      "@swc/core",
-      "esbuild",
-      "msgpackr-extract",
-      "prisma",
-      "puppeteer",
-      "sharp",
-      "tesseract.js"
-    ]
-  },
+  "pnpm": {},
   "private": true,
   "scripts": {
     "build": "nest build",
@@ -117,12 +111,14 @@
     "start": "nest start",
     "start:debug": "nest start --debug --watch",
     "start:dev": "nest start --watch",
+    "seed:organs": "ts-node -r tsconfig-paths/register ./src/seedOrgans.ts",
     "start:prod": "node dist/main",
     "test": "jest",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "watcher": "ts-node watcher.ts"
   },
   "version": "0.0.1"
 }
