@@ -789,34 +789,6 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
       certidaoLink: 'a[href*="certidao"]',
     },
   },
-  {
-    name: 'JUCESP',
-    url: 'https://www.jucesp.sp.gov.br/certidao',
-    city: '',
-    state: 'SP',
-    certificate: 'Certidão Simplificada',
-    type: 'ROBÔ',
-    robot: 'SIM',
-    selectors: {
-      cnpjInput: '#cnpj',
-      submitButton: '#consultar',
-      certidaoLink: 'a[href*="certidao"]',
-    },
-  },
-  {
-    name: 'PROCURADORIA GERAL DO ESTADO DE SÃO PAULO',
-    url: 'https://www.pge.sp.gov.br/certidao',
-    city: '',
-    state: 'SP',
-    certificate: 'Certidão Negativa de Débitos em Dívida Ativa',
-    type: 'ROBÔ',
-    robot: 'NÃO',
-    selectors: {
-      cnpjInput: '#documento',
-      submitButton: '#btnConsulta',
-      certidaoLink: 'a[href*="certidao"]',
-    },
-  },
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {
