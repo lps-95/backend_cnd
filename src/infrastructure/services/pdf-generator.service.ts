@@ -1,17 +1,19 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
+import { chromium, type Browser, type Page } from 'playwright';
 
 @Injectable()
 export class PdfGeneratorService {
   private browser!: Browser;
 
-  // Inicializa o Puppeteer ao iniciar o serviço
+  // Inicializa o Playwright ao iniciar o serviço
   async init(): Promise<void> {
     try {
-      this.browser = await puppeteer.launch({ headless: true });
+      this.browser = await chromium.launch({
+        headless: true, // Executa sem UI
+      });
     } catch (error: any) {
       throw new InternalServerErrorException(
-        `Erro ao iniciar o Puppeteer: ${error.message}`,
+        `Erro ao iniciar o Playwright: ${error.message}`,
       );
     }
   }
@@ -22,13 +24,15 @@ export class PdfGeneratorService {
         await this.init();
       }
       const page: Page = await this.browser.newPage();
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
-      const pdfUint8Array = await page.pdf({
+      await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+
+      const pdfBuffer = await page.pdf({
         format: 'A4',
         printBackground: true,
       });
+
       await page.close();
-      return Buffer.from(pdfUint8Array); // Converte o Uint8Array para Buffer
+      return pdfBuffer;
     } catch (error) {
       throw new InternalServerErrorException(
         'Erro ao gerar PDF',

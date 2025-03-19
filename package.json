@@ -18,7 +18,6 @@
     "@nestjs/swagger": "11.0.4",
     "@nestjs/throttler": "6.4.0",
     "@prisma/client": "6.5.0",
-    "@types/puppeteer": "7.0.4",
     "axios": "1.7.9",
     "bcryptjs": "^3.0.2",
     "bullmq": "^5.43.1",
@@ -43,9 +42,6 @@
     "playwright": "1.51.0",
     "playwright-core": "1.51.0",
     "playwright-extra": "4.3.6",
-    "puppeteer": "24.4.0",
-    "puppeteer-extra": "3.3.6",
-    "puppeteer-extra-plugin-stealth": "2.11.2",
     "redis": "4.7.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
@@ -100,7 +96,21 @@
   },
   "license": "UNLICENSED",
   "name": "cnd-backend",
-  "pnpm": {},
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@prisma/client",
+      "@prisma/engines",
+      "@scarf/scarf",
+      "@swc/core",
+      "esbuild",
+      "msgpackr-extract",
+      "playwright-core",
+      "prisma",
+      "sharp",
+      "tesseract.js"
+    ]
+  },
   "private": true,
   "scripts": {
     "build": "nest build",
