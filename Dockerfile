@@ -25,12 +25,6 @@ RUN rm -rf dist
 
 RUN pnpm build
 
-# Aplica as migrações para o banco de dados
-RUN npx prisma migrate deploy
-
-# Executa o seed do banco de dados
-RUN pnpm run seed:organs
-
 # Expõe a porta usada pela aplicação
 EXPOSE 3333
 
