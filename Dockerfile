@@ -41,4 +41,5 @@ RUN chmod +x /app/docker-entrypoint.sh
 EXPOSE 3333
 
 # Define o entrypoint para que, em runtime, o script seja executado
-CMD ["/app/docker-entrypoint.sh"]
+CMD ["./docker-entrypoint.sh"]
+

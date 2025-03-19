@@ -51,7 +51,7 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, document);
 
   const PORT = env.PORT || 3333;
-  await app.listen(PORT);
+  await app.listen(PORT, '0.0.0.0');
   console.log(`🚀 Server running on port ${PORT}`);
 }
 

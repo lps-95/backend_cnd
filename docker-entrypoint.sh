@@ -13,4 +13,4 @@ echo "🌱 Executando seed dos órgãos..."
 pnpm run seed:organs || echo "⚠️ Erro ao rodar o seed, continuando..."
 
 echo "🚀 Iniciando a aplicação..."
-pnpm start
+pnpm start:dev
