@@ -1,4 +1,3 @@
-// src/main.ts
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -12,50 +11,59 @@ dotenv.config();
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Habilita CORS com configurações padrão (ou personalize)
+  // 🔹 Habilitar CORS corretamente para FlutterFlow e consumo externo
   app.enableCors({
-    origin: ['https://seusite.com', 'https://outrodominio.com'],
+    origin: '*', // Permite acesso de qualquer domínio (ideal para dev)
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    allowedHeaders: 'Content-Type, Authorization',
     credentials: true,
   });
 
-  // Validação global
+  // 🔹 Validação global dos DTOs
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
-      transform: true, // Converte o payload para o DTO automaticamente
-      transformOptions: { enableImplicitConversion: true }, // Converte implicitamente os valores recebidos
+      transform: true, // Converte automaticamente valores
+      transformOptions: { enableImplicitConversion: true },
       validateCustomDecorators: true,
     }),
   );
 
-  app.useGlobalFilters(new AllExceptionsFilter()); // Filtro de exceções global
+  // 🔹 Filtro global para exceções personalizadas
+  app.useGlobalFilters(new AllExceptionsFilter());
 
-  // Configuração do Swagger
+  // 🔹 Configuração do Swagger para Documentação
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Minha API')
-    .setDescription('Documentação da API')
+    .setTitle('API de Consulta CND')
+    .setDescription(
+      'Documentação detalhada da API de Consulta de Certidão Negativa de Débitos (CND).',
+    )
     .setVersion('1.0')
     .addBearerAuth(
       {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        description: 'Insira o token JWT aqui',
+        description:
+          'Insira o token JWT aqui para acessar endpoints protegidos.',
       },
-      'access-token', // nome opcional para referência
+      'access-token',
     )
     .build();
+
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document);
+  SwaggerModule.setup('docs', app, document, {
+    swaggerOptions: { persistAuthorization: true },
+  });
 
   const PORT = env.PORT || 3333;
   await app.listen(PORT);
-  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`📚 Swagger Docs disponível em http://localhost:${PORT}/docs`);
 }
 
 bootstrap().catch((err) => {
-  console.error('Erro ao iniciar o servidor:', err);
+  console.error('❌ Erro ao iniciar o servidor:', err);
   process.exit(1);
 });
