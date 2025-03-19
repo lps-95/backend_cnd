@@ -11,7 +11,7 @@ RUN npm install -g pnpm
 COPY package*.json ./
 
 # Instala as dependências
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile 
 
 # Copia o restante do código para o container
 COPY . .
