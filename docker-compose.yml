@@ -1,20 +1,20 @@
-
 services:
   api:
     build: .
     container_name: back_cnd
     restart: always
     environment:
-     NODE_ENV: "development"
-     DATABASE_URL: "postgresql://postgres:WH5l8DL2YOvq@77.37.41.68:5432/bsb?schema=production"
-     JWT_SECRET: "meu_segredo_super_seguro"
-     TWO_CAPTCHA_API_KEY: c7a196085944fcfa1986955f630bb630
-     REDIS_HOST: redis-17231.c336.samerica-east1-1.gce.redns.redis-cloud.com
-     REDIS_PORT: 17231
-     REDIS_PASSWORD: 6SwOr2rdlpwEyzOquau1JKempDdNlEwI
+      NODE_ENV: development
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      TWO_CAPTCHA_API_KEY: ${TWO_CAPTCHA_API_KEY}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    env_file:
+      - .env
     ports:
-      - "3333:3333"
+      - '3333:3333'
     volumes:
       - .:/app
       - /app/node_modules
-

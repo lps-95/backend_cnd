@@ -7,8 +7,8 @@ WORKDIR /app
 # Instala o PNPM globalmente
 RUN npm install -g pnpm
 
-# Copia os arquivos package.json e package-lock.json antes de instalar as dependências
-COPY package*.json ./
+# Copia apenas os arquivos necessários para instalar dependências
+COPY package.json pnpm-lock.yaml ./
 
 # Instala as dependências
 RUN pnpm install --frozen-lockfile 
@@ -16,11 +16,13 @@ RUN pnpm install --frozen-lockfile
 # Copia o restante do código para o container
 COPY . .
 
-# Compila o TypeScript para JavaScript
+# **Garante que o Prisma Client seja gerado antes do build**
+RUN npx prisma generate
+
+# **Agora pode rodar o build**
 RUN pnpm build
 
-# Gera o cliente Prisma e aplica as migrações
-RUN npx prisma generate
+# Aplica as migrações para o banco de dados
 RUN npx prisma migrate deploy
 
 # Executa o seed do banco de dados
@@ -29,5 +31,5 @@ RUN pnpm run seed:organs
 # Expõe a porta usada pela aplicação
 EXPOSE 3333
 
-# Comando para rodar as migrações e iniciar o servidor
+# Comando para rodar a aplicação
 CMD ["pnpm", "start"]
