@@ -3,7 +3,8 @@ import { CndModule } from '@/infrastructure/modules/cnd/cnd.module'; // ✅ Impo
 import { BullModule } from '@nestjs/bullmq';
 import { Module, forwardRef } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { CndConsultationProcessor } from './cnd-consultation.processor';
+import { CndConsultationService } from './cnd-consultation.processor';
+
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { CndConsultationProcessor } from './cnd-consultation.processor';
       name: 'cnd-consultation',
     }),
   ],
-  providers: [CndConsultationProcessor],
-  exports: [BullModule, CndConsultationProcessor],
+  providers: [CndConsultationService],
+  exports: [BullModule, CndConsultationService],
 })
 export class QueueModule {}

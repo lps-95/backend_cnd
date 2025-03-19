@@ -1,46 +1,67 @@
+import { PrismaService } from '@/infrastructure/database/prisma.service';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Queue } from 'bullmq';
 
-import { CndProcessingException } from '@/config/cnd-processing.exception';
-import { CndConsultationService } from '@/infrastructure/services/cnd-consultation.service';
-import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
-import { Job } from 'bullmq';
-
-@Processor('cnd-consultation')
 @Injectable()
-export class CndConsultationProcessor extends WorkerHost {
-  private readonly logger = new Logger(CndConsultationProcessor.name);
-
+export class CndConsultationService {
   constructor(
-    @Inject(forwardRef(() => CndConsultationService))
-    private readonly cndConsultationService: CndConsultationService,
-  ) {
-    super();
+    private readonly prisma: PrismaService, // ✅ Usando PrismaService para evitar múltiplas conexões
+    @InjectQueue('cnd-consultation') private readonly queue: Queue,
+  ) {}
+
+  // 🔍 Recupera o PDF do banco de dados
+  async getPdfFromDatabase(consultationId: string): Promise<Buffer> {
+    const consulta = await this.prisma.cndConsultation.findUnique({
+      where: { id: consultationId },
+    });
+
+    if (!consulta || !consulta.pdf) {
+      throw new NotFoundException('PDF não encontrado para esta consulta.');
+    }
+
+    return Buffer.from(consulta.pdf);
   }
 
-  async process(job: Job<{ companyId: string; organId: string }>) {
-    try {
-      const { companyId, organId } = job.data;
-      this.logger.log(
-        `📌 Processando consulta para companyId: ${companyId}, organId: ${organId}`,
-      );
+  // 🛠️ Adiciona a consulta na fila
+  async enqueueConsultation(companyId: string, organId: string): Promise<void> {
+    console.log(
+      `📌 Enfileirando consulta para companyId: ${companyId}, organId: ${organId}`,
+    );
 
-      // Processa a consulta chamando o serviço
-      await this.cndConsultationService.processCndConsultation(
-        companyId,
-        organId,
-      );
+    await this.queue.add(
+      'process-cnd',
+      { companyId, organId },
+      { removeOnComplete: true, attempts: 3, backoff: 5000 }, // ✅ Adicionado retry automático
+    );
 
-      this.logger.log('✅ Consulta processada com sucesso!');
-    } catch (error: any) {
-      this.logger.error(
-        `❌ Erro no processamento da consulta: ${error.message}`,
-      );
+    console.log('✅ Consulta enfileirada com sucesso!');
+  }
 
-      // Dispara uma exceção personalizada
-      throw new CndProcessingException(
-        `Erro ao processar a consulta para ${job.data.companyId}`,
-        error,
-      );
+  // 🏗️ Processa a consulta
+  async processCndConsultation(companyId: string, organId: string) {
+    console.log(`🔎 Processando consulta para ${companyId} - ${organId}`);
+
+    // 🔍 Busca a consulta no banco usando chave composta corretamente
+    const consulta = await this.prisma.cndConsultation.findFirst({
+      where: {
+        company_id: companyId,
+        organ_id: organId,
+      },
+    });
+
+    if (!consulta) {
+      throw new NotFoundException('Consulta de CND não encontrada.');
     }
+
+    // ⏳ Atualiza o status da consulta no banco
+    await this.prisma.cndConsultation.update({
+      where: { id: consulta.id },
+      data: {
+        status: 'COMPLETED',
+      },
+    });
+
+    console.log('✅ Consulta processada com sucesso!');
   }
 }
