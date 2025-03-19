@@ -1,14 +1,12 @@
 # Usa a imagem oficial do Node.js LTS
-FROM node:20-alpine
+FROM node:20-bullseye
+
+ARG DATABASE_URL
 
 # Define o diretório de trabalho
 WORKDIR /app
 
-# Instala o PNPM globalmente
-RUN npm install -g pnpm
-
-# 🔥 Aqui você instala as dependências do Alpine que precisa (tesseract, poppler, etc.)
-RUN apk add --no-cache tesseract-ocr poppler-utils
+RUN npm install -g pnpm @nestjs/cli
 
 # Copia apenas os arquivos necessários para instalar dependências
 COPY package.json pnpm-lock.yaml ./
@@ -19,14 +17,22 @@ RUN pnpm install --frozen-lockfile
 # Copia o restante do código para o container
 COPY . .
 
-# Gera o Prisma Client
+ENV DATABASE_URL=${DATABASE_URL}
+
 RUN npx prisma generate
 
-# Concede permissões de execução ao script de inicialização
-RUN chmod +x docker-entrypoint.sh
+RUN rm -rf dist
+
+RUN pnpm build
+
+# Aplica as migrações para o banco de dados
+RUN npx prisma migrate deploy
+
+# Executa o seed do banco de dados
+RUN pnpm run seed:organs
 
 # Expõe a porta usada pela aplicação
 EXPOSE 3333
 
-# Usa o script de inicialização
-CMD ["/app/docker-entrypoint.sh"]
+# Comando para rodar a aplicação
+CMD ["pnpm", "start"]
