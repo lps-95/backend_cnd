@@ -7,6 +7,9 @@ WORKDIR /app
 # Instala o PNPM globalmente
 RUN npm install -g pnpm
 
+# 🔥 Aqui você instala as dependências do Alpine que precisa (tesseract, poppler, etc.)
+RUN apk add --no-cache tesseract-ocr poppler-utils
+
 # Copia apenas os arquivos necessários para instalar dependências
 COPY package.json pnpm-lock.yaml ./
 
@@ -16,20 +19,14 @@ RUN pnpm install --frozen-lockfile
 # Copia o restante do código para o container
 COPY . .
 
-# **Garante que o Prisma Client seja gerado antes do build**
+# Gera o Prisma Client
 RUN npx prisma generate
 
-# **Agora pode rodar o build**
-RUN pnpm build
-
-# Aplica as migrações para o banco de dados
-RUN npx prisma migrate deploy
-
-# Executa o seed do banco de dados
-RUN pnpm run seed:organs
+# Concede permissões de execução ao script de inicialização
+RUN chmod +x docker-entrypoint.sh
 
 # Expõe a porta usada pela aplicação
 EXPOSE 3333
 
-# Comando para rodar a aplicação
-CMD ["pnpm", "start"]
+# Usa o script de inicialização
+CMD ["/app/docker-entrypoint.sh"]
