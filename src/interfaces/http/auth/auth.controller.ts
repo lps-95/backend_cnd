@@ -55,7 +55,7 @@ export class AuthController {
   @Post('logout')
   @ApiOperation({ summary: 'Realiza o logout do usuário' })
   @ApiResponse({ status: 200, description: 'Logout realizado com sucesso.' })
-  async logout(@Req() req: Request) {
+  async logout2(@Req() req: Request) {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
       throw new UnauthorizedException('Token não fornecido');
