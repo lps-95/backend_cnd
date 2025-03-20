@@ -6,7 +6,7 @@ import { PrismaService } from '@/infrastructure/database/prisma.service';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import axios from 'axios';
 import PDFKit from 'pdfkit';
-import puppeteer, { Browser, Page } from 'puppeteer';
+import { chromium, type Browser, type Page } from 'playwright'; // Importação correta do Playwright
 import { RedisService } from './redis.service';
 
 @Injectable()
@@ -42,15 +42,11 @@ export class OrganService {
       },
     });
 
-    // Cache por 60 segundos para otimizar desempenho
     await this.redisService.set(cacheKey, JSON.stringify(organs));
 
     return organs;
   }
 
-  /**
-   * Processa a consulta de CND buscando `company_id` do banco antes de continuar
-   */
   async processCndConsultation(
     organId: string,
     cnpj: string,
@@ -60,7 +56,6 @@ export class OrganService {
     });
     if (!organ) throw new InternalServerErrorException('Órgão não encontrado.');
 
-    // 🔎 Busca o `company_id` baseado no CNPJ da empresa
     const company = await this.prisma.company.findUnique({
       where: { cnpj },
       select: { id: true },
@@ -87,9 +82,6 @@ export class OrganService {
     }
   }
 
-  /**
-   * Realiza scraping e gera o PDF
-   */
   async scrapeAndGeneratePdf(
     organUrl: string,
     cnpj: string,
@@ -100,8 +92,8 @@ export class OrganService {
     let page: Page | null = null;
 
     try {
-      browser = await puppeteer.launch({ headless: true });
-      page = await browser.newPage();
+      browser = await chromium.launch({ headless: true });
+      page = await browser!.newPage();
       await page.goto(organUrl, { waitUntil: 'domcontentloaded' });
 
       const status: string = await page.$eval('span.status-certidao', (el) =>
@@ -136,9 +128,6 @@ export class OrganService {
     }
   }
 
-  /**
-   * Chama a API do órgão para obter a certidão
-   */
   async callApi(
     organUrl: string,
     cnpj: string,
@@ -176,9 +165,6 @@ export class OrganService {
     }
   }
 
-  /**
-   * Gera um PDF com os dados da certidão
-   */
   private async generatePdf(
     status: string,
     documentLink: string,
@@ -199,9 +185,6 @@ export class OrganService {
     return Buffer.concat(buffers);
   }
 
-  /**
-   * Salva a consulta no banco de dados
-   */
   private async createCndConsultation(
     status: string,
     documentLink: string,

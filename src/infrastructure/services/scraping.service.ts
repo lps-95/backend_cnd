@@ -121,7 +121,7 @@ export class ScrapingService {
    * @returns Buffer da imagem capturada.
    */
   private async captureScreenshot(url: string): Promise<Uint8Array> {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     await page.goto(url, { waitUntil: 'networkidle' });
 
