@@ -3,7 +3,7 @@ import axios from 'axios';
 import dotenv from 'dotenv';
 import fs from 'fs-extra';
 import path from 'path';
-import pdf2image from 'pdf-poppler';
+import { fromPath as pdf2pic } from 'pdf2pic';
 import { Download, Page } from 'playwright';
 import type { ScraperConfig } from '../configs/orgaos.config';
 import type { IScraper } from '../interfaces/scraper.interface';
@@ -185,16 +185,16 @@ export class SefazRrScraper implements IScraper {
       `${document}_sefaz-rr.png`,
     );
 
-    console.log(`📸 Convertendo PDF para imagem...`);
-    const opts = {
+    console.log(`📸 Convertendo PDF para imagem usando pdf2pic...`);
+    const converter = pdf2pic(certidaoPath, {
+      density: 300, // Qualidade da imagem
+      saveFilename: document,
+      savePath: screenshotDir,
       format: 'png',
-      out_dir: screenshotDir,
-      out_prefix: document,
-      page: 1,
-    };
+    });
 
     try {
-      await pdf2image.convert(certidaoPath, opts);
+      await converter(1); // Converte apenas a primeira página
       console.log(`✅ Screenshot salvo em: ${screenshotPath}`);
     } catch (error) {
       console.error('❌ Erro ao converter PDF para imagem:', error);
@@ -203,4 +203,3 @@ export class SefazRrScraper implements IScraper {
     return screenshotPath;
   }
 }
-

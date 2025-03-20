@@ -3,6 +3,7 @@ services:
     build: .
     container_name: back_cnd
     restart: always
+    image: bitnami/node:20
     environment:
       NODE_ENV: development
       DATABASE_URL: ${DATABASE_URL}
@@ -18,3 +19,15 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
+    depends_on:
+      - redis
+
+  redis:
+    image: bitnami/redis:latest
+    container_name: redis_cnd
+    restart: always
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      ALLOW_EMPTY_PASSWORD: 'no'
+    ports:
+      - '17231:6379'
