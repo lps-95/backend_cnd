@@ -50,4 +50,17 @@ export class AuthController {
     const [, token] = authHeader.split(' ');
     return this.authService.logout(token);
   }
+
+  @UseGuards(AuthGuard)
+  @Post('logout')
+  @ApiOperation({ summary: 'Realiza o logout do usuário' })
+  @ApiResponse({ status: 200, description: 'Logout realizado com sucesso.' })
+  async logout(@Req() req: Request) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      throw new UnauthorizedException('Token não fornecido');
+    }
+    const [, token] = authHeader.split(' ');
+    return this.authService.logout(token);
+  }
 }
