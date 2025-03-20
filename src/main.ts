@@ -58,14 +58,9 @@ async function bootstrap() {
   });
 
   const PORT = env.PORT || 3333;
-<<<<<<< HEAD
-  await app.listen(PORT);
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📚 Swagger Docs disponível em http://localhost:${PORT}/docs`);
-=======
+
   await app.listen(PORT, '0.0.0.0');
   console.log(`🚀 Server running on port ${PORT}`);
->>>>>>> dev-docker-teste
 }
 
 bootstrap().catch((err) => {
