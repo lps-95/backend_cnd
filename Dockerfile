@@ -4,11 +4,11 @@ FROM node:20-bookworm
 # Define o diretório de trabalho da aplicação
 WORKDIR /app
 
-# Configura o diretório home do pnpm e atualiza o PATH (evita erro de global bin)
+# Configura o diretório home do pnpm e atualiza o PATH
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-# Instala dependências do sistema necessárias (constrói e executa pacotes nativos)
+# Instala dependências do sistema necessárias (para pacotes nativos e Playwright)
 RUN apt-get update && apt-get install -y \
   build-essential \
   python3 \
@@ -34,33 +34,34 @@ RUN apt-get update && apt-get install -y \
   postgresql-client \
   && rm -rf /var/lib/apt/lists/*
 
-# Habilita o Corepack e prepara a versão mais recente do pnpm
+# Habilita o Corepack e prepara o pnpm
 RUN corepack enable && corepack prepare pnpm@latest --activate && \
     pnpm config set global-bin-dir /usr/local/bin && \
     pnpm add -g @nestjs/cli
 
-# Copia apenas os arquivos de definição de dependências (para aproveitar cache de build)
+# Copia os arquivos de definição de dependências primeiro (para cache)
 COPY package.json pnpm-lock.yaml ./
 
-# Instala as dependências da aplicação com pnpm (usando o lockfile para consistência)
+# Instala as dependências da aplicação
 RUN pnpm install --frozen-lockfile
 
-# Copia todo o código-fonte da aplicação para o diretório de trabalho
+# Copia o código-fonte da aplicação para o diretório de trabalho
 COPY . .
 
+# Garante permissão de execução ao script de entrada
+RUN chmod +x /app/docker-entrypoint.sh
+
+# Instala o Chromium e dependências do sistema após copiar o código
 RUN pnpm exec playwright install --with-deps chromium
 
-# Gera o Prisma Client (necessário antes do build, se aplicável)
+# Gera o Prisma Client (depois do build para evitar inconsistências)
 RUN pnpm prisma generate
 
-# Compila a aplicação (build de produção)
+# Compila a aplicação
 RUN pnpm build
 
-# Exponha a porta utilizada pela aplicação Nest (por exemplo, 3333)
+# Exponha a porta utilizada pela aplicação NestJS
 EXPOSE 3333
-
-# Concede permissão de execução ao entrypoint do container
-RUN chmod +x /app/docker-entrypoint.sh
 
 # Define o entrypoint padrão do container
 CMD ["/app/docker-entrypoint.sh"]
