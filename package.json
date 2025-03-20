@@ -17,14 +17,8 @@
     "@nestjs/platform-express": "^11.0.11",
     "@nestjs/swagger": "11.0.4",
     "@nestjs/throttler": "6.4.0",
-<<<<<<< HEAD
-    "@prisma/client": "^6.5.0",
-    "@types/puppeteer": "7.0.4",
-    "axios": "1.8.2",
-=======
     "@prisma/client": "6.5.0",
     "axios": "1.7.9",
->>>>>>> dev-docker-teste
     "bcryptjs": "^3.0.2",
     "bullmq": "^5.43.1",
     "cache-manager": "6.4.1",
@@ -110,19 +104,11 @@
       "@swc/core",
       "esbuild",
       "msgpackr-extract",
-<<<<<<< HEAD
-      "playwright-core",
-      "prisma",
-      "puppeteer",
-      "sharp",
-      "tesseract.js"
-=======
       "playwright",
       "prisma"
     ],
     "ignoredBuiltDependencies": [
       "playwright-core"
->>>>>>> dev-docker-teste
     ]
   },
   "private": true,
