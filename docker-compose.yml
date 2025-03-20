@@ -3,7 +3,6 @@ services:
     build: .
     container_name: back_cnd
     restart: always
-    image: bitnami/node:20
     environment:
       NODE_ENV: development
       DATABASE_URL: ${DATABASE_URL}

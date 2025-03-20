@@ -31,13 +31,14 @@ RUN apt-get update && apt-get install -y \
   libxshmfence1 \
   libcairo2 \
   libpango-1.0-0 \
+  dos2unix \
   postgresql-client \
   && rm -rf /var/lib/apt/lists/*
 
 # Habilita o Corepack e prepara o pnpm
 RUN corepack enable && corepack prepare pnpm@latest --activate && \
-    pnpm config set global-bin-dir /usr/local/bin && \
-    pnpm add -g @nestjs/cli
+  pnpm config set global-bin-dir /usr/local/bin && \
+  pnpm add -g @nestjs/cli
 
 # Copia os arquivos de definição de dependências primeiro (para cache)
 COPY package.json pnpm-lock.yaml ./
@@ -48,7 +49,9 @@ RUN pnpm install --frozen-lockfile
 # Copia o código-fonte da aplicação para o diretório de trabalho
 COPY . .
 
-# Garante permissão de execução ao script de entrada
+# Copia o script de entrada e corrige eventuais quebras de linha do Windows (caso o código tenha sido editado no Windows)
+COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN dos2unix /app/docker-entrypoint.sh
 RUN chmod +x /app/docker-entrypoint.sh
 
 # Instala o Chromium e dependências do sistema após copiar o código
@@ -64,4 +67,4 @@ RUN pnpm build
 EXPOSE 3333
 
 # Define o entrypoint padrão do container
-CMD ["/app/docker-entrypoint.sh"]
+CMD ["sh", "/app/docker-entrypoint.sh"]
