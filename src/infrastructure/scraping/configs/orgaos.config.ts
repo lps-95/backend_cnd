@@ -792,7 +792,7 @@ export const SCRAPER_CONFIGS: ReadonlyArray<ScraperConfig> = [
 ];
 
 export const DEFAULT_PLAYWRIGHT_OPTIONS = {
-  headless: false,
+  headless: true,
   args: [
     '--no-sandbox',
     '--disable-setuid-sandbox',

@@ -14,7 +14,7 @@ async function executeScraper(documento: string): Promise<void> {
   try {
     console.log('🌎 Acessando TST Certidão: https://cndt-certidao.tst.jus.br/inicio.faces');
     // Faz o lançamento do navegador e garante que o tipo seja Browser
-    browser = (await playwright.chromium.launch({ headless: false })) as Browser;
+    browser = (await playwright.chromium.launch({ headless: true })) as Browser;
     const context = await browser.newContext();
     const page = await context.newPage();
 
