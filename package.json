@@ -111,7 +111,12 @@
       "playwright-core"
     ],
     "overrides": {
-      "vite": "^6.4.6"
+      "vite": "^6.4.6",
+      "handlebars": "^4.7.9",
+      "parse5": "^8.1.1",
+      "parse5-parser-stream": "^8.1.1",
+      "parse5-htmlparser2-tree-adapter": "^8.0.2",
+      "http-cache-semantics": "^4.3.0"
     }
   },
   "private": true,
